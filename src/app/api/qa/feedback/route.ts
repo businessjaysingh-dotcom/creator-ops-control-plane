@@ -153,7 +153,7 @@ export async function POST(req: Request) {
           existingRow?.client_name || input.clientName || "Client Campaign",
         clipTitle: existingRow?.clip_title || input.clipTitle,
         briefRef: existingRow?.brief_ref || input.briefRef || "Intake Form",
-        videoUrl: existingRow?.video_url || input.videoUrl || "",
+        videoUrl: existingRow.video_url.startsWith("r2://") ? new URL("/api/videos/"+existingRow.id,req.url).href : existingRow.video_url,
         qaStatus,
         reviewNote: input.message,
         reviewedAt,

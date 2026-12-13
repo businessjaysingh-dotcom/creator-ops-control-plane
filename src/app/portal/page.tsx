@@ -1,5 +1,4 @@
 import "../workspace.css";
-import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { session } from "@/lib/session";
@@ -48,7 +47,7 @@ export default async function PortalPage() {
       <WorkspaceHeader name={user.email ?? ""} />
       <main>
         <h1>Creator portal</h1>
-        <Link href="/submit">Submit a draft →</Link>
+        <p>To submit a draft, use the intake link your agency shared with you.</p>
         {error ? (
           <article>Could not load your portal. Try again later.</article>
         ) : (

@@ -2,7 +2,8 @@ import { airtableHint } from "./delivery";
 import { workspace } from "./session";
 import { createHash } from "crypto";
 
-import { getSupabaseAdmin } from "./supabase-admin";
+import { intakeContext } from "./intake";
+import { archiveVideo } from "./r2";
 import {
   evaluateVideoBriefCompliance,
   VideoQaResultSchema,
@@ -158,7 +159,9 @@ export interface CreateSubmissionInput {
   clientName: string;
   briefRef: string;
   clipTitle: string;
-  videoUrl: string;
+  videoUrl?: string;
+  receipt?: string;
+  agency?: string;
   durationSeconds: number;
   transcriptSnippet: string;
 }
@@ -171,23 +174,14 @@ export async function insertLiveSubmission(
   submission?: SubmissionClip;
   duplicateDetected?: boolean;
 }> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return {
-      ok: false,
-      error:
-        "Supabase is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.",
-    };
-  }
-
-  const orgId = process.env.CADENCE_AGENCY_ORG_ID;
-  if (!orgId) return { ok: false, error: "Agency intake is not configured." };
-  const { data: org } = await supabase
-    .from("organizations")
-    .select("id,owner_user_id")
-    .eq("id", orgId)
-    .single();
-  if (!org) return { ok: false, error: "Agency intake is unavailable." };
+  const context = await intakeContext(input.agency);
+  if (!context) return { ok: false, error: "This intake link is unavailable." };
+  const { supabase, org } = context;
+  const upload = input.receipt
+    ? await archiveVideo(org.id, input.receipt)
+    : null;
+  const videoUrl = upload?.url ?? input.videoUrl?.trim();
+  if (!videoUrl) return { ok: false, error: "Choose a video or enter a link." };
 
   const normalizedHandle = input.creatorHandle.startsWith("@")
     ? input.creatorHandle.trim()
@@ -214,12 +208,14 @@ export async function insertLiveSubmission(
     audioClear: true,
   });
 
-  const videoSha256 = createHash("sha256")
-    .update(input.videoUrl.trim().toLowerCase())
-    .digest("hex")
-    .slice(0, 16);
+  const videoSha256 =
+    upload?.sha256 ??
+    createHash("sha256")
+      .update(videoUrl.toLowerCase())
+      .digest("hex")
+      .slice(0, 16);
 
-  // Check if same video URL hash already exists in Supabase
+  // Preserve legacy URL matching separately from full file digests.
   const { data: existingDup } = await supabase
     .from("video_submissions")
     .select("id")
@@ -228,12 +224,13 @@ export async function insertLiveSubmission(
     .limit(1);
 
   const duplicateDetected = Boolean(existingDup && existingDup.length > 0);
-  const idempotencyKey = createHash("sha256")
-    .update(
-      `${normalizedHandle}|${input.clipTitle.trim()}|${input.videoUrl.trim()}`,
-    )
-    .digest("hex")
-    .slice(0, 24);
+  // The existing (org_id, idempotency_key) unique index also handles racing uploads.
+  const idempotencyKey = upload
+    ? "sha256:" + videoSha256
+    : createHash("sha256")
+        .update(`${normalizedHandle}|${input.clipTitle.trim()}|${videoUrl}`)
+        .digest("hex")
+        .slice(0, 24);
 
   const { data, error } = await supabase
     .from("video_submissions")
@@ -245,7 +242,7 @@ export async function insertLiveSubmission(
       client_name: input.clientName.trim(),
       brief_ref: input.briefRef.trim() || "Intake Form",
       clip_title: input.clipTitle.trim(),
-      video_url: input.videoUrl.trim(),
+      video_url: videoUrl,
       duration_seconds: input.durationSeconds,
       qa_status: "pending_qa",
       qa_flags_json: qaResult,

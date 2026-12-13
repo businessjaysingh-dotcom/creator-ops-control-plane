@@ -3,7 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === "/api/submissions" && request.method === "POST")
+  if (
+    (path === "/api/submissions" || path === "/api/submissions/presign") &&
+    request.method === "POST"
+  )
     return NextResponse.next();
   const login = () =>
     NextResponse.redirect(new URL("/login", request.url), 303);

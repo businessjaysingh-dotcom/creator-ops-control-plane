@@ -1,3 +1,4 @@
+import { InvalidUpload } from "@/lib/r2";
 import { workspace } from "@/lib/session";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -7,20 +8,28 @@ import {
 } from "@/lib/submissions-store";
 import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 
-const CreateSubmissionSchema = z.object({
-  creatorHandle: z.string().trim().min(2).max(80),
-  socialHandle: z.string().trim().max(80).default(""),
-  clientName: z.string().trim().min(2).max(120),
-  briefRef: z.string().trim().max(120).default("Intake Form"),
-  clipTitle: z.string().trim().min(2).max(160),
-  videoUrl: z
-    .string()
-    .trim()
-    .url()
-    .regex(/^https:\/\//i),
-  durationSeconds: z.coerce.number().int().min(3).max(600).default(30),
-  transcriptSnippet: z.string().trim().min(4).max(2000),
-});
+export const maxDuration = 60;
+
+const CreateSubmissionSchema = z
+  .object({
+    creatorHandle: z.string().trim().min(2).max(80),
+    socialHandle: z.string().trim().max(80).default(""),
+    clientName: z.string().trim().min(2).max(120),
+    briefRef: z.string().trim().max(120).default("Intake Form"),
+    clipTitle: z.string().trim().min(2).max(160),
+    videoUrl: z
+      .string()
+      .trim()
+      .url()
+      .regex(/^https:\/\//i)
+      .optional(),
+    receipt: z.string().min(1).max(1024).optional(),
+    agency: z.string().max(128).optional(),
+    durationSeconds: z.coerce.number().int().min(3).max(600).default(30),
+    transcriptSnippet: z.string().trim().min(4).max(2000),
+  })
+  .strict()
+  .refine((data) => Boolean(data.receipt) !== Boolean(data.videoUrl));
 
 export async function GET() {
   await workspace();
@@ -39,7 +48,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const json = await req.json();
+    const json = await req.json().catch(() => null);
     const parsed = CreateSubmissionSchema.safeParse(json);
 
     if (!parsed.success) {
@@ -84,14 +93,14 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof InvalidUpload)
+      return NextResponse.json(
+        { error: "Invalid or expired upload. Choose the video again." },
+        { status: 400 },
+      );
     return NextResponse.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Unexpected error creating submission",
-      },
-      { status: 500 },
+      { error: "Could not verify or save the video. Please try again." },
+      { status: 503 },
     );
   }
 }

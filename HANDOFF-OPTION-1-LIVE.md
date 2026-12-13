@@ -45,3 +45,30 @@ Branch only. The live production notes above describe the prior release. No live
 1. **Direct creator video archival (Cloudflare R2):** Replace URL-only video input on `/submit` with presigned direct-to-R2 video upload (or Drive/URL fallback) + real file SHA-256 duplicate detection so clips never expire after 24h and preview cleanly inside `/app` QA.
 2. **Self-serve agency onboarding flow:** Add in-app CRUD to create/edit creators (with email for `/portal` matching and W-9 status) and client campaigns right inside `/app`, plus an interactive first-run setup checklist so a new agency can go from `/signup` -> first live clip -> first Discord/Airtable sync without touching Supabase SQL Editor.
 3. **Hold outreach, Looms, and Phase 2 packages** (`STACK_DECISIONS.md`) until Milestones 1 & 2 are verified live on Vercel.
+
+## 2026-12-13 · Milestone 2 backend and data layer
+
+- Added authenticated creator and campaign create/edit actions and forms under /app?view=roster. The session determines owner and organization. Edits filter by both plus record ID. Creator email controls portal access. Campaign amounts are integer cents. The sample loader button is hidden once real roster data exists.
+- /submit still accepts HTTPS links for the configured default agency. Other agencies get a signed share link from Creators & campaigns. A missing signing secret disables new share links. A malformed link cannot fall back to another agency. The portal directs creators to their agency link because the current creator RPC does not expose an agency identifier.
+- Public POST /api/submissions/presign issues a write-once 15-minute PUT bound to object, length and MIME type. The browser uploads straight to private R2. POST /api/submissions checks the signed one-hour receipt, streams the stored file for SHA-256, checks length, type and container header, then copies the matching object version into videos/<organization>/<digest>. Uploads support MP4, MOV and WebM up to 250 MiB with a single PUT. No transcoding. Browser playback depends on the codec.
+- No additional SQL. The existing video_url column holds a durable r2:// reference. The existing org-scoped idempotency index rejects duplicate file hashes even under different titles. URL submissions retain link-based matching only. QA and Airtable use /api/videos/<submission-id> for uploaded clips. Playback requires the authenticated owning workspace and redirects to a private 15-minute GET.
+- Verified locally with npm test (50/50), npm run build (Next 15.5.29), 11 HTTP checks and an additional real MP4 round trip through a temporary local S3 HTTP fixture. The automated tests use test credentials and mocked provider/database calls. No live R2 operations, hosted agency edits, or external messages were made.
+
+### Deployment setup for the site operator
+
+1. Create a private Cloudflare R2 bucket and a bucket-scoped Object Read & Write credential. Keep public access disabled. Set a one-day expiration rule only for incoming/ to clear abandoned and completed staging objects. Keep videos/ permanent. An archive copy can remain unreferenced if a database write fails. Retrying the same file reuses its digest path.
+2. In the bucket CORS settings, apply the following rule. Add any other exact deployment origins used for testing. See [Cloudflare R2 browser CORS](https://developers.cloudflare.com/r2/buckets/cors/) and [presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/).
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://creator-ops-control-plane.vercel.app"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
+    "AllowedHeaders": ["Content-Type", "If-None-Match", "Range"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+3. Add server-only Vercel variables R2_ACCOUNT_ID, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and CADENCE_INTAKE_SECRET (independent random secret with at least 32 characters). Rotating the signing secret invalidates existing agency links and outstanding upload receipts. Preserve existing Supabase and agency settings. Configure deployment-level rate limits for public POST /api/submissions/presign and POST /api/submissions before enabling uploads. The application limits individual file size but does not enforce a per-IP quota. Redeploy.
+4. Next milestone step is hosted acceptance. Create and edit a creator and campaign in two isolated workspaces, open each shared intake link, submit the same MP4 twice under different titles and confirm a 409 on the second upload within an agency. Confirm the other agency can submit the same bytes independently. Verify authenticated playback, signed-out redirect, cross-organization denial and a large-file verification within the 60-second route budget. Then proceed to the guided setup checklist. Hold outreach and unrelated Phase 2 tools.

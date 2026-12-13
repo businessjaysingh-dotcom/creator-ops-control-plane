@@ -1,3 +1,5 @@
+import {intakePath} from "@/lib/intake";
+import Roster from "./Roster";
 import Link from "next/link";
 import { money } from "@/components/WorkspaceHeader";
 import OperatorAction from "@/components/OperatorAction";
@@ -59,6 +61,7 @@ const viewMeta = {
       "Compare monthly client retainers against linked creator ledger costs recorded this month.",
     group: "clients" as const,
   },
+  roster: {title:"Creators & campaigns",subtitle:"Manage creator profiles, portal access and campaign rates.", group:"roster" as const},
   connections: {
     title: "Connections & Rules",
     subtitle:
@@ -229,8 +232,8 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
     return (
       <EmptyStateCard
         title="No creator drafts in the queue yet"
-        description="Share your /submit intake link with creators so new drafts appear here for QA review, or load a starter sample roster to test the workflow."
-        primaryHref="/submit"
+        description="Open Creators & campaigns to set up your roster and share your agency’s intake link."
+        primaryHref={intakePath(orgId)}
         primaryLabel="Open /submit intake form"
         showSampleLoader={isWorkspaceEmpty}
       />
@@ -247,7 +250,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
           {agency && env.airtableConfigured && ", and sync rows to Airtable"}.
         </span>
         <Link
-          href="/submit"
+          href={intakePath(orgId)}
           className="font-semibold text-[#1D4ED8] hover:underline"
         >
           + New submission
@@ -307,6 +310,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
               </div>
             </div>
 
+            {c.videoUrl?.startsWith("r2://") && <video className="mt-4 max-h-96 w-full rounded-lg bg-slate-950" controls playsInline preload="none" src={"/api/videos/"+c.id} aria-label={c.clipTitle}/>}
             {c.isDuplicateHash && c.duplicateMatchRef && (
               <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#B91C1C]">
                 <AlertIcon className="h-3.5 w-3.5 shrink-0" />
@@ -412,7 +416,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                     </form>
                   ) : (
                     <p className="text-[12px] text-[#475569]">
-                      Add a creator and campaign to link this draft to weekly payouts.
+                      <Link className="text-[#1D4ED8] underline" href="/app?view=roster">Add a creator and campaign</Link> to link this draft to weekly payouts.
                     </p>
                   )}
                 </div>
@@ -700,8 +704,8 @@ async function Campaigns({
       <EmptyStateCard
         title="No client campaigns yet"
         description="Add a client campaign to track monthly retainer vs. creator ledger spend, or load a starter sample workspace to explore margins."
-        primaryHref="/app?view=connections"
-        primaryLabel="Open Connections & Rules"
+        primaryHref="/app?view=roster"
+        primaryLabel="Add a campaign"
         showSampleLoader={isWorkspaceEmpty}
       />
     );
@@ -1196,7 +1200,7 @@ export default async function AppPage({
   const currentMeta = viewMeta[active];
 
   // Lightweight sidebar counts + empty-workspace check
-  const [pendingSubs, failedDeliveries, campaignsCount, totalSubsCount] =
+  const [pendingSubs, failedDeliveries, campaignsCount, totalSubsCount, creatorCount] =
     await Promise.all([
       db
         .from("video_submissions")
@@ -1213,11 +1217,12 @@ export default async function AppPage({
         .from("video_submissions")
         .select("id", { count: "exact", head: true })
         .eq("org_id", orgId),
+      db.from("creators").select("id",{count:"exact",head:true}).eq("org_id",orgId),
     ]);
 
   const pendingCount = pendingSubs.count ?? 0;
   const failedCount = failedDeliveries.count ?? 0;
-  const isWorkspaceEmpty = (totalSubsCount.count ?? 0) === 0;
+  const isWorkspaceEmpty = totalSubsCount.count === 0 && creatorCount.count === 0 && campaignsCount.count === 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:flex-row">
@@ -1314,6 +1319,10 @@ export default async function AppPage({
               )}
             </Link>
 
+            <Link href="/app?view=roster" aria-current={active==="roster"?"page":undefined}
+              className={`press-btn flex items-center gap-2.5 shrink-0 rounded-lg px-3 py-2 text-[13px] font-medium ${active==="roster"?"bg-white text-[#0F172A] shadow-xs ring-1 ring-slate-200":"text-slate-600 hover:bg-white/60"}`}>
+              <LedgerIcon className="h-4 w-4"/>Creators &amp; campaigns
+            </Link>
             <Link
               href="/app?view=connections"
               aria-current={currentMeta.group === "connections" ? "page" : undefined}
@@ -1345,7 +1354,7 @@ export default async function AppPage({
         {/* Sidebar footer actions */}
         <div className="hidden space-y-2 border-t border-[#E2E8F0] p-3 text-[12px] lg:block">
           <Link
-            href="/submit"
+            href={intakePath(orgId)}
             className="press-btn flex items-center justify-between rounded-lg bg-[#1D4ED8] px-3 py-2 font-semibold text-white hover:bg-[#1E40AF]"
           >
             <span>+ Creator intake form</span>
@@ -1386,7 +1395,7 @@ export default async function AppPage({
 
           <div className="flex items-center gap-2 lg:hidden">
             <Link
-              href="/submit"
+              href={intakePath(orgId)}
               className="rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-[12px] font-semibold text-white"
             >
               + Submit
@@ -1448,6 +1457,7 @@ export default async function AppPage({
           {(active === "spark" || active === "watch") && (
             <Posts spark={active === "spark"} isWorkspaceEmpty={isWorkspaceEmpty} />
           )}
+          {active === "roster" && <Roster/>}
           {active === "connections" && <Connections isWorkspaceEmpty={isWorkspaceEmpty} />}
         </div>
       </main>
