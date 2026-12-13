@@ -1,3 +1,4 @@
+import { intakeBody } from "@/lib/intake-body";
 import { intakeLimit } from "@/lib/intake-limit";
 import { InvalidUpload } from "@/lib/r2";
 import { workspace } from "@/lib/session";
@@ -21,15 +22,39 @@ const CreateSubmissionSchema = z
     videoUrl: z
       .string()
       .trim()
+      .max(2048)
       .url()
       .regex(/^https:\/\//i)
+      .refine((value) => {
+        try {
+          const url = new URL(value);
+          return !url.username && !url.password && !/[\s\x00-\x1f]/.test(value);
+        } catch {
+          return false;
+        }
+      })
       .optional(),
     receipt: z.string().min(1).max(1024).optional(),
     agency: z.string().max(128).optional(),
-    durationSeconds: z.coerce.number().int().min(3).max(600).default(30),
+    durationSeconds: z
+      .union([
+        z.number(),
+        z
+          .string()
+          .regex(/^\d{1,3}$/)
+          .transform(Number),
+      ])
+      .pipe(z.number().int().min(3).max(600))
+      .default(30),
     transcriptSnippet: z.string().trim().min(4).max(2000),
   })
   .strict()
+  .refine(
+    (data) =>
+      !Object.values(data).some(
+        (v) => typeof v === "string" && v.includes("\0"),
+      ),
+  )
   .refine((data) => Boolean(data.receipt) !== Boolean(data.videoUrl));
 
 export async function GET() {
@@ -51,8 +76,9 @@ export async function POST(req: Request) {
   const limited = await intakeLimit(req, "submit");
   if (limited) return limited;
   try {
-    const json = await req.json().catch(() => null);
-    const parsed = CreateSubmissionSchema.safeParse(json);
+    const body = await intakeBody(req, 16 * 1024);
+    if ("error" in body) return body.error;
+    const parsed = CreateSubmissionSchema.safeParse(body.data);
 
     if (!parsed.success) {
       return NextResponse.json(

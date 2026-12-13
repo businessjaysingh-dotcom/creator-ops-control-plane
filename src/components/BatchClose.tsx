@@ -20,13 +20,13 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
   const monday = week.safeParse(b.period_label.replace(/^Week of /, ""));
   const rows = parsed.success ? recipients(parsed.data) : [];
   const rails = ["wise", "dots"].filter((rail) =>
-    rows.some((r) => r.ready > 0 && r.rail === rail),
+    rows.some((r) => r.ready > 0 && r.held === 0 && r.rail === rail),
   );
   return (
     <div className="w-full space-y-3 text-xs text-slate-600">
       <div className="flex flex-wrap items-center gap-3">
         <strong className="text-green-800">
-          {money(b.ready_cents)} payable
+          {money(b.ready_cents)} unheld earnings
         </strong>
         <span>{money(b.held_cents)} held</span>
         {b.approved_at && (
@@ -63,7 +63,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
             <div className="mt-3 border-t border-slate-200 pt-2" key={r.id}>
               <p className="break-words">
                 <strong>{r.name}</strong> · {r.email} · {r.rail} ·{" "}
-                {money(r.ready)} payable · {money(r.held)} held
+                {money(r.ready)} unheld · {money(r.held)} held
               </p>
               {parsed.data
                 .filter((l) => l.creator_id === r.id)
@@ -72,7 +72,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                     {l.entry_type.replaceAll("_", " ")}{" "}
                     {l.submission_id?.slice(0, 8)} · {money(l.amount_cents)} ·{" "}
                     {l.status === "approved"
-                      ? "payable"
+                      ? "unheld"
                       : l.status.replaceAll("_", " ")}
                   </p>
                 ))}
@@ -111,19 +111,19 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                 className={button}
                 key={rail}
                 download
-                href={"/api/payouts/export?batch=" + b.id + "&rail=" + rail}
+                href={"/api/payouts/" + b.id + "/export?rail=" + rail}
               >
                 Download {rail === "wise" ? "Wise" : "Dots"} CSV ·{" "}
                 {money(
                   rows
-                    .filter((r) => r.rail === rail)
+                    .filter((r) => r.held === 0 && r.rail === rail)
                     .reduce((s, r) => s + r.ready, 0),
                 )}
               </a>
             ))}
           </div>
           <p>
-            USD · Approved amounts only. Verify emails and names against your
+            USD · Any hold excludes the entire creator. Verify emails and names against your
             provider template.
             {rails.includes("dots") &&
               " Check Dots column names and amount units before import."}{" "}

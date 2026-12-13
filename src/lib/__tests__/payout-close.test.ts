@@ -11,6 +11,7 @@ import {
   recipients,
 } from "../payout-close";
 import { POST as approve } from "@/app/api/payouts/approve/route";
+import { GET as batchDownload } from "@/app/api/payouts/[batchId]/export/route";
 import { GET as download } from "@/app/api/payouts/export/route";
 const { workspace, admin, weeklyAudit } = vi.hoisted(() => ({
   workspace: vi.fn(),
@@ -51,7 +52,18 @@ function creator(rail: "wise" | "dots", blocked = false): CreatorPayoutInput {
     ],
   };
 }
-const creators = [creator("wise"), creator("dots"), creator("wise", true)];
+function readyCreator(rail: "wise" | "dots") {
+  const c = creator(rail);
+  c.videos[0].views = 100;
+  return c;
+}
+const creators = [
+  creator("wise"),
+  creator("dots"),
+  creator("wise", true),
+  readyCreator("wise"),
+  readyCreator("dots"),
+];
 const roster = creators.map((c, i) => ({
   id: c.id,
   email: "test" + i + "@example.org",
@@ -83,12 +95,14 @@ describe("approval and payout documents", () => {
   it("exports one deterministic USD row per eligible creator, escaping names and excluding other rails", () => {
     const wise = payoutCsv(batch, "wise", lines),
       dots = payoutCsv(batch, "dots", lines);
-    expect(wise).toContain('"Alex, ""Jay""",test0@example.org,CO');
+    expect(wise).toContain('"Alex, ""Jay""",test3@example.org,CO');
     expect(wise).toContain(",target,11.23,USD,USD\r\n");
+    expect(wise).not.toContain("test0@");
     expect(wise).not.toContain("test1@");
     expect(wise).not.toContain("test2@");
-    expect(dots).toMatch(/test1@example.org,11\.23,USD,[a-f0-9]{64}\r\n$/);
+    expect(dots).toMatch(/test4@example.org,11\.23,USD,[a-f0-9]{64}\r\n$/);
     expect(dots).not.toContain("test0@");
+    expect(dots).not.toContain("test1@");
     expect(payoutCsv(batch, "dots", lines)).toBe(dots);
   });
   it("refuses formula cells and empty payouts", () => {
@@ -127,11 +141,9 @@ describe("approval and payout documents", () => {
       from: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
       select: vi.fn().mockReturnThis(),
-      single: vi
-        .fn()
-        .mockResolvedValue({
-          data: { status: "draft", period_label: summary.periodLabel },
-        }),
+      single: vi.fn().mockResolvedValue({
+        data: { status: "draft", period_label: summary.periodLabel },
+      }),
     };
     workspace.mockResolvedValue({ db, orgId: org, user: { id: owner } });
     const rpc = vi.fn().mockResolvedValue({ data: "posted" });
@@ -163,30 +175,117 @@ describe("approval and payout documents", () => {
       p_lines: lines,
     });
   });
-  it("checks batch ownership, approval and exact ledger totals before download", async () => {
-    const approved = lines.filter((l) => l.status === "approved");
-    const ledger = { data: approved, count: approved.length };
+  function setupDownload() {
+    const entries = lines.map((l) => ({
+      ...l,
+      creators: {
+        org_id: org,
+        email: l.email,
+        display_name: l.name,
+        w9_status: "verified",
+        payout_rail: l.rail,
+      },
+      video_submissions: l.submission_id
+        ? {
+            creator_id: l.creator_id,
+            org_id: org,
+            fraud_status: "clean",
+            qa_status: "approved",
+          }
+        : null,
+    }));
     const db = {
       from: vi.fn().mockReturnThis(),
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
-      single: vi.fn(),
-      ...ledger,
+      single: vi
+        .fn()
+        .mockResolvedValue({
+          data: {
+            posting_lines: lines,
+            ready_cents: summary.verifiedReadyCents,
+            total_cents: summary.totalBatchCents,
+            held_cents: summary.totalBatchCents - summary.verifiedReadyCents,
+          },
+        }),
+      data: entries,
+      count: entries.length,
     };
     workspace.mockResolvedValue({ db, orgId: org, user: { id: owner } });
-    const get = () =>
-      download(
-        new Request("https://example.org?batch=" + batch + "&rail=wise"),
-      );
+    return db;
+  }
+  const get = (query = "", batchId: string = batch) =>
+    batchDownload(
+      new Request(
+        "https://example.org/api/payouts/" + batchId + "/export" + query,
+      ),
+      { params: Promise.resolve({ batchId }) },
+    );
+
+  it("checks batch ownership, approval and exact ledger lines before download", async () => {
+    const db = setupDownload();
     db.single.mockResolvedValueOnce({ data: null });
     expect((await get()).status).toBe(404);
-    expect(db.eq.mock.calls).toContainEqual(["org_id", org]);
-    expect(db.eq.mock.calls).toContainEqual(["status", "approved"]);
-    db.single.mockResolvedValue({
-      data: { posting_lines: lines, ready_cents: summary.verifiedReadyCents },
-    });
-    expect((await get()).headers.get("content-type")).toContain("text/csv");
+    for (const pair of [
+      ["id", batch],
+      ["org_id", org],
+      ["owner_user_id", owner],
+      ["status", "approved"],
+    ])
+      expect(db.eq.mock.calls).toContainEqual(pair);
+    const res = await get();
+    expect(res.headers.get("content-type")).toContain("text/csv");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const csv = await res.text();
+    expect(csv).toContain("test3@example.org");
+    expect(csv).toContain("test4@example.org");
+    expect(csv).not.toMatch(/test[012]@/);
     db.count++;
     expect((await get()).status).toBe(409);
+    db.count--;
+    db.data[0].amount_cents++;
+    db.data[1].amount_cents--;
+    expect((await get()).status).toBe(409);
+  });
+
+  it.each(["missing", "pending", "expired"])(
+    "excludes a now %s W-9 from the new and legacy routes",
+    async (status) => {
+      const db = setupDownload();
+      for (const row of db.data)
+        if (row.email === "test3@example.org") row.creators.w9_status = status;
+      expect((await get("?rail=wise")).status).toBe(409);
+      expect(
+        (
+          await download(
+            new Request("https://example.org?batch=" + batch + "&rail=wise"),
+          )
+        ).status,
+      ).toBe(409);
+      const csv = await (await get()).text();
+      expect(csv).not.toContain("test3@example.org");
+      expect(csv).toContain("test4@example.org");
+    },
+  );
+  it("blocks changed emails, held videos and invalid export parameters", async () => {
+    const db = setupDownload();
+    for (const row of db.data) {
+      if (row.email === "test3@example.org")
+        row.creators.email = "changed@example.org";
+      if (row.email === "test4@example.org" && row.video_submissions)
+        row.video_submissions.fraud_status = "hold_for_audit";
+    }
+    expect((await get()).status).toBe(409);
+    expect((await get("?rail=other")).status).toBe(400);
+    expect((await get("", "bad-id")).status).toBe(400);
+  });
+  it("serves the requested provider and never exports any part of a held creator", async () => {
+    setupDownload();
+    const res = await get("?rail=wise");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(payoutCsv(batch, "wise", lines));
+    expect(await (await get("?rail=dots")).text()).toBe(
+      payoutCsv(batch, "dots", lines),
+    );
   });
 });

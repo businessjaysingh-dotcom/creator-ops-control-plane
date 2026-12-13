@@ -33,13 +33,22 @@ let org: string;
 const period = "Week of 2026-12-07";
 beforeAll(async () => {
   await db.exec(`create role authenticated; create role anon; create role service_role bypassrls;
+    create schema realtime;
+    create table realtime.messages(extension text, topic text, event text, payload jsonb, private boolean);
+    create function realtime.topic() returns text language sql as $$ select current_setting('app.topic') $$;
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$
+      insert into realtime.messages values('broadcast',$3,$2,$1,$4) $$;
     create schema auth; grant usage on schema auth to authenticated;
     create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
     create function auth.uid() returns uuid language sql as $$ select current_setting('app.uid')::uuid $$;`);
   const files = readdirSync("supabase/migrations")
     .filter((f) => f.endsWith(".sql"))
     .sort();
-  for (const f of [...files, "004_payout_close.sql"])
+  for (const f of [
+    ...files,
+    "004_payout_close.sql",
+    "005_portal_earnings_refresh.sql",
+  ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
         "create extension if not exists pgcrypto;",
@@ -128,6 +137,21 @@ it("closes once, freezes approved batches and exposes approved and held entries 
   const portal = await db.query<{ entries: unknown[] }>(
     "select p->'entries' as entries from cadence_portal() p",
   );
+  await db.exec("reset role");
+  expect(
+    (
+      await db.query(
+        "select topic,event,payload,private from realtime.messages",
+      )
+    ).rows,
+  ).toEqual([
+    {
+      topic: "cadence:earnings:" + owner,
+      event: "posted",
+      payload: {},
+      private: true,
+    },
+  ]);
   expect(portal.rows[0].entries).toHaveLength(2);
   expect(portal.rows[0].entries).toContainEqual(
     expect.objectContaining({ status: "approved", amount: 1000 }),

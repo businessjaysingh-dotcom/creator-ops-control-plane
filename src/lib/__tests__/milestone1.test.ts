@@ -27,6 +27,7 @@ describe("Milestone 1", () => {
     "/api/payouts/audit",
     "/api/payouts/approve",
     "/api/payouts/export",
+    "/api/payouts/1129bffd-24fc-45df-9c66-41c6666cb35e/export",
   ])("redirects unauthenticated %s", async (path) => {
     const res = await middleware(new NextRequest("https://example.org" + path));
     expect(res.status).toBe(303);

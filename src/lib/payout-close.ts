@@ -139,8 +139,19 @@ function cell(value: string) {
   return /[",]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
 }
 
-export function payoutCsv(batch: string, rail: "wise" | "dots", lines: Line[]) {
-  const rows = recipients(lines).filter((r) => r.rail === rail && r.ready > 0);
+export function payoutCsv(
+  batch: string,
+  rail: "wise" | "dots" | "combined",
+  lines: Line[],
+) {
+  const rows = recipients(lines).filter(
+    (r) =>
+      (rail === "combined"
+        ? ["wise", "dots"].includes(r.rail)
+        : r.rail === rail) &&
+      r.ready > 0 &&
+      r.held === 0,
+  );
   if (!rows.length) throw new Error("No eligible recipients");
   const header =
     rail === "wise"
@@ -153,12 +164,23 @@ export function payoutCsv(batch: string, rail: "wise" | "dots", lines: Line[]) {
           "sourceCurrency",
           "targetCurrency",
         ]
-      : ["email", "amount", "currency", "idempotency_key"];
+      : rail === "dots"
+        ? ["email", "amount", "currency", "idempotency_key"]
+        : ["provider", "name", "email", "amount", "currency", "reference"];
   const body = rows.map((r) => {
     const cents = r.ready;
     const amount =
       Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
-    const ref = sha([batch, rail, r.id].join(":"));
+    const ref = sha([batch, r.rail, r.id].join(":"));
+    if (rail === "combined")
+      return [
+        r.rail,
+        r.name,
+        r.email,
+        amount,
+        "USD",
+        r.rail === "wise" ? "CO" + ref.slice(0, 16) : ref,
+      ];
     return rail === "wise"
       ? [
           r.name,

@@ -40,3 +40,34 @@ it("honors the shared database counter before parsing public requests", async ()
   expect(r.headers.get("retry-after")).toBe("37");
   expect(rpc.mock.calls[0][1].p_bucket).toMatch(/^[a-f0-9]{64}$/);
 });
+
+it.each([
+  ["presign", presign, 1024],
+  ["submit", submit, 16384],
+] as const)(
+  "rejects oversized, non-JSON and malformed %s payloads before storage",
+  async (_name, post, maxBytes) => {
+    rpc.mockResolvedValue({ data: 0 });
+    const make = (body: string, headers: Record<string, string> = {}) =>
+      new Request("https://example.org", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body,
+      });
+    expect(
+      (await post(make("{}", { "content-type": "text/plain" }))).status,
+    ).toBe(415);
+    expect((await post(make("not JSON"))).status).toBe(400);
+    expect(
+      (await post(make("{}", { "content-length": String(maxBytes + 1) })))
+        .status,
+    ).toBe(413);
+    expect(
+      (
+        await post(
+          make("🍎".repeat(maxBytes / 4 + 1), { "content-length": "2" }),
+        )
+      ).status,
+    ).toBe(413);
+  },
+);

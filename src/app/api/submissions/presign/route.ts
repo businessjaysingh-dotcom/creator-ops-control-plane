@@ -1,3 +1,4 @@
+import { intakeBody } from "@/lib/intake-body";
 import { intakeLimit } from "@/lib/intake-limit";
 import { z } from "zod";
 import { intakeContext } from "@/lib/intake";
@@ -11,9 +12,9 @@ const requestSchema = videoSpec
 export async function POST(request: Request) {
   const limited = await intakeLimit(request, "presign");
   if (limited) return limited;
-  const parsed = requestSchema.safeParse(
-    await request.json().catch(() => null),
-  );
+  const body = await intakeBody(request, 1024);
+  if ("error" in body) return body.error;
+  const parsed = requestSchema.safeParse(body.data);
   if (!parsed.success)
     return Response.json(
       { error: "Choose an MP4, MOV or WebM file up to 250 MiB." },

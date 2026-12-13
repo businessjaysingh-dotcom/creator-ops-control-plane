@@ -1,6 +1,7 @@
 import "../workspace.css";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import EarningsRefresh from "./EarningsRefresh";
 import { session } from "@/lib/session";
 import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
 
@@ -44,6 +45,7 @@ export default async function PortalPage() {
   const profiles: Profile[] = data ?? [];
   return (
     <div className="ops">
+      <EarningsRefresh userId={user.id} />
       <WorkspaceHeader name={user.email ?? ""} />
       <main>
         <h1>Creator portal</h1>

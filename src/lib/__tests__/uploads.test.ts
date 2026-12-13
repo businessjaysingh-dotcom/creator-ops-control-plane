@@ -33,6 +33,7 @@ const spec = { type: "video/mp4" as const, size: bytes.length };
 const request = (data: unknown) =>
   new Request("https://example.org/api/submissions", {
     method: "POST",
+    headers: { "content-type": "application/json" },
     body: JSON.stringify(data),
   });
 const draft = {
@@ -203,3 +204,17 @@ describe("private video intake", () => {
     });
   });
 });
+
+it.each([
+  { videoUrl: "https://name:password@example.org/video" },
+  { videoUrl: "https://example.org/" + "a".repeat(2050) },
+  { videoUrl: "https://example.org/", durationSeconds: [10] },
+  { videoUrl: "https://example.org/", clientName: "bad\0field" },
+  { videoUrl: "https://example.org/", org_id: other },
+])(
+  "blocks invalid intake metadata before contacting storage",
+  async (fields) => {
+    expect((await submit(request({ ...draft, ...fields }))).status).toBe(400);
+    expect(admin).not.toHaveBeenCalled();
+  },
+);
