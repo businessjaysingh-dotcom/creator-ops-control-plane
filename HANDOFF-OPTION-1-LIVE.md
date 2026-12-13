@@ -29,9 +29,12 @@ Branch only. The live production notes above describe the prior release. No live
 3. Sign up and confirm the agency owner. Existing users without an organization need an organizations row with their owner_user_id, name and unique slug. Set server-only CADENCE_AGENCY_ORG_ID to the agency organizations.id and redeploy. Retain existing Discord and Airtable server settings. Verify historical unassigned submissions and deliveries before manually assigning their org_id and submission owner_user_id. No automatic claim of historical data.
 4. Verify two accounts cannot see each other's records. Submit a public clip, link its creator and campaign in QA, check the confirmed creator portal and proof write, then verify a controlled manual retry with authorized test destinations. Hold outreach and Phase 2.
 
-## 2026-12-13 · Milestone 1 UI/Design Craft Pass on feat/milestone-1-auth-and-db
+## 2026-12-13 · Milestone 1 Merged & Verified Live in Production (`main` @ `7abf48e`)
 
-Preserved all Milestone 1 Supabase Auth, RLS, server actions, and webhook retry logic untouched while upgrading operator UI craft to the Coolors WCAG AA/AAA `60-30-10` White + Slate + Deep Cobalt system:
+- Merged `feat/milestone-1-auth-and-db` into `main`, ran `003_milestone1_auth_and_grants.sql` on Supabase (`orrxjjzihcbwzubhccvc`), configured Supabase Auth URLs, set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `CADENCE_AGENCY_ORG_ID` in Vercel, and fixed PostgREST `PGRST102` matching-keys requirement in `loadSampleData`.
+- **Verified live on `https://creator-ops-control-plane.vercel.app`:** `/app` redirects unauthenticated visitors (`303 -> /login`), authenticated signup/login creates an isolated RLS org, `Load sample data` seeds live Postgres records cleanly, and `/app` recognizes Discord + Airtable + Supabase live (`25/25` Vitest tests passing, clean Next.js `15.5.29` build).
+
+### UI/Design Craft Changes Included in Milestone 1
 - **Auth (`/login` & `/signup`):** Polished [AuthForm.tsx](src/components/AuthForm.tsx) with calm operator-grade card layout, zero marketing fluff, plain-language labels, password hint, and distinct red error vs green confirmation states.
 - **Workspace (`/app`):** Replaced flat top tabs with a Linear-style dimmed Slate sidebar (`Daily QA & Radar` with segmented `Review Queue` / `Spark Expiry Radar` / `Watchlist` sub-tabs, `Friday Payout Close`, `Client Margin`, `Connections & Rules`), soft borders, live sidebar counts, and immediate work-queue focus after login.
 - **Empty states & optional sample loader:** Added calm empty-state cards across all 4 sections with an optional org-scoped `Load sample data` action (`src/app/app/actions.ts`) shown strictly when an agency workspace has zero creators, campaigns, and submissions.
