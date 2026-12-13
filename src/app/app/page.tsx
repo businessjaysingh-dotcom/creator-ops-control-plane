@@ -1196,7 +1196,7 @@ export default async function AppPage({
   const currentMeta = viewMeta[active];
 
   // Lightweight sidebar counts + empty-workspace check
-  const [pendingSubs, failedDeliveries, creatorsCount, campaignsCount, totalSubsCount] =
+  const [pendingSubs, failedDeliveries, campaignsCount, totalSubsCount] =
     await Promise.all([
       db
         .from("video_submissions")
@@ -1208,7 +1208,6 @@ export default async function AppPage({
         .select("id", { count: "exact", head: true })
         .eq("org_id", orgId)
         .eq("status", "failed"),
-      db.from("creators").select("id", { count: "exact", head: true }).eq("org_id", orgId),
       db.from("campaigns").select("id", { count: "exact", head: true }).eq("org_id", orgId),
       db
         .from("video_submissions")
@@ -1218,10 +1217,7 @@ export default async function AppPage({
 
   const pendingCount = pendingSubs.count ?? 0;
   const failedCount = failedDeliveries.count ?? 0;
-  const isWorkspaceEmpty =
-    (creatorsCount.count ?? 0) === 0 &&
-    (campaignsCount.count ?? 0) === 0 &&
-    (totalSubsCount.count ?? 0) === 0;
+  const isWorkspaceEmpty = (totalSubsCount.count ?? 0) === 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:flex-row">
