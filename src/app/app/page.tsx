@@ -1,3 +1,4 @@
+import BatchClose from "@/components/BatchClose";
 import { intakePath } from "@/lib/intake";
 import Roster from "./Roster";
 import Link from "next/link";
@@ -580,7 +581,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
       {/* KPI summary strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="editorial-panel bg-white p-4">
-          <div className="text-[12px] font-medium text-[#475569]">Ready to pay</div>
+          <div className="text-[12px] font-medium text-[#475569]">Weekly estimate</div>
           <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#15803D]">
             {money(summary.verifiedReadyCents)}
           </div>
@@ -603,7 +604,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
           <div className="text-[12px] font-medium text-[#CBD5E1]">Active period (UTC)</div>
           <div className="mt-1 text-[16px] font-semibold">{summary.periodLabel}</div>
           <div className="mt-1.5 text-[12px] text-[#CBD5E1]">
-            Drafts record estimated totals only. Zero money moves automatically.
+            Live estimates can change. Approved batches below are final. No transfers are sent.
           </div>
         </div>
       </div>
@@ -624,7 +625,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
           {summary.creatorCount > 0 &&
             !conflictingRates &&
             !unlinked &&
-            !data.some((b) => b.period_label === summary.periodLabel) && (
+            summary.totalBatchCents>0 && !data.some((b) => b.period_label === summary.periodLabel) && (
               <OperatorAction endpoint="payouts/audit" payload={{}}>
                 <button
                   type="submit"
@@ -734,6 +735,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                 <span className="font-mono font-semibold tabular-nums text-[#0F172A]">
                   {money(b.total_cents)}
                 </span>
+                <BatchClose batch={b} />
               </div>
             ))
           )}

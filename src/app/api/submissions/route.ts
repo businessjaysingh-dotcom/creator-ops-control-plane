@@ -1,3 +1,4 @@
+import { intakeLimit } from "@/lib/intake-limit";
 import { InvalidUpload } from "@/lib/r2";
 import { workspace } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -47,6 +48,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const limited = await intakeLimit(req, "submit");
+  if (limited) return limited;
   try {
     const json = await req.json().catch(() => null);
     const parsed = CreateSubmissionSchema.safeParse(json);

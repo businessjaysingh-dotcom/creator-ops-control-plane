@@ -8,7 +8,7 @@ export default async function Roster() {
   const [creators, campaigns] = await Promise.all([
     db
       .from("creators")
-      .select("id,display_name,handle,email,w9_status")
+      .select("id,display_name,handle,email,w9_status,payout_rail")
       .eq("org_id", orgId)
       .order("display_name"),
     db

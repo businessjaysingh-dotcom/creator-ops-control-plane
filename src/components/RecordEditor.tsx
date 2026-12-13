@@ -10,6 +10,7 @@ type Creator = {
   display_name: string;
   email: string;
   w9_status: string;
+  payout_rail:string;
 };
 type Campaign = {
   id: string;
@@ -191,9 +192,16 @@ export default function RecordEditor(props: Props) {
                 </select>
               </label>
 
+              <label className="block text-[12px] font-semibold">
+                Payout provider
+                <select className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm" name="payout_rail" defaultValue={creator?.payout_rail ?? "wise"}>
+                  <option value="wise">Wise</option><option value="dots">Dots</option>
+                  <option value="paypal">PayPal (manual)</option><option value="trolley">Trolley (manual)</option>
+                </select>
+              </label>
               <p className="text-[12px] text-[#475569] sm:col-span-2">
                 Only the confirmed owner of this email address can view this creator&apos;s drafts
-                and earnings in <code className="font-mono">/portal</code>. Double-check spelling
+                and earnings in <code className="font-mono">/portal</code>. The same email receives the payout. Double-check spelling
                 before saving.
               </p>
             </>

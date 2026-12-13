@@ -1,0 +1,181 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { beforeEach, afterEach, beforeAll, afterAll, expect, it } from "vitest";
+
+const db = new PGlite();
+const owner = randomUUID(),
+  creator = randomUUID(),
+  video = randomUUID(),
+  campaign = randomUUID(),
+  batch = randomUUID();
+const line = {
+  creator_id: creator,
+  submission_id: video,
+  campaign_id: campaign,
+  entry_type: "base_video",
+  amount_cents: 1000,
+  status: "approved",
+  email: "test@example.org",
+  name: "Creator",
+  rail: "wise",
+};
+const lines = [
+  line,
+  {
+    ...line,
+    entry_type: "view_milestone",
+    amount_cents: 500,
+    status: "hold_for_audit",
+  },
+];
+let org: string;
+const period = "Week of 2026-12-07";
+beforeAll(async () => {
+  await db.exec(`create role authenticated; create role anon; create role service_role bypassrls;
+    create schema auth; grant usage on schema auth to authenticated;
+    create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+    create function auth.uid() returns uuid language sql as $$ select current_setting('app.uid')::uuid $$;`);
+  const files = readdirSync("supabase/migrations")
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  for (const f of [...files, "004_payout_close.sql"])
+    await db.exec(
+      readFileSync("supabase/migrations/" + f, "utf8").replace(
+        "create extension if not exists pgcrypto;",
+        "",
+      ),
+    );
+  await db.query("insert into auth.users values($1,'test@example.org',now())", [
+    owner,
+  ]);
+  org = (await db.query<{ id: string }>("select id from organizations")).rows[0]
+    .id;
+  await db.exec(`set role authenticated;set app.uid='${owner}';
+    insert into creators(id,owner_user_id,org_id,handle,display_name,email,w9_status,payout_rail) values('${creator}','${owner}','${org}','@test','Creator','test@example.org','verified','wise');
+    insert into campaigns(id,owner_user_id,org_id,client_name) values('${campaign}','${owner}','${org}','Test');
+    insert into video_submissions(id,creator_id,campaign_id,org_id,owner_user_id,clip_title,video_url,qa_status,reviewed_at)
+      values('${video}','${creator}','${campaign}','${org}','${owner}','Test','https://example.org','approved','2026-12-09');
+    insert into payout_batches(id,org_id,owner_user_id,period_label,total_cents,ready_cents,held_cents,posting_lines)
+      values('${batch}','${org}','${owner}','${period}',1500,1000,500,'${JSON.stringify(lines)}');`);
+}, 30000);
+beforeEach(async () => {
+  await db.exec("begin; set role authenticated;");
+});
+afterEach(async () => {
+  await db.exec("rollback");
+});
+afterAll(async () => {
+  await db.close();
+});
+const post = (organization = org, items = lines) =>
+  db.query("select cadence_post_batch($1,$2,$3,$4,$5) as result", [
+    organization,
+    owner,
+    batch,
+    period,
+    JSON.stringify(items),
+  ]);
+it("requires the service RPC, rejects other orgs and rolls back every line when totals differ", async () => {
+  await db.exec("savepoint attempt");
+  await expect(post()).rejects.toThrow(/permission denied/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec("savepoint attempt");
+  await expect(
+    db.exec("update payout_batches set status='approved'"),
+  ).rejects.toThrow(/row-level security/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec(
+    "update payout_batches set total_cents=1499;set role service_role;",
+  );
+  await db.exec("savepoint attempt");
+  await expect(post(randomUUID())).rejects.toThrow(/no rows/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec("savepoint attempt");
+  await expect(post(org, [line])).rejects.toThrow(/changed draft/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec("savepoint attempt");
+  await expect(post()).rejects.toThrow(/reconcile/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec("set role authenticated");
+  expect((await db.query("select * from ledger_entries")).rows).toHaveLength(0);
+  expect((await db.query("select status from payout_batches")).rows).toEqual([
+    { status: "draft" },
+  ]);
+  await db.exec("update payout_batches set total_cents=1500");
+});
+it("closes once, freezes approved batches and exposes approved and held entries via the real portal RPC", async () => {
+  await db.exec("set role service_role");
+  expect((await post()).rows).toEqual([{ result: "posted" }]);
+  expect((await post()).rows).toEqual([{ result: "already_posted" }]);
+  await db.exec(
+    "set role authenticated;update payout_batches set status='draft';delete from payout_batches;",
+  );
+  expect(
+    (
+      await db.query(
+        "select status,approved_at is not null as stamped from payout_batches",
+      )
+    ).rows,
+  ).toEqual([{ status: "approved", stamped: true }]);
+  expect(
+    (
+      await db.query(
+        "select count(distinct idempotency_key)::int as n from ledger_entries",
+      )
+    ).rows,
+  ).toEqual([{ n: 2 }]);
+  const portal = await db.query<{ entries: unknown[] }>(
+    "select p->'entries' as entries from cadence_portal() p",
+  );
+  expect(portal.rows[0].entries).toHaveLength(2);
+  expect(portal.rows[0].entries).toContainEqual(
+    expect.objectContaining({ status: "approved", amount: 1000 }),
+  );
+  expect(portal.rows[0].entries).toContainEqual(
+    expect.objectContaining({ status: "hold_for_audit", amount: 500 }),
+  );
+});
+it("blocks a second base payout on re-review in a later week", async () => {
+  await db.exec("set role service_role");
+  await post();
+  const next = randomUUID();
+  await db.exec(`set role authenticated;update video_submissions set reviewed_at='2026-12-15';
+    insert into payout_batches(id,org_id,owner_user_id,period_label,total_cents,ready_cents,held_cents,posting_lines)
+      values('${next}','${org}','${owner}','Week of 2026-12-14',1500,1000,500,'${JSON.stringify(lines)}');
+    set role service_role;`);
+  await db.exec("savepoint attempt");
+  await expect(
+    db.query("select cadence_post_batch($1,$2,$3,$4,$5)", [
+      org,
+      owner,
+      next,
+      "Week of 2026-12-14",
+      JSON.stringify(lines),
+    ]),
+  ).rejects.toThrow(/duplicate key/);
+  await db.exec("rollback to attempt; release savepoint attempt");
+  await db.exec("set role authenticated");
+  expect((await db.query("select * from ledger_entries")).rows).toHaveLength(2);
+});
+it("enforces a shared limit and denies clients direct counter access", async () => {
+  await db.exec("set role service_role");
+  const result = await db.query<{ retry: number }>(
+    "select cadence_limit_intake('test',1) retry from generate_series(1,3)",
+  );
+  expect(result.rows[0].retry).toBe(0);
+  expect(result.rows.some((r) => r.retry > 0)).toBe(true);
+  await db.exec("set role authenticated");
+  await db.exec("savepoint attempt");
+  await expect(db.exec("select * from cadence_intake_limits")).rejects.toThrow(
+    /permission denied/,
+  );
+  await db.exec("rollback to attempt; release savepoint attempt");
+});
+
+it("detects legacy manually posted earnings with a different key", async () => {
+  await db.exec(`insert into ledger_entries(org_id,owner_user_id,creator_id,submission_id,entry_type,amount_cents,status,idempotency_key)
+    values('${org}','${owner}','${creator}','${video}','base_video',1000,'paid','manual-key');
+    set role service_role;`);
+  await expect(post()).rejects.toThrow(/duplicate key for submission earnings/);
+});

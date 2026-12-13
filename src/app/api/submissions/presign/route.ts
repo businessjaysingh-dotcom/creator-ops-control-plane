@@ -1,3 +1,4 @@
+import { intakeLimit } from "@/lib/intake-limit";
 import { z } from "zod";
 import { intakeContext } from "@/lib/intake";
 import { issueUpload, uploadsEnabled } from "@/lib/r2";
@@ -8,6 +9,8 @@ const requestSchema = videoSpec
   .strict();
 
 export async function POST(request: Request) {
+  const limited = await intakeLimit(request, "presign");
+  if (limited) return limited;
   const parsed = requestSchema.safeParse(
     await request.json().catch(() => null),
   );

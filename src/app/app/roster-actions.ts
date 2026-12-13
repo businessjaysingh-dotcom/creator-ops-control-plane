@@ -23,6 +23,7 @@ const schema = z.discriminatedUnion("kind", [
         .transform((h) => "@" + h.replace(/^@/, "").toLowerCase()),
       display_name: z.string().trim().min(1).max(120),
       email: z.string().trim().email().max(254).toLowerCase(),
+      payout_rail: z.enum(["wise", "dots", "paypal", "trolley"]).optional(),
       w9_status: z.enum(["missing", "pending", "verified"]),
     })
     .strict(),

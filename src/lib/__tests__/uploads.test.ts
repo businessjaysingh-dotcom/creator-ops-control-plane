@@ -16,6 +16,7 @@ import { POST as submit } from "@/app/api/submissions/route";
 import { middleware } from "@/middleware";
 import { NextRequest } from "next/server";
 
+vi.mock("../intake-limit", () => ({ intakeLimit: async () => null }));
 const { admin } = vi.hoisted(() => ({ admin: vi.fn() }));
 vi.mock("../supabase-admin", () => ({
   getSupabaseAdmin: admin,

@@ -1,11 +1,13 @@
 import { workspace } from "./session";
 import { runWeeklyPayoutAudit, type CreatorPayoutInput } from "./payout-engine";
 
-export async function weeklyAudit() {
+export async function weeklyAudit(monday?: string) {
   const { db, orgId } = await workspace();
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0);
   start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  if (monday) start.setTime(Date.parse(monday + "T00:00:00Z"));
+  const end = new Date(start.getTime() + 7 * 86400000);
   const periodLabel = "Week of " + start.toISOString().slice(0, 10);
   const [roster, campaigns, videos] = await Promise.all([
     db.from("creators").select("*", { count: "exact" }).eq("org_id", orgId),
@@ -15,7 +17,8 @@ export async function weeklyAudit() {
       .select("*", { count: "exact" })
       .eq("org_id", orgId)
       .eq("qa_status", "approved")
-      .gte("reviewed_at", start.toISOString()),
+      .gte("reviewed_at", start.toISOString())
+      .lt("reviewed_at", end.toISOString()),
   ]);
   for (const result of [roster, campaigns, videos]) {
     if (result.error || result.count !== result.data.length)
@@ -79,6 +82,8 @@ export async function weeklyAudit() {
   });
   return {
     summary,
+    roster: roster.data!,
+    clips: linked,
     conflictingRates,
     unlinked: videos.data!.length - linked.length,
   };

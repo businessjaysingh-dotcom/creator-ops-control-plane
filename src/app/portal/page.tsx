@@ -93,6 +93,7 @@ export default async function PortalPage() {
               </div>
             ))}
             <h2>Earnings</h2>
+            {profile.entries.length>0 && <p>Approved earnings await payment. Held entries require agency review.</p>}
             {!profile.entries.length && <p>No ledger entries yet.</p>}
             {profile.entries.map((entry) => (
               <div className="line" key={entry.id}>

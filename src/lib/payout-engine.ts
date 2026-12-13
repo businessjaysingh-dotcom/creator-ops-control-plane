@@ -442,7 +442,7 @@ export function runWeeklyPayoutAudit(params: {
             rules.federal1099ThresholdCents / 100
           ).toLocaleString("en-US")})`
         : "triggered the Payout #1 W-9 / W-8BEN compliance gate";
-      holdSummary = `Payee ${triggerReason} without a verified W-9 / W-8BEN on file. Self-serve magic upload link sent to creators.youragency.com; payout releases automatically once signed.`;
+      holdSummary = `Payee ${triggerReason} without a verified W-9 / W-8BEN on file. Verify the tax form before approving the payout.`;
       const totalApprovedForHeadline = approvedCount + (creator.priorBatchBaseVideos || 0);
       exceptions.push({
         creatorId: creator.id,
