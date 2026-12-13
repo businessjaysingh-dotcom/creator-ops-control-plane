@@ -42,12 +42,18 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="text-[14px] font-medium text-[#475569] hover:text-[#0F172A]"
+            >
+              Sign in
+            </Link>
             <Link
               href="/app"
               className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#1E40AF]"
             >
-              <span>Open Live Demo</span>
+              <span>Open Workspace</span>
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </div>
@@ -76,10 +82,10 @@ export default function LandingPage() {
               {/* Single Clear Conversion CTA + Low-Friction Secondary */}
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/app"
+                  href="/signup"
                   className="press-btn inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-3 text-[15px] font-semibold text-white shadow-sm hover:bg-[#1E40AF]"
                 >
-                  <span>Open Live Workspace Demo</span>
+                  <span>Create Agency Workspace</span>
                   <ArrowRightIcon className="h-4 w-4" />
                 </Link>
                 <a
@@ -94,15 +100,15 @@ export default function LandingPage() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-medium text-[#475569]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon className="h-4 w-4 text-[#15803D]" />
-                  <span>Zero CRM migration</span>
+                  <span>Private R2 video archive</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon className="h-4 w-4 text-[#15803D]" />
-                  <span>14-day shadow-run pilot</span>
+                  <span>Org-isolated Postgres + RLS</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon className="h-4 w-4 text-[#15803D]" />
-                  <span>You own your Postgres workspace</span>
+                  <span>Wise &amp; Dots CSV payout close</span>
                 </span>
               </div>
             </div>

@@ -94,6 +94,14 @@ Preserved all 50 automated tests, R2 upload security (`referrerPolicy: "no-refer
 - Local verification passed npm test (65/65), npm run build and 13 HTTP checks. PGlite runs actual migrations with a stub Auth schema. Tests cover permissions, rollback, repeat posting, historical duplicates, portal earnings, CSV safety, stale recipients and rate limits.
 - Next step is hosted acceptance after SQL 004. Use an isolated agency and controlled test recipients to review, approve and retry a draft. Verify portal entries, tenant separation, held exclusions and both CSV layouts without submitting money. R2 hosted acceptance remains pending as above.
 
+## 2026-12-13 · Milestone 3 UI Craft Pass (/portal, BatchClose, /)
+
+Preserved all 78 automated tests, atomic `004_payout_close.sql` ledger posting, `005_portal_earnings_refresh.sql` realtime portal broadcast (`EarningsRefresh`), whole-payee CSV export safety, and intake metadata/rate limits untouched:
+- **Creator Portal (`/portal`):** Upgraded `src/app/portal/page.tsx` to Cadence Ops' Coolors `60-30-10` White + Slate + Deep Cobalt layout while keeping `<EarningsRefresh userId={user.id} />`, live approved/held earnings summary, visual posting streak progress bar, status-badged draft cards with inline analytics proof inputs, and scannable posted earnings ledger rows.
+- **Friday Payout Close (`src/components/BatchClose.tsx`):** Polished recipient breakdown cards (`unheld` vs `held`), confirmation card for `Approve Batch & Post Ledger Entries`, and Cobalt `Download Wise / Dots / Combined CSV` export bar wired to `/api/payouts/[batchId]/export` with whole-payee hold exclusion messaging.
+- **Landing Page (`src/app/page.tsx`):** Synced top header (`Sign in` + `Open Workspace`), hero CTA (`Create Agency Workspace`), and 3-fact trust bar with real shipped Milestone 1-3 capabilities (`Private R2 video archive`, `Org-isolated Postgres + RLS`, `Wise & Dots CSV payout close`).
+- **Remaining deployment clicks before final launch acceptance:** Run `supabase/migrations/004_payout_close.sql` then `supabase/migrations/005_portal_earnings_refresh.sql` in Supabase SQL Editor.
+
 ## 2026-12-13 · Milestone 3 payout, portal and intake verification
 
 - Friday Payout Close uses the existing human confirmation, saved line snapshot and transaction in 004. The unique organization and idempotency key prevent repeat earnings. The new 005 trigger sends one private empty refresh event per matching confirmed user on approval. Open portal tabs refetch cadence_portal on notification, connection and focus. Realtime failures do not undo ledger posting.
