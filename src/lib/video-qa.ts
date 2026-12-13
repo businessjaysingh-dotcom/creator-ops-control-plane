@@ -38,60 +38,66 @@ export function evaluateVideoBriefCompliance(params: {
   hookLandedSeconds: number | null;
   appScreenVisibleSeconds: number | null;
   audioClear: boolean;
+  transcriptOnly?: boolean;
 }): VideoQaResult {
   const checks: QaCheckItem[] = [];
 
-  // 1. App Screen Visibility
-  if (params.appScreenVisibleSeconds !== null) {
+  if (!params.transcriptOnly) {
+    // 1. App Screen Visibility
+    if (params.appScreenVisibleSeconds !== null) {
+      checks.push({
+        timestamp: `0:${String(Math.floor(params.appScreenVisibleSeconds)).padStart(2, "0")}`,
+        seconds: params.appScreenVisibleSeconds,
+        title: "App Screen Visible",
+        detail: `${params.clientName} product screen clearly visible in frame.`,
+        status: "pass",
+      });
+    } else {
+      checks.push({
+        timestamp: "0:05",
+        seconds: 5,
+        title: "App Screen Visible",
+        detail: `Missing required ${params.clientName} screen demo in first 10 seconds.`,
+        status: "flag",
+      });
+    }
+
+    // 2. Sub-3-Second Hook Rule (63% of top-CTR clips show main message under 3s)
+    if (params.hookLandedSeconds !== null && params.hookLandedSeconds <= 3) {
+      checks.push({
+        timestamp: `0:0${Math.max(1, Math.floor(params.hookLandedSeconds))}`,
+        seconds: Math.max(1, Math.floor(params.hookLandedSeconds)),
+        title: "Sub-3-Second Hook",
+        detail: `Opening visual + spoken hook lands at ${params.hookLandedSeconds.toFixed(1)}s (under 3.0s target).`,
+        status: "pass",
+      });
+    } else {
+      checks.push({
+        timestamp: "0:03",
+        seconds: 3,
+        title: "Sub-3-Second Hook",
+        detail:
+          "Intro takes longer than 3 seconds before the hook lands. Trim opening pause.",
+        status: "flag",
+      });
+    }
+
+    // 3. Audio & Captions
     checks.push({
-      timestamp: `0:${String(Math.floor(params.appScreenVisibleSeconds)).padStart(2, "0")}`,
-      seconds: params.appScreenVisibleSeconds,
-      title: "App Screen Visible",
-      detail: `${params.clientName} product screen clearly visible in frame.`,
-      status: "pass",
-    });
-  } else {
-    checks.push({
-      timestamp: "0:05",
-      seconds: 5,
-      title: "App Screen Visible",
-      detail: `Missing required ${params.clientName} screen demo in first 10 seconds.`,
-      status: "flag",
+      timestamp: "0:08",
+      seconds: 8,
+      title: "Audio & Caption Clarity",
+      detail: params.audioClear
+        ? "Clean voiceover, zero background music clash."
+        : "Background audio overpowers voiceover; rebalance track.",
+      status: params.audioClear ? "pass" : "flag",
     });
   }
-
-  // 2. Sub-3-Second Hook Rule (63% of top-CTR clips show main message under 3s)
-  if (params.hookLandedSeconds !== null && params.hookLandedSeconds <= 3) {
-    checks.push({
-      timestamp: `0:0${Math.max(1, Math.floor(params.hookLandedSeconds))}`,
-      seconds: Math.max(1, Math.floor(params.hookLandedSeconds)),
-      title: "Sub-3-Second Hook",
-      detail: `Opening visual + spoken hook lands at ${params.hookLandedSeconds.toFixed(1)}s (under 3.0s target).`,
-      status: "pass",
-    });
-  } else {
-    checks.push({
-      timestamp: "0:03",
-      seconds: 3,
-      title: "Sub-3-Second Hook",
-      detail: "Intro takes longer than 3 seconds before the hook lands. Trim opening pause.",
-      status: "flag",
-    });
-  }
-
-  // 3. Audio & Captions
-  checks.push({
-    timestamp: "0:08",
-    seconds: 8,
-    title: "Audio & Caption Clarity",
-    detail: params.audioClear
-      ? "Clean voiceover, zero background music clash."
-      : "Background audio overpowers voiceover; rebalance track.",
-    status: params.audioClear ? "pass" : "flag",
-  });
 
   // 4. FTC / Wellness Claim Policy Guardrail
-  const forbiddenMatch = params.transcriptSnippet.match(FORBIDDEN_WELLNESS_CLAIMS_RE);
+  const forbiddenMatch = params.transcriptSnippet.match(
+    FORBIDDEN_WELLNESS_CLAIMS_RE,
+  );
   if (forbiddenMatch) {
     checks.push({
       timestamp: params.flaggedTimestamp,
@@ -105,7 +111,8 @@ export function evaluateVideoBriefCompliance(params: {
       timestamp: params.flaggedTimestamp,
       seconds: params.flaggedSeconds,
       title: "FTC / Claim Compliance",
-      detail: "No prohibited medical, income, or guaranteed-outcome claims detected.",
+      detail:
+        "No prohibited medical, income, or guaranteed-outcome claims detected.",
       status: "pass",
     });
   }
@@ -124,6 +131,6 @@ export function evaluateVideoBriefCompliance(params: {
     totalChecks: checks.length,
     hasBlockingFlag: flagged.length > 0,
     checks,
-    suggestedDiscordReply,
+    suggestedDiscordReply: params.transcriptOnly ? "" : suggestedDiscordReply,
   };
 }

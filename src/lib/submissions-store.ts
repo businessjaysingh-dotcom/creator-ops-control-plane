@@ -1,9 +1,16 @@
+import { airtableHint } from "./delivery";
+import { workspace } from "./session";
 import { createHash } from "crypto";
-import type { DemoSubmissionClip, WebhookDeliveryLogItem } from "./demo-data";
-import { getSupabaseAdmin } from "./supabase-admin";
-import { evaluateVideoBriefCompliance, VideoQaResultSchema, type VideoQaResult } from "./video-qa";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { getSupabaseAdmin } from "./supabase-admin";
+import {
+  evaluateVideoBriefCompliance,
+  VideoQaResultSchema,
+  type VideoQaResult,
+} from "./video-qa";
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isUuid(value: string | null | undefined): boolean {
   return Boolean(value && UUID_RE.test(value));
@@ -11,6 +18,9 @@ export function isUuid(value: string | null | undefined): boolean {
 
 export interface VideoSubmissionDbRow {
   id: string;
+  creator_id: string | null;
+  campaign_id: string | null;
+  analytics_proof_url: string | null;
   creator_handle: string | null;
   social_handle: string | null;
   client_name: string | null;
@@ -18,7 +28,11 @@ export interface VideoSubmissionDbRow {
   clip_title: string;
   video_url: string;
   duration_seconds: number;
-  qa_status: "pending_qa" | "approved" | "revision_requested" | "rejected_duplicate";
+  qa_status:
+    | "pending_qa"
+    | "approved"
+    | "revision_requested"
+    | "rejected_duplicate";
   qa_flags_json: unknown;
   transcript_snippet: string | null;
   video_sha256: string | null;
@@ -31,7 +45,13 @@ export interface VideoSubmissionDbRow {
 export interface WebhookDeliveryDbRow {
   id: string;
   submission_id: string | null;
-  provider: "discord" | "airtable" | "viral_app" | "shortimize" | "dots" | "wise";
+  provider:
+    | "discord"
+    | "airtable"
+    | "viral_app"
+    | "shortimize"
+    | "dots"
+    | "wise";
   event_type: string;
   idempotency_key: string;
   http_status: number;
@@ -41,6 +61,7 @@ export interface WebhookDeliveryDbRow {
   request_payload: Record<string, unknown> | null;
   response_body: string | null;
   next_retry_at: string | null;
+  attempt_count: number;
   retried_from_id: string | null;
   created_at: string;
 }
@@ -52,99 +73,82 @@ function formatDuration(sec: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function formatUtcTimestamp(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return `${d.toISOString().slice(11, 19)} UTC`;
-}
+export type SubmissionClip = ReturnType<typeof mapDbSubmissionToClip>;
+export type WebhookDeliveryLogItem = ReturnType<typeof mapDbWebhookToLogItem>;
 
-export function mapDbSubmissionToClip(row: VideoSubmissionDbRow): DemoSubmissionClip {
+export function mapDbSubmissionToClip(row: VideoSubmissionDbRow) {
   const creatorHandle = row.creator_handle || "@creator";
   const socialHandle = row.social_handle || creatorHandle;
   const clientName = row.client_name || "Client Campaign";
   const transcript =
-    row.transcript_snippet || "Creator submitted clip link via /submit intake form.";
+    row.transcript_snippet ||
+    "Creator submitted clip link via /submit intake form.";
 
   const parsedQa = VideoQaResultSchema.safeParse(row.qa_flags_json);
   const qaResult: VideoQaResult = parsedQa.success
     ? parsedQa.data
-    : evaluateVideoBriefCompliance({
-        creatorHandle,
-        clientName,
-        transcriptSnippet: transcript,
-        flaggedTimestamp: "0:12",
-        flaggedSeconds: Math.min(12, Math.max(1, row.duration_seconds - 2)),
-        hookLandedSeconds: 1.5,
-        appScreenVisibleSeconds: 2,
-        audioClear: true,
-      });
+    : {
+        checks: [],
+        totalChecks: 0,
+        passedCount: 0,
+        hasBlockingFlag: false,
+        suggestedDiscordReply: "",
+      };
 
   const firstFlag = qaResult.checks.find((c) => c.status === "flag");
-  const flaggedSeconds = firstFlag?.seconds ?? Math.min(10, Math.max(1, row.duration_seconds - 1));
-  const flaggedTimestamp = firstFlag?.timestamp ?? formatDuration(flaggedSeconds);
+  const flaggedSeconds =
+    firstFlag?.seconds ?? Math.min(10, Math.max(1, row.duration_seconds - 1));
+  const flaggedTimestamp =
+    firstFlag?.timestamp ?? formatDuration(flaggedSeconds);
 
   return {
     id: row.id,
     source: "supabase",
-    creatorId: `db-${row.id.slice(0, 8)}`,
+    creatorId: row.creator_id ?? "",
+    campaignId: row.campaign_id,
+    proof: row.analytics_proof_url,
     creatorHandle,
     socialHandle,
     clientName,
     briefRef: row.brief_ref || "Intake Form",
-    clipTitle: row.clipTitleFallback ?? row.clip_title,
+    clipTitle: row.clip_title,
     videoUrl: row.video_url,
     airtableRecordId: row.airtable_record_id,
     reviewNote: row.review_note,
     durationLabel: formatDuration(row.duration_seconds),
     durationSeconds: row.duration_seconds,
-    r2ObjectKey: row.video_url,
-    videoSha256: row.video_sha256 || createHash("sha256").update(row.video_url).digest("hex").slice(0, 16),
+
+    videoSha256:
+      row.video_sha256 ||
+      createHash("sha256").update(row.video_url).digest("hex").slice(0, 16),
     isDuplicateHash: false,
-    firstPassApprovalRate: 94,
+    duplicateMatchRef: undefined as string | undefined,
     flaggedTimestamp,
     flaggedSeconds,
     transcriptSnippet: transcript,
     qaStatus: row.qa_status,
-    baseRateCents: 1000,
-    streakText: "Live Intake",
-    w9Label: "Live Supabase Row",
-    payoutRailLabel: "Dots / Wise",
     qaResult,
   };
 }
 
-// Type guard helper for cleaner row access without unused field
-declare module "./submissions-store" {
-  interface VideoSubmissionDbRow {
-    clipTitleFallback?: string;
-  }
-}
-
-export function mapDbWebhookToLogItem(row: WebhookDeliveryDbRow): WebhookDeliveryLogItem {
-  const provider: WebhookDeliveryLogItem["provider"] =
-    row.provider === "discord" ||
-    row.provider === "airtable" ||
-    row.provider === "viral_app" ||
-    row.provider === "dots"
-      ? row.provider
-      : "dots";
-
+export function mapDbWebhookToLogItem(row: WebhookDeliveryDbRow) {
+  const provider = row.provider;
+  const hint = provider === "airtable" ? airtableHint(row.http_status) : "";
   return {
     id: row.id,
     source: "supabase",
     submissionId: row.submission_id,
     provider,
     eventType: row.event_type,
+    attempt: row.attempt_count,
     idempotencyKey: row.idempotency_key,
     httpStatus: row.http_status,
     status: row.status,
     latencyMs: row.latency_ms,
-    summary: row.payload_summary,
-    timestampLabel: formatUtcTimestamp(row.created_at),
+    summary: [row.payload_summary, hint].filter(Boolean).join(" "),
+    timestampLabel: row.created_at,
     nextRetryLabel:
-      row.status === "failed"
-        ? `Failed with HTTP ${row.http_status} · Click Retry to re-send`
-        : undefined,
+      row.status === "failed" ? (row.next_retry_at ?? undefined) : undefined,
   };
 }
 
@@ -159,19 +163,31 @@ export interface CreateSubmissionInput {
   transcriptSnippet: string;
 }
 
-export async function insertLiveSubmission(input: CreateSubmissionInput): Promise<{
+export async function insertLiveSubmission(
+  input: CreateSubmissionInput,
+): Promise<{
   ok: boolean;
   error?: string;
-  submission?: DemoSubmissionClip;
+  submission?: SubmissionClip;
   duplicateDetected?: boolean;
 }> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return {
       ok: false,
-      error: "Supabase is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.",
+      error:
+        "Supabase is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.",
     };
   }
+
+  const orgId = process.env.CADENCE_AGENCY_ORG_ID;
+  if (!orgId) return { ok: false, error: "Agency intake is not configured." };
+  const { data: org } = await supabase
+    .from("organizations")
+    .select("id,owner_user_id")
+    .eq("id", orgId)
+    .single();
+  if (!org) return { ok: false, error: "Agency intake is unavailable." };
 
   const normalizedHandle = input.creatorHandle.startsWith("@")
     ? input.creatorHandle.trim()
@@ -182,15 +198,19 @@ export async function insertLiveSubmission(input: CreateSubmissionInput): Promis
       : `@${input.socialHandle.trim()}`
     : normalizedHandle;
 
-  const flaggedSeconds = Math.min(14, Math.max(2, Math.floor(input.durationSeconds / 2)));
+  const flaggedSeconds = Math.min(
+    14,
+    Math.max(2, Math.floor(input.durationSeconds / 2)),
+  );
   const qaResult = evaluateVideoBriefCompliance({
+    transcriptOnly: true,
     creatorHandle: normalizedHandle,
     clientName: input.clientName.trim(),
     transcriptSnippet: input.transcriptSnippet.trim(),
     flaggedTimestamp: formatDuration(flaggedSeconds),
     flaggedSeconds,
-    hookLandedSeconds: 1.4,
-    appScreenVisibleSeconds: 2,
+    hookLandedSeconds: null,
+    appScreenVisibleSeconds: null,
     audioClear: true,
   });
 
@@ -202,19 +222,24 @@ export async function insertLiveSubmission(input: CreateSubmissionInput): Promis
   // Check if same video URL hash already exists in Supabase
   const { data: existingDup } = await supabase
     .from("video_submissions")
-    .select("id, clip_title")
+    .select("id")
+    .eq("org_id", org.id)
     .eq("video_sha256", videoSha256)
     .limit(1);
 
   const duplicateDetected = Boolean(existingDup && existingDup.length > 0);
   const idempotencyKey = createHash("sha256")
-    .update(`${normalizedHandle}|${input.clipTitle.trim()}|${input.videoUrl.trim()}|${Date.now()}`)
+    .update(
+      `${normalizedHandle}|${input.clipTitle.trim()}|${input.videoUrl.trim()}`,
+    )
     .digest("hex")
     .slice(0, 24);
 
   const { data, error } = await supabase
     .from("video_submissions")
     .insert({
+      org_id: org.id,
+      owner_user_id: org.owner_user_id,
       creator_handle: normalizedHandle,
       social_handle: normalizedSocial,
       client_name: input.clientName.trim(),
@@ -229,21 +254,24 @@ export async function insertLiveSubmission(input: CreateSubmissionInput): Promis
       idempotency_key: idempotencyKey,
     })
     .select(
-      "id, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at"
+      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
     )
     .single();
 
   if (error || !data) {
     return {
       ok: false,
-      error: error?.message || "Failed to insert into video_submissions.",
+      error:
+        error?.code === "23505"
+          ? "This clip was already submitted."
+          : "Could not save your submission.",
     };
   }
 
   const clip = mapDbSubmissionToClip(data as VideoSubmissionDbRow);
   if (duplicateDetected && existingDup?.[0]) {
     clip.isDuplicateHash = true;
-    clip.duplicateMatchRef = `Matches existing submission "${existingDup[0].clip_title}"`;
+    clip.duplicateMatchRef = "Possible duplicate";
   }
 
   return { ok: true, submission: clip, duplicateDetected };
@@ -251,17 +279,17 @@ export async function insertLiveSubmission(input: CreateSubmissionInput): Promis
 
 export async function fetchLiveSubmissions(): Promise<{
   connected: boolean;
-  clips: DemoSubmissionClip[];
+  clips: SubmissionClip[];
   error?: string;
 }> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return { connected: false, clips: [] };
+  const { db: supabase, orgId } = await workspace();
 
   const { data, error } = await supabase
     .from("video_submissions")
     .select(
-      "id, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at"
+      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
     )
+    .eq("org_id", orgId)
     .order("submitted_at", { ascending: false })
     .limit(50);
 
@@ -289,16 +317,18 @@ export async function fetchLiveSubmissions(): Promise<{
   return { connected: true, clips };
 }
 
-export async function getLiveSubmissionById(id: string): Promise<VideoSubmissionDbRow | null> {
+export async function getLiveSubmissionById(
+  id: string,
+): Promise<VideoSubmissionDbRow | null> {
   if (!isUuid(id)) return null;
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
+  const { db: supabase, orgId } = await workspace();
 
   const { data, error } = await supabase
     .from("video_submissions")
     .select(
-      "id, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at"
+      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
     )
+    .eq("org_id", orgId)
     .eq("id", id)
     .single();
 
@@ -313,8 +343,7 @@ export async function updateLiveSubmissionDecision(params: {
   airtableRecordId?: string;
 }): Promise<{ updated: boolean; error?: string }> {
   if (!isUuid(params.id)) return { updated: false };
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return { updated: false };
+  const { db: supabase, orgId } = await workspace();
 
   const patch: Record<string, unknown> = {
     qa_status: params.qaStatus,
@@ -328,7 +357,10 @@ export async function updateLiveSubmissionDecision(params: {
   const { error } = await supabase
     .from("video_submissions")
     .update(patch)
-    .eq("id", params.id);
+    .eq("org_id", orgId)
+    .eq("id", params.id)
+    .select("id")
+    .single();
 
   if (error) {
     return { updated: false, error: error.message };
@@ -347,33 +379,19 @@ export async function insertWebhookDeliveryLog(params: {
   summary: string;
   requestPayload: Record<string, unknown>;
   responseBody?: string;
+  attempt?: number;
   retriedFromId?: string | null;
 }): Promise<WebhookDeliveryLogItem> {
-  const nowIso = new Date().toISOString();
-  const fallbackItem: WebhookDeliveryLogItem = {
-    id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    source: "demo",
-    submissionId: params.submissionId ?? null,
-    provider: params.provider,
-    eventType: params.eventType,
-    idempotencyKey: params.idempotencyKey,
-    httpStatus: params.httpStatus,
-    status: params.status,
-    latencyMs: params.latencyMs,
-    summary: params.summary,
-    timestampLabel: formatUtcTimestamp(nowIso),
-    nextRetryLabel:
-      params.status === "failed"
-        ? `Failed with HTTP ${params.httpStatus} · Click Retry to re-send`
-        : undefined,
-  };
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return fallbackItem;
-
+  const { db: supabase, orgId } = await workspace();
   const { data, error } = await supabase
     .from("webhook_deliveries")
     .insert({
+      org_id: orgId,
+      attempt_count: params.attempt ?? 1,
+      next_retry_at:
+        params.status === "failed"
+          ? new Date(Date.now() + 300000).toISOString()
+          : null,
       submission_id: isUuid(params.submissionId) ? params.submissionId : null,
       provider: params.provider,
       event_type: params.eventType,
@@ -384,15 +402,19 @@ export async function insertWebhookDeliveryLog(params: {
       payload_summary: params.summary,
       request_payload: params.requestPayload,
       response_body: params.responseBody ?? null,
-      retried_from_id: isUuid(params.retriedFromId) ? params.retriedFromId : null,
+      retried_from_id: isUuid(params.retriedFromId)
+        ? params.retriedFromId
+        : null,
     })
     .select(
-      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, retried_from_id, created_at"
+      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, attempt_count, retried_from_id, created_at",
     )
     .single();
 
   if (error || !data) {
-    return fallbackItem;
+    throw new Error(
+      "Could not save delivery log. Verify the destination before retrying.",
+    );
   }
 
   return mapDbWebhookToLogItem(data as WebhookDeliveryDbRow);
@@ -403,14 +425,14 @@ export async function fetchLiveWebhookDeliveries(): Promise<{
   logs: WebhookDeliveryLogItem[];
   error?: string;
 }> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return { connected: false, logs: [] };
+  const { db: supabase, orgId } = await workspace();
 
   const { data, error } = await supabase
     .from("webhook_deliveries")
     .select(
-      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, retried_from_id, created_at"
+      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, attempt_count, retried_from_id, created_at",
     )
+    .eq("org_id", orgId)
     .order("created_at", { ascending: false })
     .limit(40);
 
@@ -425,16 +447,18 @@ export async function fetchLiveWebhookDeliveries(): Promise<{
   };
 }
 
-export async function getWebhookDeliveryById(id: string): Promise<WebhookDeliveryDbRow | null> {
+export async function getWebhookDeliveryById(
+  id: string,
+): Promise<WebhookDeliveryDbRow | null> {
   if (!isUuid(id)) return null;
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
+  const { db: supabase, orgId } = await workspace();
 
   const { data, error } = await supabase
     .from("webhook_deliveries")
     .select(
-      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, retried_from_id, created_at"
+      "id, submission_id, provider, event_type, idempotency_key, http_status, status, latency_ms, payload_summary, request_payload, response_body, next_retry_at, attempt_count, retried_from_id, created_at",
     )
+    .eq("org_id", orgId)
     .eq("id", id)
     .single();
 
@@ -444,11 +468,15 @@ export async function getWebhookDeliveryById(id: string): Promise<WebhookDeliver
 
 export async function markWebhookDeliveryReplayed(id: string): Promise<void> {
   if (!isUuid(id)) return;
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return;
+  const { db: supabase, orgId } = await workspace();
 
-  await supabase
+  const { error } = await supabase
     .from("webhook_deliveries")
     .update({ status: "replayed", next_retry_at: null })
-    .eq("id", id);
+    .eq("status", "failed")
+    .eq("org_id", orgId)
+    .eq("id", id)
+    .select("id")
+    .single();
+  if (error) throw new Error("Could not mark previous attempt as replayed.");
 }

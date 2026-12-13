@@ -1,3 +1,6 @@
+import { workspace } from "@/lib/session";
+import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { retryMetadata } from "@/lib/delivery";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -11,16 +14,22 @@ import {
   insertWebhookDeliveryLog,
   isUuid,
   markWebhookDeliveryReplayed,
-  updateLiveSubmissionDecision,
+  getLiveSubmissionById,
 } from "@/lib/submissions-store";
 
 const SimulateWebhookSchema = z.object({
-  provider: z.enum(["discord", "airtable", "viral_app", "dots"]),
+  provider: z.enum(["discord", "airtable"]),
   action: z.enum(["simulate", "replay"]).default("simulate"),
   originalId: z.string().optional(),
 });
 
 export async function POST(req: Request) {
+  const { agency, db, orgId } = await workspace();
+  if (!agency)
+    return NextResponse.json(
+      { error: "No agency connections" },
+      { status: 403 },
+    );
   try {
     const json = await req.json().catch(() => ({}));
     const parsed = SimulateWebhookSchema.safeParse(json);
@@ -28,18 +37,33 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid webhook request", details: parsed.error.flatten() },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const { provider, action, originalId } = parsed.data;
+    const env = getIntegrationEnvStatus();
+    if (
+      !(provider === "discord" ? env.discordConfigured : env.airtableConfigured)
+    )
+      return NextResponse.json(
+        { error: "Provider not configured" },
+        { status: 409 },
+      );
     const nowIso = new Date().toISOString();
 
     // Real Retry path: if originalId is a persisted Supabase webhook_deliveries row, re-execute its exact stored payload!
     if (action === "replay" && isUuid(originalId)) {
       const existing = await getWebhookDeliveryById(originalId!);
-      if (existing) {
-        const storedPayload = (existing.request_payload ?? {}) as Record<string, unknown>;
+      if (
+        existing &&
+        existing.provider === provider &&
+        existing.status === "failed"
+      ) {
+        const storedPayload = (existing.request_payload ?? {}) as Record<
+          string,
+          unknown
+        >;
         const retryKey = computeLedgerIdempotencyKey([
           existing.provider,
           "retry",
@@ -47,21 +71,22 @@ export async function POST(req: Request) {
           nowIso,
         ]).slice(0, 16);
 
-        const baseEventType = existing.event_type.replace(/(\.retry)+$/, "");
-
         if (existing.provider === "discord") {
           const discordPayload = {
             channelName: String(storedPayload.channelName || "#submissions"),
             creatorHandle: String(storedPayload.creatorHandle || "@creator"),
             clipTitle: String(storedPayload.clipTitle || "QA Clip"),
-            actionLabel: storedPayload.actionLabel ? String(storedPayload.actionLabel) : "RETRY",
+            actionLabel: storedPayload.actionLabel
+              ? String(storedPayload.actionLabel)
+              : "RETRY",
             message: String(storedPayload.message || existing.payload_summary),
           };
+          await markWebhookDeliveryReplayed(existing.id);
           const res = await sendDiscordQaMessage(discordPayload);
           const delivery = await insertWebhookDeliveryLog({
             submissionId: existing.submission_id,
             provider: "discord",
-            eventType: `${baseEventType}.retry`,
+            ...retryMetadata(existing),
             idempotencyKey: retryKey,
             httpStatus: res.httpStatus,
             status: res.ok ? "replayed" : "failed",
@@ -69,15 +94,30 @@ export async function POST(req: Request) {
             summary: `[Retry] ${res.summary}`,
             requestPayload: discordPayload,
             responseBody: res.responseBody,
-            retriedFromId: existing.id,
           });
-          if (res.ok) await markWebhookDeliveryReplayed(existing.id);
-          return NextResponse.json({ ok: res.ok, delivery, retriedOriginalId: existing.id });
+
+          return NextResponse.json({
+            ok: res.ok,
+            delivery,
+            retriedOriginalId: existing.id,
+          });
         }
 
         if (existing.provider === "airtable") {
+          const clip = existing.submission_id
+            ? await getLiveSubmissionById(existing.submission_id)
+            : null;
+          if (existing.submission_id && !clip)
+            return NextResponse.json(
+              { error: "Submission not found" },
+              { status: 404 },
+            );
           const airtablePayload: AirtableSubmissionPayload = {
-            submissionId: String(storedPayload.submissionId || existing.submission_id || existing.id),
+            submissionId: String(
+              storedPayload.submissionId ||
+                existing.submission_id ||
+                existing.id,
+            ),
             creatorHandle: String(storedPayload.creatorHandle || "@creator"),
             socialHandle: String(storedPayload.socialHandle || "@creator"),
             clientName: String(storedPayload.clientName || "Client Campaign"),
@@ -85,45 +125,52 @@ export async function POST(req: Request) {
             briefRef: String(storedPayload.briefRef || "Intake Form"),
             videoUrl: String(storedPayload.videoUrl || ""),
             qaStatus: String(storedPayload.qaStatus || "approved"),
-            reviewNote: String(storedPayload.reviewNote || existing.payload_summary),
+            reviewNote: String(
+              storedPayload.reviewNote || existing.payload_summary,
+            ),
             reviewedAt: nowIso,
-            airtableRecordId: storedPayload.airtableRecordId
-              ? String(storedPayload.airtableRecordId)
-              : null,
+            airtableRecordId: clip?.airtable_record_id ?? null,
           };
+          await markWebhookDeliveryReplayed(existing.id);
           const res = await logSubmissionToAirtable(airtablePayload);
-          if (existing.submission_id && res.ok && res.externalRecordId) {
-            const safeStatus =
-              airtablePayload.qaStatus === "approved" ||
-              airtablePayload.qaStatus === "revision_requested" ||
-              airtablePayload.qaStatus === "rejected_duplicate"
-                ? airtablePayload.qaStatus
-                : "approved";
-            await updateLiveSubmissionDecision({
-              id: existing.submission_id,
-              qaStatus: safeStatus,
-              reviewNote: airtablePayload.reviewNote,
-              airtableRecordId: res.externalRecordId,
-            });
+          if (clip && res.ok && res.externalRecordId) {
+            await db
+              .from("video_submissions")
+              .update({ airtable_record_id: res.externalRecordId })
+              .eq("org_id", orgId)
+              .eq("id", clip.id)
+              .throwOnError();
           }
           const delivery = await insertWebhookDeliveryLog({
             submissionId: existing.submission_id,
             provider: "airtable",
-            eventType: `${baseEventType}.retry`,
+            ...retryMetadata(existing),
             idempotencyKey: retryKey,
             httpStatus: res.httpStatus,
             status: res.ok ? "replayed" : "failed",
             latencyMs: res.latencyMs,
             summary: `[Retry] ${res.summary}`,
-            requestPayload: airtablePayload as unknown as Record<string, unknown>,
+            requestPayload: airtablePayload as unknown as Record<
+              string,
+              unknown
+            >,
             responseBody: res.responseBody,
-            retriedFromId: existing.id,
           });
-          if (res.ok) await markWebhookDeliveryReplayed(existing.id);
-          return NextResponse.json({ ok: res.ok, delivery, retriedOriginalId: existing.id });
+
+          return NextResponse.json({
+            ok: res.ok,
+            delivery,
+            retriedOriginalId: existing.id,
+          });
         }
       }
     }
+
+    if (action === "replay")
+      return NextResponse.json(
+        { error: "No failed delivery to retry" },
+        { status: 404 },
+      );
 
     // Live Test Event for Discord / Airtable when clicking "Send Test Event" in Connections & Rules
     const idempotencyKey = computeLedgerIdempotencyKey([
@@ -138,7 +185,8 @@ export async function POST(req: Request) {
         creatorHandle: "@cadence.test",
         clipTitle: "Connection Health Check",
         actionLabel: "TEST",
-        message: "Live Discord webhook test from Cadence Ops Connections & Rules.",
+        message:
+          "Live Discord webhook test from Cadence Ops Connections & Rules.",
       };
       const res = await sendDiscordQaMessage(testPayload);
       const delivery = await insertWebhookDeliveryLog({
@@ -146,7 +194,7 @@ export async function POST(req: Request) {
         eventType: "connection.test",
         idempotencyKey,
         httpStatus: res.httpStatus,
-        status: res.ok ? (action === "replay" ? "replayed" : "delivered") : "failed",
+        status: res.ok ? "delivered" : "failed",
         latencyMs: res.latencyMs,
         summary: res.summary,
         requestPayload: testPayload,
@@ -165,7 +213,8 @@ export async function POST(req: Request) {
         briefRef: "HEALTH-CHECK",
         videoUrl: "https://creator-ops-control-plane.vercel.app/app",
         qaStatus: "approved",
-        reviewNote: "Live Airtable logging check from Cadence Ops Connections & Rules.",
+        reviewNote:
+          "Live Airtable logging check from Cadence Ops Connections & Rules.",
         reviewedAt: nowIso,
       };
       const res = await logSubmissionToAirtable(testPayload);
@@ -174,7 +223,7 @@ export async function POST(req: Request) {
         eventType: "connection.test",
         idempotencyKey,
         httpStatus: res.httpStatus,
-        status: res.ok ? (action === "replay" ? "replayed" : "delivered") : "failed",
+        status: res.ok ? "delivered" : "failed",
         latencyMs: res.latencyMs,
         summary: res.summary,
         requestPayload: testPayload as unknown as Record<string, unknown>,
@@ -183,36 +232,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: res.ok, delivery });
     }
 
-    // Sandbox test events for viral_app / dots (outside Option 1 live scope)
-    const summaries: Record<"viral_app" | "dots", { eventType: string; summary: string }> = {
-      viral_app: {
-        eventType: "post.snapshot_recorded",
-        summary:
-          "Sandbox event: appended 4h metric snapshot for burner handles (viral.app live sync not yet wired).",
-      },
-      dots: {
-        eventType: "payee.tax_form_synced",
-        summary:
-          "Sandbox event: verified Dots Svix signature & tax status sync (Dots live payout rail not yet wired).",
-      },
-    };
-    const spec = summaries[provider];
-    const delivery = await insertWebhookDeliveryLog({
-      provider,
-      eventType: spec.eventType,
-      idempotencyKey,
-      httpStatus: 200,
-      status: action === "replay" ? "replayed" : "delivered",
-      latencyMs: 65,
-      summary: spec.summary,
-      requestPayload: { provider, action, originalId: originalId ?? null },
-    });
-
-    return NextResponse.json({ ok: true, delivery });
+    return NextResponse.json(
+      { error: "Unsupported provider" },
+      { status: 400 },
+    );
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to execute webhook action" },
-      { status: 500 }
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to execute webhook action",
+      },
+      { status: 500 },
     );
   }
 }

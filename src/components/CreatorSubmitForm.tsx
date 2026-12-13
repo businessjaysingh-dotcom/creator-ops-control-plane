@@ -3,19 +3,12 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { AlertIcon, ArrowRightIcon, CheckIcon } from "@/components/Icons";
-import type { DemoSubmissionClip } from "@/lib/demo-data";
-import type { IntegrationEnvStatus } from "@/lib/supabase-admin";
-
-interface Props {
-  envStatus: IntegrationEnvStatus;
-  liveCount: number;
-}
-
-export default function CreatorSubmitForm({ envStatus, liveCount }: Props) {
+import type { SubmissionClip } from "@/lib/submissions-store";
+export default function CreatorSubmitForm({ configured }: { configured: boolean }) {
   const [creatorHandle, setCreatorHandle] = useState("");
   const [socialHandle, setSocialHandle] = useState("");
-  const [clientName, setClientName] = useState("CalAI");
-  const [briefRef, setBriefRef] = useState("Airtable Brief #CA-412");
+  const [clientName, setClientName] = useState("");
+  const [briefRef, setBriefRef] = useState("");
   const [clipTitle, setClipTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [durationSeconds, setDurationSeconds] = useState("34");
@@ -24,7 +17,7 @@ export default function CreatorSubmitForm({ envStatus, liveCount }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [created, setCreated] = useState<{
-    submission: DemoSubmissionClip;
+    submission: Pick<SubmissionClip, "id" | "clipTitle" | "qaResult">;
     duplicateDetected: boolean;
   } | null>(null);
 
@@ -112,13 +105,13 @@ export default function CreatorSubmitForm({ envStatus, liveCount }: Props) {
           <div className="flex items-center gap-3">
             <span
               className={`rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold ${
-                envStatus.supabaseConfigured
+                configured
                   ? "border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
                   : "border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
               }`}
             >
-              {envStatus.supabaseConfigured
-                ? `Supabase Live (${liveCount} rows)`
+              {configured
+                ? "Intake open"
                 : "Supabase Env Needed"}
             </span>
             <Link
@@ -162,7 +155,7 @@ export default function CreatorSubmitForm({ envStatus, liveCount }: Props) {
           </div>
         </div>
 
-        {!envStatus.supabaseConfigured && (
+        {!configured && (
           <div className="mb-6 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-[13px] text-[#78350F]">
             <div className="flex items-center gap-2 font-semibold text-[#B45309]">
               <AlertIcon className="h-4 w-4" />

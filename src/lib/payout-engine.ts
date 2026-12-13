@@ -378,8 +378,8 @@ export function runWeeklyPayoutAudit(params: {
       });
     }
 
-    const effectiveStreakTarget = rules.streakTargetDays || creator.streakTarget;
-    const effectiveStreakBonus = rules.streakBonusCents ?? creator.streakBonusCents;
+    const effectiveStreakTarget = params.rules?.streakTargetDays ?? creator.streakTarget;
+    const effectiveStreakBonus = params.rules?.streakBonusCents ?? creator.streakBonusCents;
     const streakUnlocked = creator.streakDays >= effectiveStreakTarget;
     const streakCents = streakUnlocked ? effectiveStreakBonus : 0;
     bonusCents += streakCents;

@@ -1,0 +1,85 @@
+import { workspace } from "./session";
+import { runWeeklyPayoutAudit, type CreatorPayoutInput } from "./payout-engine";
+
+export async function weeklyAudit() {
+  const { db, orgId } = await workspace();
+  const start = new Date();
+  start.setUTCHours(0, 0, 0, 0);
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const periodLabel = "Week of " + start.toISOString().slice(0, 10);
+  const [roster, campaigns, videos] = await Promise.all([
+    db.from("creators").select("*", { count: "exact" }).eq("org_id", orgId),
+    db.from("campaigns").select("*", { count: "exact" }).eq("org_id", orgId),
+    db
+      .from("video_submissions")
+      .select("*", { count: "exact" })
+      .eq("org_id", orgId)
+      .eq("qa_status", "approved")
+      .gte("reviewed_at", start.toISOString()),
+  ]);
+  for (const result of [roster, campaigns, videos]) {
+    if (result.error || result.count !== result.data.length)
+      throw new Error("Incomplete audit data.");
+  }
+  const linked = videos.data!.filter(
+    (v) =>
+      roster.data!.some((c) => c.id === v.creator_id) &&
+      campaigns.data!.some((c) => c.id === v.campaign_id),
+  );
+  let conflictingRates = false;
+  const creators: CreatorPayoutInput[] = roster.data!.flatMap((c) => {
+    const clips = linked.filter((v) => v.creator_id === c.id);
+    if (!clips.length) return [];
+    const campaign = campaigns.data!.find(
+      (a) => a.id === clips[0].campaign_id,
+    )!;
+    if (
+      c.streak_days >= c.streak_target &&
+      clips.some(
+        (v) =>
+          campaigns.data!.find((a) => a.id === v.campaign_id)
+            ?.streak_bonus_cents !== campaign.streak_bonus_cents,
+      )
+    )
+      conflictingRates = true;
+    return [
+      {
+        id: c.id,
+        handle: c.handle,
+        displayName: c.display_name,
+        w9Status: c.w9_status,
+        payoutRail: c.payout_rail,
+        payoutLast4: c.payout_last4,
+        streakDays: c.streak_days,
+        streakTarget: c.streak_target,
+        streakBonusCents: campaign.streak_bonus_cents,
+        baselineEngagementRate: c.baseline_engagement_rate,
+        videos: clips.map((v) => {
+          const client = campaigns.data!.find((a) => a.id === v.campaign_id)!;
+          return {
+            id: v.id,
+            clipTitle: v.clip_title,
+            clientName: client.client_name,
+            qaStatus: v.qa_status,
+            views: v.views,
+            likes: v.likes,
+            comments: v.comments,
+            shares: v.shares,
+            videoSha256: v.video_sha256,
+            baseRateCents: client.base_rate_cents,
+          };
+        }),
+      },
+    ];
+  });
+  const summary = runWeeklyPayoutAudit({
+    periodLabel,
+    creators,
+    totalClientRetainerCents: 0,
+  });
+  return {
+    summary,
+    conflictingRates,
+    unlinked: videos.data!.length - linked.length,
+  };
+}

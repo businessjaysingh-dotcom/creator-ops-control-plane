@@ -1,7 +1,11 @@
+import { workspace } from "@/lib/session";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { fetchLiveSubmissions, insertLiveSubmission } from "@/lib/submissions-store";
-import { getIntegrationEnvStatus, getSupabaseKeyRole } from "@/lib/supabase-admin";
+import {
+  fetchLiveSubmissions,
+  insertLiveSubmission,
+} from "@/lib/submissions-store";
+import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 
 const CreateSubmissionSchema = z.object({
   creatorHandle: z.string().trim().min(2).max(80),
@@ -12,18 +16,20 @@ const CreateSubmissionSchema = z.object({
   videoUrl: z
     .string()
     .trim()
-    .url("Enter a valid https:// video link (Google Drive, TikTok, Loom, or R2)."),
+    .url()
+    .regex(/^https:\/\//i),
   durationSeconds: z.coerce.number().int().min(3).max(600).default(30),
   transcriptSnippet: z.string().trim().min(4).max(2000),
 });
 
 export async function GET() {
+  await workspace();
   const env = getIntegrationEnvStatus();
   const { connected, clips, error } = await fetchLiveSubmissions();
   return NextResponse.json({
     ok: !error,
     supabaseConfigured: env.supabaseConfigured,
-    keyRole: getSupabaseKeyRole(),
+
     connected,
     count: clips.length,
     submissions: clips,
@@ -38,8 +44,11 @@ export async function POST(req: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please check the submission fields.", details: parsed.error.flatten() },
-        { status: 400 }
+        {
+          error: "Please check the submission fields.",
+          details: parsed.error.flatten(),
+        },
+        { status: 400 },
       );
     }
 
@@ -51,7 +60,14 @@ export async function POST(req: Request) {
           error: result.error || "Failed to save submission.",
           supabaseConfigured: env.supabaseConfigured,
         },
-        { status: env.supabaseConfigured ? 500 : 503 }
+        {
+          status:
+            result.error === "This clip was already submitted."
+              ? 409
+              : env.supabaseConfigured
+                ? 500
+                : 503,
+        },
       );
     }
 
@@ -59,14 +75,23 @@ export async function POST(req: Request) {
       {
         ok: true,
         duplicateDetected: Boolean(result.duplicateDetected),
-        submission: result.submission,
+        submission: {
+          id: result.submission.id,
+          clipTitle: result.submission.clipTitle,
+          qaResult: result.submission.qaResult,
+        },
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Unexpected error creating submission" },
-      { status: 500 }
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Unexpected error creating submission",
+      },
+      { status: 500 },
     );
   }
 }

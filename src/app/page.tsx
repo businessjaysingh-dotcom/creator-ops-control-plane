@@ -471,9 +471,9 @@ export default function LandingPage() {
                     </span>
                     <ArrowRightIcon className="h-4 w-4 text-[#15803D]" />
                   </div>
-                  <div className="mt-1.5 text-[15px] font-bold">Magic-Link Portal (/portal)</div>
+                  <div className="mt-1.5 text-[15px] font-bold">Creator Portal (/portal)</div>
                   <p className="mt-1 text-[13px] text-[#334155]">
-                    Zero-password Friday payout status, 21-day streak tracker, and 1-tap W-9.
+                    Sign in to review earnings, track posting streaks, and share analytics proof.
                   </p>
                 </Link>
               </div>
