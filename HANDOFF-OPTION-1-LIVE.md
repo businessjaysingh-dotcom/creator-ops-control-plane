@@ -102,6 +102,14 @@ Preserved all 78 automated tests, atomic `004_payout_close.sql` ledger posting, 
 - **Landing Page (`src/app/page.tsx`):** Synced top header (`Sign in` + `Open Workspace`), hero CTA (`Create Agency Workspace`), and 3-fact trust bar with real shipped Milestone 1-3 capabilities (`Private R2 video archive`, `Org-isolated Postgres + RLS`, `Wise & Dots CSV payout close`).
 - **Remaining deployment clicks before final launch acceptance:** Run `supabase/migrations/004_payout_close.sql` then `supabase/migrations/005_portal_earnings_refresh.sql` in Supabase SQL Editor.
 
+## 2026-12-13 · Full Launch-Ready Production Acceptance Verified (`main` @ `ba8e294`)
+
+All three milestones verified live end-to-end on `https://creator-ops-control-plane.vercel.app` (Supabase `orrxjjzihcbwzubhccvc` + Cloudflare R2 `cadence-ops-videos` + Discord + Airtable):
+- **SQL 004 & 005 applied live** (`cadence_post_batch`, `cadence_limit_intake`, `cadence_notify_earnings`, and `cadence_portal_refresh` active).
+- **Private Cloudflare R2 video pipeline verified live:** `POST /api/submissions/presign` (`200`), direct `PUT` to private `cadence-ops-videos` (`200`), `POST /api/submissions` SHA-256 archive (`201`, `06417e50-c8ca-4340-8be6-bef80871df96`), duplicate bytes under renamed title rejected (`409`), unauthenticated `/api/videos/<id>` locked (`303 -> /login`), and authenticated inline video playback verified inside `/app?view=qa`.
+- **Friday Payout Close & Wise CSV verified live:** Approved batch `fc84e056-d4a3-48c9-8328-e3aa9eedd2d4` atomically posted ledger entries and exported [cadence-wise-fc84e056-d4a3-48c9-8328-e3aa9eedd2d4.csv] with exact Wise headers, deterministic reference `CObad96e25f39c3ca5`, `10.00 USD` for verified creator `Jay Singh`, and strict exclusion of missing-W-9 creator `@maya.creates` (`$220.00` held).
+- **Status:** Launch-ready for live 90-second walkthrough recording and founder outreach. Hold Phase 2 packages (`STACK_DECISIONS.md`) until after first paying client.
+
 ## 2026-12-13 · Milestone 3 payout, portal and intake verification
 
 - Friday Payout Close uses the existing human confirmation, saved line snapshot and transaction in 004. The unique organization and idempotency key prevent repeat earnings. The new 005 trigger sends one private empty refresh event per matching confirmed user on approval. Open portal tabs refetch cadence_portal on notification, connection and focus. Realtime failures do not undo ledger posting.
