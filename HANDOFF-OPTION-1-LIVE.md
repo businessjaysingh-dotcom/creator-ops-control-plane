@@ -117,3 +117,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Both public POST endpoints keep the separate 10 presigns and 20 submissions per minute limits with Retry-After. JSON-only metadata is capped while streaming at 1 KiB for presign and 16 KiB for submissions. Video bytes still upload to R2 directly.
 - Local verification passed npm test (78/78), npm run build and 15 production-server HTTP checks. PGlite uses test Auth and Realtime functions. Hosted Supabase and provider imports were not exercised.
 - Next step is hosted acceptance. Apply [004](supabase/migrations/004_payout_close.sql) if pending, then [005](supabase/migrations/005_portal_earnings_refresh.sql) in Supabase SQL Editor. Keep a confirmed creator portal open, approve a controlled draft, verify immediate earnings and retry without duplicate rows. Check both provider files with one fully eligible creator and one partly held creator. No new packages or environment variables.
+
+## 2026-12-13 · Design system and Screen 1 approved scope
+
+- Added shared spacing, radius and shadow tokens plus button styles, status pills, a card and keyboard-accessible tabs. Deferred unused primitives. Only the landing page consumes these additions.
+- Rebuilt `/` with a compact header below 1024px, creator intake and payout copy, and a direct walkthrough request using Jay’s existing email link. There is no calendar booking service.
+- The interactive sample uses local React state and the existing creator still. Approve or request a fix, toggle W-9 verification, then preview the portal. The sample never writes data or sends payments. Removed the illustrative ledger with fabricated amounts.
+- Local production verification passed `npm test` (78/78) and `npm run build`. Captured and inspected Chrome screenshots at 1440×900, 1024×768, 768×1024, 700×900 and 390×844. Checked single-row headers, horizontal overflow, compact menu, both decisions, hold and eligible paths, portal states, arrow-key tabs and reduced motion. No new dependencies, SQL, environment or backend changes.
+- Next step is Jay’s review of Screen 1. Present the Screen 2 login and signup plan and wait for approval before editing those routes.

@@ -32,6 +32,13 @@
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
 
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --shadow-card: 0 2px 5px #0f172a06, 0 18px 48px -16px #0f172a26;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

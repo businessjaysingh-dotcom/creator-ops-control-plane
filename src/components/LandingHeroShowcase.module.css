@@ -1,0 +1,80 @@
+.demo {
+  scroll-margin-top: 96px;
+  width: 100%;
+  padding: 10px var(--space-6) 0;
+  font-size: 14px;
+  color: var(--ink-body);
+  container-type: inline-size;
+}
+.top, .top h2, .top button, .detail li, .buttons, .detail label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.top { justify-content: space-between; margin-bottom: 10px; }
+.top h2 { font-size: 16px; font-weight: 600; color: var(--ink); }
+.top button { color: var(--ink-muted); min-height: 44px; font-size: 13px; }
+.top button:hover { color: var(--accent); }
+.panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 6%;
+  padding-block: var(--space-6);
+  min-height: 340px;
+}
+.preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+.preview span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: #0f172ad9;
+  color: white;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.detail { align-self: center; }
+.detail h3 {
+  margin: 14px 0 4px;
+  font-size: 22px;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  line-height: 1.2;
+  font-weight: 650;
+}
+.detail ul { margin-block: 20px; display: grid; gap: 8px; }
+.detail li svg { color: var(--ok); }
+.detail label { min-height: 44px; margin-block: 6px; cursor: pointer; }
+.detail input { accent-color: var(--accent); width: 17px; height: 17px; }
+.buttons { flex-wrap: wrap; }
+.buttons button { flex: auto; padding-inline: 10px; }
+.detail > button { margin-top: 12px; }
+.hint {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border-slate);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .detail { animation: reveal 160ms var(--ease-out); }
+}
+@keyframes reveal {
+  from { opacity: .4; transform: translateY(3px); }
+}
+@container (max-width: 418px) {
+  .panel:not([hidden]) { gap: 14px; padding-block: 16px; }
+  .detail h3 { font-size: 18px; }
+  .detail { font-size: 13px; }
+  .detail ul { margin-block: 12px; }
+  .buttons { display: grid; }
+  .preview span { left: 4px; bottom: 5px; font-size: 11px; }
+  .demo [role=tab] { font-size: 13px; }
+}
+@media(max-width: 520px) {
+  .demo { padding-inline: 14px; }
+}
