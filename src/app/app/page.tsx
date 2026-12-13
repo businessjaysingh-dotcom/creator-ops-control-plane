@@ -1,9 +1,10 @@
-import {intakePath} from "@/lib/intake";
+import { intakePath } from "@/lib/intake";
 import Roster from "./Roster";
 import Link from "next/link";
 import { money } from "@/components/WorkspaceHeader";
 import OperatorAction from "@/components/OperatorAction";
 import ConnectionDisconnectButton from "@/components/ConnectionDisconnectButton";
+import OnboardingChecklist from "@/components/OnboardingChecklist";
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -232,7 +233,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
     return (
       <EmptyStateCard
         title="No creator drafts in the queue yet"
-        description="Open Creators & campaigns to set up your roster and share your agency’s intake link."
+        description="Open Creators & campaigns to copy your agency submit link or add your roster, then review incoming clips right here."
         primaryHref={intakePath(orgId)}
         primaryLabel="Open /submit intake form"
         showSampleLoader={isWorkspaceEmpty}
@@ -261,9 +262,10 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
         const badge = formatQaStatus(c.qaStatus);
         const hasFlags = c.qaResult.checks.some((chk) => chk.status === "flag");
         const isAssigned = Boolean(c.creatorId && c.campaignId);
+        const hasPrivateVideo = Boolean(c.videoUrl?.startsWith("r2://"));
 
         return (
-          <article key={c.id} className="editorial-panel bg-white p-5">
+          <article key={c.id} className="editorial-panel overflow-hidden bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -275,9 +277,18 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                   >
                     {badge.label}
                   </span>
+                  {hasPrivateVideo ? (
+                    <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1D4ED8]">
+                      Private R2 Video
+                    </span>
+                  ) : (
+                    <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#475569]">
+                      External Link
+                    </span>
+                  )}
                   {c.isDuplicateHash && (
                     <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#B91C1C]">
-                      Duplicate link
+                      Duplicate
                     </span>
                   )}
                 </div>
@@ -310,7 +321,6 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
               </div>
             </div>
 
-            {c.videoUrl?.startsWith("r2://") && <video className="mt-4 max-h-96 w-full rounded-lg bg-slate-950" controls playsInline preload="none" src={"/api/videos/"+c.id} aria-label={c.clipTitle}/>}
             {c.isDuplicateHash && c.duplicateMatchRef && (
               <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#B91C1C]">
                 <AlertIcon className="h-3.5 w-3.5 shrink-0" />
@@ -318,159 +328,219 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
               </div>
             )}
 
-            <div className="mt-3.5 grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {/* Transcript & QA checks */}
-              <details
-                open={hasFlags}
-                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
-              >
-                <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
-                  Transcript &amp; QA checks ({c.qaResult.passedCount}/{c.qaResult.totalChecks}{" "}
-                  pass)
-                </summary>
-                <p className="mt-2 text-[13px] leading-[1.5] text-[#334155]">
-                  &ldquo;{c.transcriptSnippet}&rdquo;
-                </p>
-                {c.qaResult.checks.length > 0 && (
-                  <div className="mt-2.5 space-y-1.5">
-                    {c.qaResult.checks.map((check) => (
-                      <div
-                        key={check.title}
-                        className={`flex items-start justify-between gap-2 rounded-lg border px-2.5 py-2 text-[12px] ${
-                          check.status === "flag"
-                            ? "border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]"
-                            : "border-[#E2E8F0] bg-white text-[#334155]"
-                        }`}
-                      >
-                        <div>
-                          <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
-                            {check.timestamp}
-                          </span>{" "}
-                          <span className="font-semibold text-[#0F172A]">{check.title}:</span>{" "}
-                          <span>{check.detail}</span>
-                        </div>
-                        <span
-                          className={`shrink-0 font-mono text-[10px] font-semibold uppercase ${
-                            check.status === "flag" ? "text-[#B45309]" : "text-[#15803D]"
-                          }`}
-                        >
-                          {check.status}
-                        </span>
-                      </div>
-                    ))}
+            <div
+              className={
+                hasPrivateVideo
+                  ? "mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12"
+                  : "mt-4 space-y-4"
+              }
+            >
+              {/* Crisp Private Inline Video Player Stage (when uploaded to R2) */}
+              {hasPrivateVideo && (
+                <div className="flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] lg:col-span-5">
+                  <div className="flex items-center justify-between border-b border-[#E2E8F0] px-3.5 py-2 font-mono text-[11px] text-[#475569]">
+                    <span className="font-semibold text-[#0F172A]">Inline Review Player</span>
+                    <span>SHA:{c.videoSha256.slice(0, 8)}</span>
                   </div>
-                )}
-              </details>
-
-              {/* Payout assignment */}
-              <details
-                open={!isAssigned}
-                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
-              >
-                <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
-                  {isAssigned
-                    ? "Payout assignment (linked)"
-                    : "Assign creator and campaign for Friday payouts"}
-                </summary>
-                <div className="mt-2.5">
-                  {creators.data.length && clients.data.length ? (
-                    <form
-                      action={assignClip}
-                      className="flex flex-wrap items-center gap-2"
+                  <div className="flex flex-1 items-center justify-center bg-[#0F172A] p-3">
+                    <video
+                      className="max-h-[420px] w-full rounded-lg bg-black object-contain"
+                      controls
+                      playsInline
+                      preload="metadata"
+                      src={"/api/videos/" + c.id}
+                      aria-label={c.clipTitle}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-white px-3.5 py-2 text-[11px] text-[#475569]">
+                    <span>Authenticated org-scoped playback</span>
+                    <a
+                      href={"/api/videos/" + c.id}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#1D4ED8] hover:underline"
                     >
-                      <input type="hidden" name="clip" value={c.id} />
-                      <select
-                        required
-                        aria-label="Creator"
-                        name="creator"
-                        defaultValue={c.creatorId}
-                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
-                      >
-                        <option value="">Select creator…</option>
-                        {creators.data.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.handle}
-                          </option>
+                      Open full tab ↗
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* QA Checks + Payout Assignment + Decision Controls */}
+              <div
+                className={
+                  hasPrivateVideo
+                    ? "flex flex-col justify-between space-y-3.5 lg:col-span-7"
+                    : "space-y-4"
+                }
+              >
+                <div
+                  className={
+                    hasPrivateVideo
+                      ? "space-y-3"
+                      : "grid grid-cols-1 gap-3 lg:grid-cols-2"
+                  }
+                >
+                  {/* Transcript & QA checks */}
+                  <details
+                    open={hasFlags || hasPrivateVideo}
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                  >
+                    <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
+                      Transcript &amp; QA checks ({c.qaResult.passedCount}/{c.qaResult.totalChecks}{" "}
+                      pass)
+                    </summary>
+                    <p className="mt-2 text-[13px] leading-[1.5] text-[#334155]">
+                      &ldquo;{c.transcriptSnippet}&rdquo;
+                    </p>
+                    {c.qaResult.checks.length > 0 && (
+                      <div className="mt-2.5 space-y-1.5">
+                        {c.qaResult.checks.map((check) => (
+                          <div
+                            key={check.title}
+                            className={`flex items-start justify-between gap-2 rounded-lg border px-2.5 py-2 text-[12px] ${
+                              check.status === "flag"
+                                ? "border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]"
+                                : "border-[#E2E8F0] bg-white text-[#334155]"
+                            }`}
+                          >
+                            <div>
+                              <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
+                                {check.timestamp}
+                              </span>{" "}
+                              <span className="font-semibold text-[#0F172A]">{check.title}:</span>{" "}
+                              <span>{check.detail}</span>
+                            </div>
+                            <span
+                              className={`shrink-0 font-mono text-[10px] font-semibold uppercase ${
+                                check.status === "flag" ? "text-[#B45309]" : "text-[#15803D]"
+                              }`}
+                            >
+                              {check.status}
+                            </span>
+                          </div>
                         ))}
-                      </select>
-                      <select
-                        required
-                        aria-label="Campaign"
-                        name="campaign"
-                        defaultValue={c.campaignId ?? ""}
-                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
-                      >
-                        <option value="">Select campaign…</option>
-                        {clients.data.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.client_name}
-                          </option>
-                        ))}
-                      </select>
+                      </div>
+                    )}
+                  </details>
+
+                  {/* Payout assignment */}
+                  <details
+                    open={!isAssigned}
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                  >
+                    <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
+                      {isAssigned
+                        ? "Payout assignment (linked)"
+                        : "Assign creator and campaign for Friday payouts"}
+                    </summary>
+                    <div className="mt-2.5">
+                      {creators.data.length && clients.data.length ? (
+                        <form
+                          action={assignClip}
+                          className="flex flex-wrap items-center gap-2"
+                        >
+                          <input type="hidden" name="clip" value={c.id} />
+                          <select
+                            required
+                            aria-label="Creator"
+                            name="creator"
+                            defaultValue={c.creatorId}
+                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
+                          >
+                            <option value="">Select creator…</option>
+                            {creators.data.map((r) => (
+                              <option key={r.id} value={r.id}>
+                                {r.handle}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            required
+                            aria-label="Campaign"
+                            name="campaign"
+                            defaultValue={c.campaignId ?? ""}
+                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
+                          >
+                            <option value="">Select campaign…</option>
+                            {clients.data.map((r) => (
+                              <option key={r.id} value={r.id}>
+                                {r.client_name}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="submit"
+                            className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                          >
+                            Save link
+                          </button>
+                        </form>
+                      ) : (
+                        <p className="text-[12px] text-[#475569]">
+                          <Link
+                            className="font-semibold text-[#1D4ED8] underline"
+                            href="/app?view=roster"
+                          >
+                            Add a creator and campaign
+                          </Link>{" "}
+                          to link this draft to weekly payouts.
+                        </p>
+                      )}
+                    </div>
+                  </details>
+                </div>
+
+                {/* Operator feedback & decision controls */}
+                <div className="border-t border-[#E2E8F0] pt-3.5">
+                  <OperatorAction
+                    endpoint="qa/feedback"
+                    payload={{
+                      clipId: c.id,
+                      creatorHandle: c.creatorHandle,
+                      clipTitle: c.clipTitle,
+                    }}
+                  >
+                    <textarea
+                      required
+                      minLength={4}
+                      maxLength={1200}
+                      rows={2}
+                      name="message"
+                      aria-label="Review feedback"
+                      placeholder="Write plain feedback for the creator (sent to Discord and logged to Airtable)…"
+                      defaultValue={c.reviewNote ?? c.qaResult.suggestedDiscordReply ?? ""}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-[13px] leading-[1.5] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                    />
+                    <div className="flex w-full flex-wrap items-center gap-2">
                       <button
                         type="submit"
-                        className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                        name="action"
+                        value="approve"
+                        className="press-btn rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
                       >
-                        Save link
+                        Approve
                       </button>
-                    </form>
-                  ) : (
-                    <p className="text-[12px] text-[#475569]">
-                      <Link className="text-[#1D4ED8] underline" href="/app?view=roster">Add a creator and campaign</Link> to link this draft to weekly payouts.
-                    </p>
-                  )}
+                      <button
+                        type="submit"
+                        name="action"
+                        value="request_fix"
+                        className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#B45309] hover:text-[#B45309]"
+                      >
+                        Request fix
+                      </button>
+                      <button
+                        type="submit"
+                        name="action"
+                        value="reject_duplicate"
+                        className="press-btn ml-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12px] font-medium text-[#475569] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                      >
+                        Reject duplicate
+                      </button>
+                    </div>
+                  </OperatorAction>
                 </div>
-              </details>
-            </div>
-
-            {/* Operator feedback & decision controls */}
-            <div className="mt-4 border-t border-[#E2E8F0] pt-4">
-              <OperatorAction
-                endpoint="qa/feedback"
-                payload={{
-                  clipId: c.id,
-                  creatorHandle: c.creatorHandle,
-                  clipTitle: c.clipTitle,
-                }}
-              >
-                <textarea
-                  required
-                  minLength={4}
-                  maxLength={1200}
-                  rows={2}
-                  name="message"
-                  aria-label="Review feedback"
-                  placeholder="Write plain feedback for the creator (sent to Discord and logged to Airtable)…"
-                  defaultValue={c.reviewNote ?? c.qaResult.suggestedDiscordReply ?? ""}
-                  className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-[13px] leading-[1.5] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
-                />
-                <div className="flex w-full flex-wrap items-center gap-2">
-                  <button
-                    type="submit"
-                    name="action"
-                    value="approve"
-                    className="press-btn rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="submit"
-                    name="action"
-                    value="request_fix"
-                    className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#B45309] hover:text-[#B45309]"
-                  >
-                    Request fix
-                  </button>
-                  <button
-                    type="submit"
-                    name="action"
-                    value="reject_duplicate"
-                    className="press-btn ml-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12px] font-medium text-[#475569] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                  >
-                    Reject duplicate
-                  </button>
-                </div>
-              </OperatorAction>
+              </div>
             </div>
           </article>
         );
@@ -1193,36 +1263,78 @@ export default async function AppPage({
 }: {
   searchParams: Promise<{ view?: string }>;
 }) {
-  const { db, org, orgId, user } = await workspace();
+  const { db, org, orgId, user, agency } = await workspace();
   const { view } = await searchParams;
   const active: ViewKey =
     view && Object.hasOwn(viewMeta, view) ? (view as ViewKey) : "qa";
   const currentMeta = viewMeta[active];
+  const env = getIntegrationEnvStatus();
+  const sharePath = intakePath(orgId);
+  const sevenDaysIso = new Date(Date.now() + 7 * 86400 * 1000).toISOString();
 
-  // Lightweight sidebar counts + empty-workspace check
-  const [pendingSubs, failedDeliveries, campaignsCount, totalSubsCount, creatorCount] =
-    await Promise.all([
-      db
-        .from("video_submissions")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("qa_status", "pending_qa"),
-      db
-        .from("webhook_deliveries")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("status", "failed"),
-      db.from("campaigns").select("id", { count: "exact", head: true }).eq("org_id", orgId),
-      db
-        .from("video_submissions")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId),
-      db.from("creators").select("id",{count:"exact",head:true}).eq("org_id",orgId),
-    ]);
+  // Lightweight live org counts for sidebar badges, onboarding checklist, and QA summary strip
+  const [
+    pendingSubs,
+    approvedSubs,
+    revisionSubs,
+    expiringSparks,
+    failedDeliveries,
+    totalDeliveries,
+    campaignsCount,
+    totalSubsCount,
+    creatorCount,
+  ] = await Promise.all([
+    db
+      .from("video_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("qa_status", "pending_qa"),
+    db
+      .from("video_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("qa_status", "approved"),
+    db
+      .from("video_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("qa_status", "revision_requested"),
+    db
+      .from("live_posts")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .not("spark_code", "is", null)
+      .lte("spark_expires_at", sevenDaysIso),
+    db
+      .from("webhook_deliveries")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("status", "failed"),
+    db
+      .from("webhook_deliveries")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId),
+    db.from("campaigns").select("id", { count: "exact", head: true }).eq("org_id", orgId),
+    db
+      .from("video_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId),
+    db.from("creators").select("id", { count: "exact", head: true }).eq("org_id", orgId),
+  ]);
 
   const pendingCount = pendingSubs.count ?? 0;
+  const approvedCount = approvedSubs.count ?? 0;
+  const revisionCount = revisionSubs.count ?? 0;
+  const expiringSparkCount = expiringSparks.count ?? 0;
   const failedCount = failedDeliveries.count ?? 0;
-  const isWorkspaceEmpty = totalSubsCount.count === 0 && creatorCount.count === 0 && campaignsCount.count === 0;
+  const hasCampaign = (campaignsCount.count ?? 0) > 0;
+  const hasCreator = (creatorCount.count ?? 0) > 0;
+  const hasSubmission = (totalSubsCount.count ?? 0) > 0;
+  const hasConnection =
+    (agency && (env.discordConfigured || env.airtableConfigured)) ||
+    (totalDeliveries.count ?? 0) > 0;
+  const isWorkspaceEmpty = !hasSubmission && !hasCreator && !hasCampaign;
+  const rosterTotal = (creatorCount.count ?? 0) + (campaignsCount.count ?? 0);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:flex-row">
@@ -1319,9 +1431,26 @@ export default async function AppPage({
               )}
             </Link>
 
-            <Link href="/app?view=roster" aria-current={active==="roster"?"page":undefined}
-              className={`press-btn flex items-center gap-2.5 shrink-0 rounded-lg px-3 py-2 text-[13px] font-medium ${active==="roster"?"bg-white text-[#0F172A] shadow-xs ring-1 ring-slate-200":"text-slate-600 hover:bg-white/60"}`}>
-              <LedgerIcon className="h-4 w-4"/>Creators &amp; campaigns
+            <Link
+              href="/app?view=roster"
+              aria-current={active === "roster" ? "page" : undefined}
+              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
+                active === "roster"
+                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <LedgerIcon
+                  className={`h-4 w-4 ${
+                    active === "roster" ? "text-[#1D4ED8]" : "text-[#64748B]"
+                  }`}
+                />
+                <span>Creators &amp; campaigns</span>
+              </span>
+              {rosterTotal > 0 && (
+                <span className="font-mono text-[11px] text-[#64748B]">{rosterTotal}</span>
+              )}
             </Link>
             <Link
               href="/app?view=connections"
@@ -1412,42 +1541,118 @@ export default async function AppPage({
         </header>
 
         <div className="mx-auto max-w-[1120px] p-5 sm:p-6">
-          {/* Compact segmented sub-tabs inside Daily QA & Radar */}
+          {/* Guided Agency Onboarding Checklist (live org progress; collapsible/dismissible once done) */}
+          <OnboardingChecklist
+            orgId={orgId}
+            hasCampaign={hasCampaign}
+            hasCreator={hasCreator}
+            hasSubmission={hasSubmission}
+            hasConnection={hasConnection}
+            intakePath={sharePath}
+          />
+
+          {/* At-a-glance status summary strip + compact sub-tabs inside Daily QA & Radar */}
           {currentMeta.group === "qa" && (
-            <div className="mb-5 inline-flex flex-wrap gap-1 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] p-1">
-              <Link
-                href="/app?view=qa"
-                aria-current={active === "qa" ? "page" : undefined}
-                className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                  active === "qa"
-                    ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                    : "text-[#475569] hover:text-[#0F172A]"
-                }`}
-              >
-                Review Queue
-              </Link>
-              <Link
-                href="/app?view=spark"
-                aria-current={active === "spark" ? "page" : undefined}
-                className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                  active === "spark"
-                    ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                    : "text-[#475569] hover:text-[#0F172A]"
-                }`}
-              >
-                Spark Expiry Radar
-              </Link>
-              <Link
-                href="/app?view=watch"
-                aria-current={active === "watch" ? "page" : undefined}
-                className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                  active === "watch"
-                    ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                    : "text-[#475569] hover:text-[#0F172A]"
-                }`}
-              >
-                Watchlist
-              </Link>
+            <div className="mb-5 space-y-3.5">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Link
+                  href="/app?view=qa"
+                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
+                >
+                  <div className="text-[11px] font-medium text-[#475569]">Needs review</div>
+                  <div
+                    className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
+                      pendingCount > 0 ? "text-[#B45309]" : "text-[#0F172A]"
+                    }`}
+                  >
+                    {pendingCount}
+                  </div>
+                </Link>
+
+                <Link
+                  href="/app?view=qa"
+                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
+                >
+                  <div className="text-[11px] font-medium text-[#475569]">Approved clips</div>
+                  <div className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#15803D]">
+                    {approvedCount}
+                  </div>
+                </Link>
+
+                <Link
+                  href="/app?view=qa"
+                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
+                >
+                  <div className="text-[11px] font-medium text-[#475569]">Fix requested</div>
+                  <div className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#334155]">
+                    {revisionCount}
+                  </div>
+                </Link>
+
+                <Link
+                  href="/app?view=spark"
+                  className={`editorial-panel px-4 py-3 transition-colors ${
+                    expiringSparkCount > 0
+                      ? "border-[#FECACA] bg-[#FEF2F2]/50 hover:border-[#B91C1C]"
+                      : "bg-white hover:border-[#CBD5E1]"
+                  }`}
+                >
+                  <div className="text-[11px] font-medium text-[#475569]">Spark codes ≤ 7d</div>
+                  <div
+                    className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
+                      expiringSparkCount > 0 ? "text-[#B91C1C]" : "text-[#0F172A]"
+                    }`}
+                  >
+                    {expiringSparkCount}
+                  </div>
+                </Link>
+              </div>
+
+              <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] p-1">
+                <Link
+                  href="/app?view=qa"
+                  aria-current={active === "qa" ? "page" : undefined}
+                  className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
+                    active === "qa"
+                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                      : "text-[#475569] hover:text-[#0F172A]"
+                  }`}
+                >
+                  <span>Review Queue</span>
+                  {pendingCount > 0 && (
+                    <span className="rounded-full bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
+                      {pendingCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/app?view=spark"
+                  aria-current={active === "spark" ? "page" : undefined}
+                  className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
+                    active === "spark"
+                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                      : "text-[#475569] hover:text-[#0F172A]"
+                  }`}
+                >
+                  <span>Spark Expiry Radar</span>
+                  {expiringSparkCount > 0 && (
+                    <span className="rounded-full bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
+                      {expiringSparkCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/app?view=watch"
+                  aria-current={active === "watch" ? "page" : undefined}
+                  className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
+                    active === "watch"
+                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
+                      : "text-[#475569] hover:text-[#0F172A]"
+                  }`}
+                >
+                  Watchlist
+                </Link>
+              </div>
             </div>
           )}
 
