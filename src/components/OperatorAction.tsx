@@ -1,6 +1,8 @@
 "use client";
+
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { AlertIcon, CheckIcon } from "@/components/Icons";
 
 export default function OperatorAction({
   endpoint,
@@ -11,12 +13,16 @@ export default function OperatorAction({
   payload: Record<string, unknown>;
   children: ReactNode;
 }) {
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{
+    tone: "ok" | "error";
+    text: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+
   return (
     <form
-      className="flex flex-wrap items-center gap-3"
+      className="flex flex-col gap-2.5"
       onSubmit={async (event) => {
         event.preventDefault();
         const fields = new FormData(
@@ -24,7 +30,7 @@ export default function OperatorAction({
           (event.nativeEvent as SubmitEvent).submitter,
         );
         setBusy(true);
-        setNotice("");
+        setNotice(null);
         try {
           const result = await fetch("/api/" + endpoint, {
             method: "POST",
@@ -33,33 +39,61 @@ export default function OperatorAction({
           });
           if (result.redirected) return location.assign("/login");
           const data = await result.json();
-          if (!result.ok || data.error)
-            setNotice(data.error ?? "Unable to save.");
-          else if (
+          if (!result.ok || data.error) {
+            setNotice({
+              tone: "error",
+              text: data.error ?? "Unable to save changes.",
+            });
+          } else if (
             !data.ok ||
             data.newWebhookLogs?.some(
               (log: { status: string }) => log.status === "failed",
             )
-          )
-            setNotice(
-              "Delivery failed. Check Connections & Rules for details.",
-            );
-          else setNotice("Saved.");
+          ) {
+            setNotice({
+              tone: "error",
+              text: "Delivery failed. Open Connections & Rules to inspect the HTTP error and retry.",
+            });
+          } else {
+            setNotice({ tone: "ok", text: "Saved and synced." });
+          }
           router.refresh();
         } catch {
-          setNotice("Could not confirm the result. Refresh before retrying.");
+          setNotice({
+            tone: "error",
+            text: "Could not confirm the result. Refresh before retrying.",
+          });
         } finally {
           setBusy(false);
         }
       }}
     >
       <fieldset
-        className="flex flex-wrap items-center gap-3 w-full"
+        className="flex w-full flex-wrap items-center gap-2.5 border-0 p-0"
         disabled={busy}
       >
         {children}
       </fieldset>
-      <span role="status">{busy ? "Saving…" : notice}</span>
+      {(busy || notice) && (
+        <div
+          role={notice?.tone === "error" ? "alert" : "status"}
+          className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
+            busy
+              ? "text-[#475569]"
+              : notice?.tone === "error"
+              ? "text-[#B91C1C]"
+              : "text-[#15803D]"
+          }`}
+        >
+          {!busy && notice?.tone === "error" && (
+            <AlertIcon className="h-3.5 w-3.5 shrink-0" />
+          )}
+          {!busy && notice?.tone === "ok" && (
+            <CheckIcon className="h-3.5 w-3.5 shrink-0" />
+          )}
+          <span>{busy ? "Saving…" : notice?.text}</span>
+        </div>
+      )}
     </form>
   );
 }
