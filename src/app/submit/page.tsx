@@ -1,12 +1,15 @@
 import CreatorSubmitForm from "@/components/CreatorSubmitForm";
-import { fetchLiveSubmissions } from "@/lib/submissions-store";
 import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
-export default async function SubmitClipPage() {
-  const envStatus = getIntegrationEnvStatus();
-  const { clips } = await fetchLiveSubmissions();
-
-  return <CreatorSubmitForm envStatus={envStatus} liveCount={clips.length} />;
+export default function SubmitClipPage() {
+  return (
+    <CreatorSubmitForm
+      configured={
+        getIntegrationEnvStatus().supabaseConfigured &&
+        Boolean(process.env.CADENCE_AGENCY_ORG_ID)
+      }
+    />
+  );
 }

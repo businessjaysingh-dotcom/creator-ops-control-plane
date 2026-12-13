@@ -1,3 +1,5 @@
+import { workspace } from "@/lib/session";
+import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -12,7 +14,7 @@ import {
   isUuid,
   updateLiveSubmissionDecision,
 } from "@/lib/submissions-store";
-import type { WebhookDeliveryLogItem } from "@/lib/demo-data";
+import type { WebhookDeliveryLogItem } from "@/lib/submissions-store";
 
 const QaFeedbackRequestSchema = z.object({
   clipId: z.string().min(1),
@@ -35,7 +37,7 @@ const QaFeedbackRequestSchema = z.object({
 });
 
 function actionToQaStatus(
-  action: z.infer<typeof QaFeedbackRequestSchema>["action"]
+  action: z.infer<typeof QaFeedbackRequestSchema>["action"],
 ): "approved" | "revision_requested" | "rejected_duplicate" | null {
   if (action === "approve") return "approved";
   if (action === "request_fix") return "revision_requested";
@@ -44,21 +46,33 @@ function actionToQaStatus(
 }
 
 export async function POST(req: Request) {
+  const { db, orgId, agency } = await workspace();
+  const env = getIntegrationEnvStatus();
   try {
     const json = await req.json();
     const parsed = QaFeedbackRequestSchema.safeParse(json);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid QA feedback payload", details: parsed.error.flatten() },
-        { status: 400 }
+        {
+          error: "Invalid QA feedback payload",
+          details: parsed.error.flatten(),
+        },
+        { status: 400 },
       );
     }
 
     const input = parsed.data;
     const qaStatus = actionToQaStatus(input.action);
     const submissionUuid = isUuid(input.clipId) ? input.clipId : null;
-    const existingRow = submissionUuid ? await getLiveSubmissionById(submissionUuid) : null;
+    const existingRow = submissionUuid
+      ? await getLiveSubmissionById(submissionUuid)
+      : null;
+    if (!existingRow)
+      return NextResponse.json(
+        { error: "Submission not found" },
+        { status: 404 },
+      );
     const reviewedAt = new Date().toISOString();
 
     const newWebhookLogs: WebhookDeliveryLogItem[] = [];
@@ -74,6 +88,11 @@ export async function POST(req: Request) {
       });
       dbUpdated = res.updated;
       dbError = res.error;
+      if (!dbUpdated)
+        return NextResponse.json(
+          { error: "Could not save review" },
+          { status: 409 },
+        );
     }
 
     // 2. Fire Discord webhook & log exact result into webhook_deliveries
@@ -81,49 +100,57 @@ export async function POST(req: Request) {
       input.action === "approve"
         ? "APPROVED"
         : input.action === "request_fix"
-        ? "REVISION REQUESTED"
-        : input.action === "reject_duplicate"
-        ? "DUPLICATE REJECTED"
-        : input.action.toUpperCase();
+          ? "REVISION REQUESTED"
+          : input.action === "reject_duplicate"
+            ? "DUPLICATE REJECTED"
+            : input.action.toUpperCase();
 
     const discordPayload = {
       channelName: input.channelName,
-      creatorHandle: input.creatorHandle,
-      clipTitle: input.clipTitle,
+      creatorHandle: existingRow.creator_handle ?? input.creatorHandle,
+      clipTitle: existingRow.clip_title,
       actionLabel,
       message: input.message,
     };
 
-    const discordRes = await sendDiscordQaMessage(discordPayload);
-    const discordKey = computeLedgerIdempotencyKey([
-      "discord",
-      input.clipId,
-      input.action,
-      reviewedAt,
-    ]).slice(0, 16);
+    if (agency && env.discordConfigured) {
+      const discordRes = await sendDiscordQaMessage(discordPayload);
+      const discordKey = computeLedgerIdempotencyKey([
+        "discord",
+        input.clipId,
+        input.action,
+        reviewedAt,
+      ]).slice(0, 16);
 
-    const discordLog = await insertWebhookDeliveryLog({
-      submissionId: submissionUuid,
-      provider: "discord",
-      eventType: `qa.${input.action}`,
-      idempotencyKey: discordKey,
-      httpStatus: discordRes.httpStatus,
-      status: discordRes.ok ? "delivered" : "failed",
-      latencyMs: discordRes.latencyMs,
-      summary: discordRes.summary,
-      requestPayload: discordPayload,
-      responseBody: discordRes.responseBody,
-    });
-    newWebhookLogs.push(discordLog);
+      const discordLog = await insertWebhookDeliveryLog({
+        submissionId: submissionUuid,
+        provider: "discord",
+        eventType: `qa.${input.action}`,
+        idempotencyKey: discordKey,
+        httpStatus: discordRes.httpStatus,
+        status: discordRes.ok ? "delivered" : "failed",
+        latencyMs: discordRes.latencyMs,
+        summary: discordRes.summary,
+        requestPayload: discordPayload,
+        responseBody: discordRes.responseBody,
+      });
+      newWebhookLogs.push(discordLog);
+    }
 
     // 3. Log/update row in Airtable for QA decisions (approve / request_fix / reject_duplicate)
-    let airtableRes: Awaited<ReturnType<typeof logSubmissionToAirtable>> | null = null;
-    if (qaStatus) {
+    let airtableRes: Awaited<
+      ReturnType<typeof logSubmissionToAirtable>
+    > | null = null;
+    if (qaStatus && agency && env.airtableConfigured) {
       const airtablePayload: AirtableSubmissionPayload = {
         submissionId: input.clipId,
         creatorHandle: existingRow?.creator_handle || input.creatorHandle,
-        socialHandle: existingRow?.social_handle || input.socialHandle || input.creatorHandle,
-        clientName: existingRow?.client_name || input.clientName || "Client Campaign",
+        socialHandle:
+          existingRow?.social_handle ||
+          input.socialHandle ||
+          input.creatorHandle,
+        clientName:
+          existingRow?.client_name || input.clientName || "Client Campaign",
         clipTitle: existingRow?.clip_title || input.clipTitle,
         briefRef: existingRow?.brief_ref || input.briefRef || "Intake Form",
         videoUrl: existingRow?.video_url || input.videoUrl || "",
@@ -137,12 +164,15 @@ export async function POST(req: Request) {
 
       // Save returned Airtable record ID back to video_submissions so future updates PATCH cleanly
       if (submissionUuid && airtableRes.ok && airtableRes.externalRecordId) {
-        await updateLiveSubmissionDecision({
-          id: submissionUuid,
-          qaStatus,
-          reviewNote: input.message,
-          airtableRecordId: airtableRes.externalRecordId,
-        });
+        const { error } = await db
+          .from("video_submissions")
+          .update({ airtable_record_id: airtableRes.externalRecordId })
+          .eq("org_id", orgId)
+          .eq("id", submissionUuid)
+          .select("id")
+          .single();
+        if (error)
+          dbError = "Airtable synced but the record link could not be saved.";
       }
 
       const airtableKey = computeLedgerIdempotencyKey([
@@ -155,7 +185,9 @@ export async function POST(req: Request) {
       const airtableLog = await insertWebhookDeliveryLog({
         submissionId: submissionUuid,
         provider: "airtable",
-        eventType: existingRow?.airtable_record_id ? "record.updated" : "record.created",
+        eventType: existingRow?.airtable_record_id
+          ? "record.updated"
+          : "record.created",
         idempotencyKey: airtableKey,
         httpStatus: airtableRes.httpStatus,
         status: airtableRes.ok ? "delivered" : "failed",
@@ -168,22 +200,22 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({
-      ok: true,
+      ok: !dbError,
+      error: dbError,
       clipId: input.clipId,
       action: input.action,
       channelName: input.channelName,
       dbUpdated,
       dbError,
-      mode: discordRes.mode,
-      deliveredAt: discordRes.deliveredAt,
-      discordDelivery: discordRes,
-      airtableDelivery: airtableRes,
       newWebhookLogs,
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to dispatch QA feedback" },
-      { status: 500 }
+      {
+        error:
+          err instanceof Error ? err.message : "Failed to dispatch QA feedback",
+      },
+      { status: 500 },
     );
   }
 }

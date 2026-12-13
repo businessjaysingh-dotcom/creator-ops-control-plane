@@ -89,6 +89,7 @@ export async function sendDiscordQaMessage(params: {
       body: JSON.stringify({
         username: "Cadence Ops QA",
         content,
+        allowed_mentions: { parse: [] },
       }),
     });
     const latencyMs = Math.max(1, Date.now() - startedAt);
@@ -214,33 +215,13 @@ export async function logSubmissionToAirtable(
         if (bodyText) detail = ` (${bodyText.slice(0, 120)})`;
       }
 
-      // Safe non-secret diagnostic on 403/404
-      let diag = "";
-      if (res.status === 403 || res.status === 404) {
-        try {
-          const [whoRes, readRes] = await Promise.all([
-            fetchImpl("https://api.airtable.com/v0/meta/whoami", {
-              headers: { Authorization: `Bearer ${config.apiKey}` },
-            }),
-            fetchImpl(`https://api.airtable.com/v0/${config.baseId}/${encodedTable}?maxRecords=1`, {
-              headers: { Authorization: `Bearer ${config.apiKey}` },
-            }),
-          ]);
-          const whoJson = (await whoRes.json().catch(() => ({}))) as { id?: string; scopes?: string[] };
-          const readErr = readRes.ok ? "ok" : (await readRes.text().catch(() => "")).slice(0, 80);
-          diag = ` [diag: baseId="${config.baseId}", table="${config.tableName}", whoami=${whoRes.status}(${whoJson.id ?? "no-id"}), readGet=${readRes.status}(${readErr})]`;
-        } catch {
-          // ignore diagnostic fetch errors
-        }
-      }
-
       return {
         ok: false,
         mode: "live",
         httpStatus: res.status,
         latencyMs,
         deliveredAt,
-        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}${diag}`,
+        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}`,
         responseBody: bodyText.slice(0, 500),
       };
     }
