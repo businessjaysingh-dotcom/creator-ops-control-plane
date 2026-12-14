@@ -259,3 +259,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated page.tsx, landing.module.css, LandingMenu.tsx and new LandingNav.tsx. Verified 64/56px glass header, 8px threshold, 17px brand, 24px logo, 36px desktop pill, all three current anchors and focus rings. WebKit confirmed 844px modal height, scroll lock, Escape focus return and anchor navigation.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T28/`.
 - Next step is T29 in this batch.
+
+## 2026-12-14 · T29 Proof-Backed Hero Copy & Centered Layout (Remove Old Phone Showcase)
+
+- Updated page.tsx and landing.module.css with the exact hero copy and proof-stage-slot. Removed the old showcase from the route. Verified 88px two-line desktop and 44px three-line phone headings, exact gaps, 48/52px CTA heights, destinations and fully visible first paint.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T29/`.
+- Next step is T30 in this batch.

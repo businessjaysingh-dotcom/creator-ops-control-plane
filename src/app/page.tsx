@@ -6,10 +6,9 @@ import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
-import { description, headline, themeColor, title } from "@/components/landing/metadata";
+import { description, themeColor, title } from "@/components/landing/metadata";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
-import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingNav from "@/components/landing/LandingNav";
 import LandingMenu from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
@@ -70,7 +69,6 @@ function Actions() {
 export default function LandingPage() {
   return (
     <Reveal className={s.page}>
-      <link rel="preload" as="image" href="/demo/sample.jpg" fetchPriority="high" />
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <LandingNav>
         <div className={s.wrap}>
@@ -90,18 +88,15 @@ export default function LandingPage() {
       </LandingNav>
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
-          <div className={s.heroCopy}>
-            <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
-            <h1>{headline}</h1>
-            <p className={s.intro}>
-              One private place for creator uploads, clip review and the Friday payout close.
-              Keep Discord and Airtable. Export a Wise or Dots CSV when you are ready to pay.
-            </p>
-            <Actions />
-            <p className={s.setup}>Sample data loads in one click.</p>
-          </div>
-          <LandingHeroShowcase />
+          <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
+          <h1>Every Friday payout, backed by proof.</h1>
+          <p className={s.intro}>
+            Cadence Ops checks each clip, holds anyone not ready to be paid and hands you the Wise or Dots payout file. Keep Discord and Airtable.
+          </p>
+          <Actions />
+          <p className={s.setup}>Sample data loads in one click.</p>
         </div>
+        <div id="proof-stage-slot" />
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
           <p id="tools-label">Works with the tools you already use</p>
           <ul aria-labelledby="tools-label">

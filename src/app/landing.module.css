@@ -47,6 +47,13 @@
   --w-content: 1120px;
   --w-text: 760px;
   --w-prose: 640px;
+  --hero-top: 112px;
+  --hero-gap: 64px;
+  --hero-width: 900px;
+  --cta-height: 48px;
+  --space-12: 12px;
+  --space-20: 20px;
+  --space-40: 40px;
   --fs-brand: 17px;
   --fs-menu: 28px;
   --header-height: 64px;
@@ -184,28 +191,47 @@
   text-wrap: balance;
 }
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 64px;
-  padding-block: 96px;
-  text-align: left;
+  max-width: var(--hero-width);
+  padding-block: var(--hero-top) var(--hero-gap);
+  text-align: center;
 }
+.hero p { margin-inline: auto; }
 .hero h1 {
-  margin-top: var(--stack-md);
+  max-width: none;
+  margin-top: var(--space-20);
   font-size: var(--fs-display);
+  font-size: round(nearest, var(--fs-display), 1px);
   font-weight: 650;
   letter-spacing: -.04em;
   line-height: var(--lh-display);
+  text-wrap: balance;
 }
-@media (min-width: 1024px) {
-  .hero { grid-template-columns: 1fr auto; padding-block: 64px; }
-  .heroCopy { container-type: inline-size; }
-  /* Fit the two-line heading beside the player as the copy column narrows. */
-  .heroCopy h1 { font-size: min(var(--fs-display), 8.5cqi); }
+.hero .intro {
+  margin-top: var(--inset);
+  max-width: var(--w-prose);
+  text-wrap: pretty;
 }
-@media (min-width: 1024px) and (max-height: 820px) {
-  .hero { padding-block: var(--stack-lg); }
+.hero .actions {
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-40);
+}
+.hero .actions a {
+  height: var(--cta-height);
+  padding-inline: var(--inset);
+  border-radius: var(--radius-pill);
+}
+.hero .actions a + a { border-color: var(--border-strong); }
+@media (max-width: 639px) {
+  .page {
+    --hero-top: 56px;
+    --hero-gap: var(--stack-xl);
+    --cta-height: 52px;
+  }
+  .hero { text-align: left; }
+  .hero h1 { letter-spacing: -.035em; }
+  .hero .actions { display: flex; }
+  .hero .actions a { width: 100%; padding-inline: var(--stack-md); }
 }
 .audience, .setup, .integrations {
   font-size: var(--fs-small);
@@ -249,13 +275,10 @@
 .page footer span { display: block; color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; }
 .page footer nav { display: flex; flex-wrap: wrap; gap: var(--stack-sm) 24px; color: var(--text-2); }
 @media (max-width: 1023px) {
-  .hero { gap: 24px; }
   .page footer { flex-direction: column; align-items: start; }
 }
 @media (max-width: 630px) {
   .wrap { width: calc(100% - 32px); }
-  .hero h1 { text-wrap: pretty; letter-spacing: -.035em; }
-  .hero h1, .hero .intro { margin-top: 24px; }
   .actions { display: grid; justify-content: stretch; }
   .integrations ul { gap: 24px; }
   .page footer nav { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
@@ -268,19 +291,12 @@
   .integrations ul { gap: var(--stack-sm); }
 }
 
-/* Center the recording stage in both the landscape take and the portrait crop. */
+/* Recording chrome and safe-area guides. */
 :global(html):has(.page [data-recording]),
 :global(body):has(.page [data-recording]) { scrollbar-width: none; }
 :global(html):has(.page [data-recording])::-webkit-scrollbar,
 :global(body):has(.page [data-recording])::-webkit-scrollbar { display: none; }
 .page:has([data-recording]) .header { border-color: transparent; box-shadow: none; }
-.hero:has([data-recording]) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(calc(100svh - 64px), auto) auto;
-  padding-top: 0;
-}
-.hero:has([data-recording]) .heroCopy { order: 1; }
-.page [data-recording] [data-pressed] { transform: scale(.97); }
 .page [data-safe-guides] {
   position: fixed;
   inset: 0;
@@ -301,11 +317,4 @@
   width: min(100vw, calc(100vh * 9 / 16));
   aspect-ratio: 9 / 16;
   border-color: var(--text-muted);
-}
-
-@media (orientation: portrait) {
-  .hero [data-recording] {
-    width: clamp(252px, 100vw - 104px, 300px);
-    margin-bottom: 64px;
-  }
 }
