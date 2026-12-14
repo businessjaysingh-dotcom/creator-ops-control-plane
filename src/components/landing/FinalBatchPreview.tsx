@@ -80,7 +80,9 @@ export default function FinalBatchPreview() {
   return (
     <div className={s.frame} ref={frame} data-offset="20"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      onFocus={() => setFocus(true)} onBlur={event => {
+      onPointerDown={() => setFocus(false)}
+      onFocus={event => setFocus(event.target.matches(":focus-visible"))}
+      onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false);
       }}>
       <div className={s.heading}>

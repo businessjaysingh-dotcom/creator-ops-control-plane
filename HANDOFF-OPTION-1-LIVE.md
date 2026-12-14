@@ -550,3 +550,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Files: src/app/{global-error.tsx,layout.tsx,landing.module.css} src/components/landing/{FeatureGallery.tsx,ProofStage.module.css}.
 - Acceptance in ticket order: 1 Yes with listed fixture exceptions and signed-in skips, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T25/`.
 - Next: Push verified commits and publish OVERNIGHT_REPORT.md. No T47 to T49.
+
+## 2026-12-14 · QA-1
+
+- FinalBatchPreview now pauses on focus-visible and clears the keyboard pause on pointer input. Reproduced the stuck Play button, then measured scrollTop increasing from 30.5 to 48.5 px in 750 ms after Play and pointer exit. Tab and hover each held the scroll position fixed.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-1/`.
+- Continue with QA-2.
