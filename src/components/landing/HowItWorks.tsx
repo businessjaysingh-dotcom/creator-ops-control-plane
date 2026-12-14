@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Check, CopyX, FileSpreadsheet, Link2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { Decision } from "../SamplePlayer";
@@ -42,16 +42,19 @@ function Collect() {
   );
 }
 
-function Review({ reduced, ready }: { reduced: boolean; ready: boolean }) {
+function Review({ reduced, ready, active = true }: { reduced: boolean; ready: boolean; active?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [decision, setDecision] = useState<Decision>("Needs review");
+  useLayoutEffect(() => {
+    if (!active) video.current?.pause();
+  }, [active]);
   function decide(next: Decision) {
     video.current?.pause();
     setDecision(next);
   }
   return (
     <div className={s.review}>
-      {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced} /> : <div className={s.poster} />}
+      {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced || !active} /> : <div className={s.poster} />}
       <div className={s.actions}>
         <strong>Serum hook, take 2</strong>
         <button className={buttonStyle()} onClick={() => decide("Approved")}>Approve</button>
@@ -73,6 +76,42 @@ function CloseFriday() {
   );
 }
 
+function DesktopFrames({ active, reduced, ready }: { active: number; reduced: boolean; ready: boolean }) {
+  // Avoid shipping desktop motion layers to phones or during the initial hero paint.
+  const [motion, setMotion] = useState<typeof import("motion/react").motion>();
+  useEffect(() => {
+    if (ready) void import("motion/react").then(module => setMotion(() => module.motion));
+  }, [ready]);
+
+  const transition = { duration: reduced ? 0 : .45, ease: EASE_OUT };
+  const visible = { opacity: 1, scale: 1, filter: "blur(0px)" };
+  const hidden = { opacity: 0, scale: reduced ? 1 : .98, filter: "blur(0px)" };
+  const outgoing = { ...hidden, filter: reduced ? "blur(0px)" : "blur(4px)" };
+
+  return (
+    <div className={s.frame}>
+      <span className={s.label}>Sample data</span>
+      {!motion ? <Collect /> : <>
+        <AnimatePresence initial={false} mode="popLayout">
+          {active !== 1 && (
+            <motion.div key={active} className={s.layer} role="group" aria-label={`Sample data: ${steps[active].title}`}
+              initial={hidden} animate={visible} exit={outgoing} transition={transition}
+              style={{ pointerEvents: "none" }}>
+              {active === 0 ? <Collect /> : <CloseFriday />}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <motion.div className={s.layer} role="group" aria-label="Sample data: Review"
+          initial={false} animate={active === 1 ? visible : outgoing}
+          transition={active === 1 ? { ...transition, filter: { duration: 0 } } : transition}
+          inert={active !== 1} style={{ pointerEvents: active === 1 ? "auto" : "none" }}>
+          <Review reduced={reduced} ready={ready} active={active === 1} />
+        </motion.div>
+      </>}
+    </div>
+  );
+}
+
 export default function HowItWorks({ className }: { className: string }) {
   const track = useRef<HTMLDivElement>(null);
   const fill = useRef<HTMLDivElement>(null);
@@ -83,7 +122,7 @@ export default function HowItWorks({ className }: { className: string }) {
   const { scrollYProgress } = useScroll({ target: track, offset: ["start 120px", "end end"] });
 
   useEffect(() => {
-    const desktop = matchMedia("(min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
+    const desktop = matchMedia("(min-width: 1024px) and (min-height: 720px)");
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       setStacked(!desktop.matches);
@@ -106,14 +145,14 @@ export default function HowItWorks({ className }: { className: string }) {
   }, []);
 
   useMotionValueEvent(scrollYProgress, "change", progress => {
-    if (stacked) return;
+    if (stacked || reduced) return;
     if (fill.current) fill.current.style.transform = `scaleY(${progress})`;
     setActive(Math.min(2, Math.floor(progress * 3)));
   });
 
   useLayoutEffect(() => {
     const root = track.current;
-    if (!root || !ready || reduced) return;
+    if (!root || !ready || reduced || !stacked) return;
     const animations: ReturnType<typeof animate>[] = [];
 
     // Each stacked frame gets its own entrance, including the tall review player.
@@ -122,11 +161,10 @@ export default function HowItWorks({ className }: { className: string }) {
         if (!isIntersecting) continue;
         observer.unobserve(target);
         const copy = target.classList.contains(s.copy);
-        const from = copy ? "translateX(-16px)" : stacked
-          ? "translateY(44px) scale(.94)" : "translateY(24px) scale(.97)";
+        const from = copy ? "translateX(-16px)" : "translateY(44px) scale(.94)";
         animations.push(animate(target, {
           opacity: [0, 1], transform: [from, "none"],
-        }, { duration: stacked ? .56 : .36, ease: EASE_OUT }));
+        }, { duration: .56, ease: EASE_OUT }));
 
         const items = target.querySelectorAll(`.${s.film} > div, .${s.batch} > div, .${s.batch} p span, .${s.actions}`);
         items.forEach((item, i) => {
@@ -137,8 +175,7 @@ export default function HowItWorks({ className }: { className: string }) {
       }
     }, { rootMargin: "0px 0px -6% 0px" });
 
-    const targets = stacked ? `.${s.copy}, .${s.frame}` : `[data-current=true] .${s.frame}`;
-    root.querySelectorAll(targets).forEach(el => observer.observe(el));
+    root.querySelectorAll(`.${s.copy}, .${s.frame}`).forEach(el => observer.observe(el));
     return () => {
       observer.disconnect();
       animations.forEach(animation => animation.cancel());
@@ -148,11 +185,15 @@ export default function HowItWorks({ className }: { className: string }) {
         copy.style.removeProperty("transform");
       });
     };
-  }, [active, stacked, ready, reduced]);
+  }, [stacked, ready, reduced]);
 
   function select(index: number) {
     const el = track.current;
     if (!el) return;
+    if (reduced) {
+      setActive(index);
+      return;
+    }
     const start = window.scrollY + el.getBoundingClientRect().top - 120;
     window.scrollTo(0, start + (el.offsetHeight - innerHeight + 120) * (index + 0.5) / 3);
   }
@@ -172,12 +213,13 @@ export default function HowItWorks({ className }: { className: string }) {
                 <p>{body}</p>
                 {!stacked && <button aria-label={title} aria-pressed={active === i} onClick={() => select(i)} />}
               </div>
-              <div className={s.frame} role="group" aria-label={`Sample data: ${title}`}>
+              {stacked && <div className={s.frame} role="group" aria-label={`Sample data: ${title}`}>
                 <span className={s.label}>Sample data</span>
                 {i === 0 ? <Collect /> : i === 1 ? <Review ready={ready} reduced={!!reduced} /> : <CloseFriday />}
-              </div>
+              </div>}
             </div>
           ))}
+          {!stacked && <DesktopFrames active={active} ready={ready} reduced={!!reduced} />}
         </div>
       </div>
       <p className={s.note}>Cadence never moves money. You send payments in Wise or Dots.</p>

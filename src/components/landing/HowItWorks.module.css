@@ -78,7 +78,7 @@
   .frame { min-height: 520px; padding-inline: var(--inset); }
   .review { grid-template-columns: minmax(0, 264px) 160px; gap: var(--stack-lg); }
 }
-@media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1024px) and (min-height: 720px) {
   .track { height: 240vh; }
   .pin {
     position: sticky;
@@ -99,5 +99,19 @@
   }
   .step[data-current=false] .copy { opacity: .5; transform: translateX(-10px); }
   .frame { grid-area: 1 / 2 / 4; margin-top: 0; min-height: 560px; }
-  .step[data-current=false] .frame { display: none; }
+  .layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--stack-xl) var(--inset) var(--inset);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { height: auto; }
+    .pin { position: relative; top: auto; }
+    .copy { transition: none; }
+    .step[data-current=false] .copy { transform: none; opacity: 1; color: var(--text-2); }
+    .step[data-current=true] .copy { border-left: 2px solid var(--text); padding-left: var(--stack-md); }
+    .rail { display: none; }
+  }
 }
