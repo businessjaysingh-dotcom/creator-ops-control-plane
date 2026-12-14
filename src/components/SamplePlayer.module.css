@@ -1,0 +1,90 @@
+.stage {
+  display: grid;
+  place-items: center;
+  padding: 24px 12px;
+  background: var(--canvas);
+  border-right: 1px solid var(--border-slate);
+}
+.bezel {
+  position: relative;
+  width: min(100%, clamp(234px, 21vw, 288px));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px #ffffff40, 0 0 0 5px #1c222b, 0 0 0 6px #3ddc9740, 0 14px 56px -14px #3ddc9733;
+}
+.bezel video { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+.badge, .comment, .playback {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.badge, .comment {
+  background: #0b0d10f2;
+  border: 1px solid #ffffff36;
+  border-radius: 12px;
+  color: var(--ink);
+}
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 9px;
+  font: 12px var(--mono);
+  border-radius: 99px;
+}
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #0b0d10ee 65%, #0b0d10);
+  padding: 30px 16px 5px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.comment { width: fit-content; padding: 7px 12px; font-weight: 550; margin-bottom: 4px; }
+.comment b { font: 12px var(--mono); color: var(--ink-body); margin-right: 3px; }
+.comment[data-state="Approved"] svg { color: var(--accent); }
+.comment[data-state="Fix requested"] svg { color: var(--warning-label); }
+.timeline { position: relative; height: 46px; }
+.timeline input {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 24px;
+  appearance: none;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.timeline input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.timeline input::-moz-range-thumb { background: var(--accent); width: 12px; height: 12px; border: none; }
+.timeline button {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.timeline button::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0b0d10;
+}
+.timeline button[aria-pressed=true]::after, .timeline button:hover::after { background: var(--accent); }
+.playback { margin: -3px 0 0 -12px; font: 13px var(--mono); }
+.playback button { width: 44px; height: 44px; display: grid; place-items: center; }
+.playback button:hover { color: var(--accent); }
+@media (max-width: 630px) {
+  .stage { border: 0; border-bottom: 1px solid var(--border-slate); }
+  .bezel { width: min(100%, 252px); }
+}

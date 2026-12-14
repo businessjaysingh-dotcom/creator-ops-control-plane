@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ChevronDownIcon } from "./Icons";
+import { ChevronDown } from "lucide-react";
 
 export default function LandingMenu() {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -18,7 +18,7 @@ export default function LandingMenu() {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
       }}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
-        Menu <ChevronDownIcon />
+        Menu <ChevronDown size={18} aria-hidden />
       </summary>
       <nav aria-label="Mobile navigation" className="absolute right-0 top-full grid w-56 rounded-xl border border-[var(--border-slate)] bg-[var(--surface)] p-2 shadow-lg [&_a]:rounded-lg [&_a]:p-3 [&_a:hover]:bg-[var(--surface-muted)]"
         onClick={() => { if (menu.current) menu.current.open = false; }}>

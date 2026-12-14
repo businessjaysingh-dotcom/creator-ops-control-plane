@@ -63,13 +63,13 @@
 .hero h1 {
   margin: 16px auto 20px;
   font-size: clamp(42px, 5.3vw, 78px);
-  font-weight: 600;
+  font-weight: 620;
   letter-spacing: -.04em;
   line-height: 1.04;
 }
 .hero h1 span { color: var(--accent); white-space: nowrap; }
 .intro, .workflow p { line-height: 1.6; color: var(--ink-body); text-wrap: pretty; }
-.intro { max-width: 65ch; margin: auto; font-size: clamp(16px,1.2vw,18px); }
+.intro { max-width: 64ch; text-wrap: balance; margin: auto; font-size: clamp(16px,1.2vw,18px); }
 .actions { margin-top: 26px; flex-wrap: wrap; }
 .actions a { min-height: 48px; padding-inline: 20px; }
 .byline { margin: 6px 0 24px; font-size: 13px; color: var(--ink-muted); }
@@ -79,12 +79,21 @@
 .integrations { padding-block: 64px; border-bottom: 1px solid var(--border-slate); }
 .integrations h2 { font-size: 14px; color: var(--ink-muted); text-align: center; margin-bottom: 28px; }
 .integrations ul { display: flex; flex-wrap: wrap; gap: 32px 20px; justify-content: space-evenly; }
-.integrations li span { width: 32px; height: 32px; mask: center / contain no-repeat; background: var(--ink); }
+.integrations li span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--surface);
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  box-shadow: inset 0 1px #ffffff0a;
+}
 .integrations strong { font-size: 19px; letter-spacing: -.03em; font-weight: 600; }
 .integrations p { font-size: 13px; color: var(--ink-muted); }
 .workflow { padding-block: 84px; }
 .workflow h2, .end h2 {
-  font-size: clamp(32px, 3.5vw, 48px);
+  font-size: clamp(30px, 3.2vw, 46px);
   letter-spacing: -.04em;
   font-weight: 600;
   line-height: 1.14;
@@ -148,7 +157,6 @@
   .wrap { width: calc(100% - 32px); }
   .header .wrap { min-height: 62px; }
   .brand { font-size: 17px; gap: 7px; }
-  .brand svg { width: 28px; }
   .hero h1 { font-size: 9.25vw; line-height: 1.09; margin-bottom: 16px; }
   .actions { display: grid; gap: 10px; justify-content: stretch; margin-top: 20px; }
   .byline { margin-bottom: 16px; }
@@ -156,7 +164,7 @@
   .integrations ul { grid-template-columns: 1fr 1fr; gap: 24px 8px; }
   .integrations li { display: grid; gap: 4px; }
   .integrations strong { font-size: 17px; }
-  .integrations li span { width: 24px; height: 24px; }
+  .integrations li span { width: 42px; height: 42px; }
   .visual { min-height: 195px; }
   .file, .checks, .exports span { font-size: 12px; }
   .file, .checks > div, .exports span { padding: 10px; }

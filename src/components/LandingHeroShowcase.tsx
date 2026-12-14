@@ -1,17 +1,20 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import { ArrowRightIcon, CheckIcon, PlayFrameIcon, RefreshIcon } from "./Icons";
+import { useRef, useState } from "react";
+import { ArrowRight, Check, MessageCircle, RotateCcw, PanelsTopLeft } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import SamplePlayer, { cues, timecode, start, type Decision } from "./SamplePlayer";
 import { buttonStyle, Status } from "./Ui";
 import Tabs from "./Tabs";
 import ui from "./ui.module.css";
 import s from "./LandingHeroShowcase.module.css";
 
 const tabs = ["Review", "Friday payouts", "Creator portal"];
-type Decision = "Needs review" | "Approved" | "Fix requested";
 
 export default function LandingHeroShowcase() {
+  const video = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedMotion();
+  const [activeCue, setActiveCue] = useState(0);
   const [tab, setTab] = useState(0);
   const [decision, setDecision] = useState<Decision>("Needs review");
   const [verified, setVerified] = useState(true);
@@ -24,8 +27,31 @@ export default function LandingHeroShowcase() {
     : !verified ? "Missing W-9. This creator’s entire payout stays out of the CSV."
     : posted ? "Earnings posted. Exporting a CSV does not transfer money." : "W-9 verified. Approve the sample batch to post earnings.";
 
-  function show(index: number) {
+  function seek(seconds: number) {
+    if (!video.current) return;
+    video.current.pause();
+    video.current.currentTime = seconds;
+    updateCue(seconds);
+  }
+
+  function updateCue(seconds: number) {
+    setActiveCue(cues.findIndex(({ at }) => seconds >= at && seconds < at + 4));
+  }
+
+  function jump(index: number) {
+    seek(cues[index].at);
+    if (window.matchMedia("(max-width: 630px)").matches) {
+      video.current?.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
+    }
+  }
+
+  function selectTab(index: number) {
+    video.current?.pause();
     setTab(index);
+  }
+
+  function show(index: number) {
+    selectTab(index);
     document.getElementById(`demo-tab-${index}`)?.focus({ preventScroll: true });
   }
 
@@ -38,71 +64,77 @@ export default function LandingHeroShowcase() {
   return (
     <section id="demo" aria-label="Interactive sample" tabIndex={-1} className={`${ui.card} ${s.demo}`}>
       <div className={s.top}>
-        <h2><PlayFrameIcon className="size-5" /> Interactive sample</h2>
-        <Tabs id="demo" label="Sample workflow" items={tabs} active={tab} onChange={setTab} />
-        <button onClick={() => { setVerified(true); setPosted(false); setDecision("Needs review"); show(0); }}>
-          <RefreshIcon /> Reset
+        <h2><PanelsTopLeft size={18} aria-hidden /> Interactive sample</h2>
+        <Tabs id="demo" label="Sample workflow" items={tabs} active={tab} onChange={selectTab} />
+        <button onClick={() => { seek(start); setVerified(true); setPosted(false); setDecision("Needs review"); show(0); }}>
+          <RotateCcw size={18} aria-hidden /> Reset
         </button>
       </div>
       <p role="status" className="sr-only">{decision}. {payout}. {reason}</p>
-      {tabs.map((item, i) => (
-        <div key={item} id={`demo-panel-${i}`} role="tabpanel" aria-labelledby={`demo-tab-${i}`}
-          hidden={i !== tab} className={s.panel}>
-          <div className={s.preview}>
-            <Image src="/images/creator-clip-sofia.jpg" alt="Sample frame of a creator at breakfast"
-              fill priority sizes="(max-width: 600px) 100vw, 550px" className="object-contain" />
-            <span>Sample frame</span>
-            <span>SAMPLE-01</span>
+      <div className={s.workspace}>
+        <SamplePlayer video={video} decision={decision} activeCue={activeCue}
+          onCue={jump} onTime={updateCue} />
+        {tabs.map((item, i) => (
+          <div key={item} id={`demo-panel-${i}`} role="tabpanel" aria-labelledby={`demo-tab-${i}`}
+            hidden={i !== tab} className={s.panel}>
+            {tab === i && <motion.div className={s.detail}
+              initial={reduced ? false : { opacity: 0.8, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduced ? 0 : 0.18, ease: "easeOut" }}>
+              {i === 0 && <>
+                {status}
+                <h3>Morning routine</h3>
+                <p>Morning coffee campaign</p>
+                <ul>
+                  {cues.map(({ at, label }, index) => (
+                    <li key={at}>
+                      <button aria-pressed={index === activeCue} onClick={() => jump(index)}>
+                        <MessageCircle size={18} aria-hidden />
+                        <span>{label}</span><b>{timecode(at)}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className={s.buttons}>
+                  <button className={buttonStyle()} onClick={() => review("Approved")}><Check size={18} aria-hidden /> Approve</button>
+                  <button className={buttonStyle("secondary")} onClick={() => review("Fix requested")}>Request fix</button>
+                </div>
+              </>}
+              {i === 1 && <>
+                <Status tone={approved && verified ? "success" : "warning"}>{payout}</Status>
+                <h3>Friday payouts</h3>
+                <p>{reason}</p>
+                <label>
+                  <input type="checkbox" checked={verified} disabled={posted}
+                    onChange={(event) => setVerified(event.target.checked)} />
+                  W-9 verified
+                </label>
+                <button className={buttonStyle()} onClick={() => {
+                  if (approved && verified) setPosted(true);
+                  show(approved ? 2 : 0);
+                }}>
+                  {!approved ? "Back to review" : !verified || posted ? "View portal" : "Approve sample batch"}
+                  <ArrowRight size={18} aria-hidden />
+                </button>
+              </>}
+              {i === 2 && <>
+                {status}
+                <h3>Morning routine</h3>
+                <p>{fix ? "Your clip needs a fix. Submit an updated version for review."
+                  : !approved ? "Your clip is waiting for review."
+                  : !verified ? "Payout on hold. Your W-9 is missing."
+                  : posted ? "Earnings posted to your ledger. Payment is separate."
+                  : "Your clip is approved. Earnings will appear after batch approval."}</p>
+                <button className={buttonStyle("secondary")} onClick={() => show(approved && !posted ? 1 : 0)}>
+                  {approved && !posted ? "View payouts" : "Back to review"}
+                </button>
+              </>}
+            </motion.div>}
           </div>
-          <div className={s.detail}>
-            {i === 0 && <>
-              {status}
-              <h3>Morning routine</h3>
-              <p>Breakfast campaign</p>
-              <ul>
-                <li><CheckIcon /> Original file</li>
-                <li><CheckIcon /> Disclosure included</li>
-                <li><CheckIcon /> Campaign linked</li>
-              </ul>
-              <div className={s.buttons}>
-                <button className={buttonStyle()} onClick={() => review("Approved")}><CheckIcon /> Approve</button>
-                <button className={buttonStyle("secondary")} onClick={() => review("Fix requested")}>Request fix</button>
-              </div>
-            </>}
-            {i === 1 && <>
-              <Status tone={approved && verified ? "success" : "warning"}>{payout}</Status>
-              <h3>Friday payouts</h3>
-              <p>{reason}</p>
-              <label>
-                <input type="checkbox" checked={verified} disabled={posted}
-                  onChange={(event) => setVerified(event.target.checked)} />
-                W-9 verified
-              </label>
-              <button className={buttonStyle()} onClick={() => {
-                if (approved && verified) setPosted(true);
-                show(approved ? 2 : 0);
-              }}>
-                {!approved ? "Back to review" : !verified || posted ? "View portal" : "Approve sample batch"}
-                <ArrowRightIcon />
-              </button>
-            </>}
-            {i === 2 && <>
-              {status}
-              <h3>Morning routine</h3>
-              <p>{fix ? "Your clip needs a fix. Submit an updated version for review."
-                : !approved ? "Your clip is waiting for review."
-                : !verified ? "Payout on hold. Your W-9 is missing."
-                : posted ? "Earnings posted to your ledger. Payment is separate."
-                : "Your clip is approved. Earnings will appear after batch approval."}</p>
-              <button className={buttonStyle("secondary")} onClick={() => show(approved && !posted ? 1 : 0)}>
-                {approved && !posted ? "View payouts" : "Back to review"}
-              </button>
-            </>}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
       <div className={s.hint}>
-        {tab === 0 ? "Choose a review decision to see how it affects Friday’s batch."
+        {tab === 0 ? "Select a timestamp to inspect the clip. Public sample footage illustrates private R2 review."
           : tab === 1 && approved && !posted ? "Toggle W-9 verification to compare eligible and held payouts."
           : "Sample only. No records are saved or payments sent."}
       </div>

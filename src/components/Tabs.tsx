@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import styles from "./ui.module.css";
 
 export default function Tabs({ id, label, items, active, onChange }: {
@@ -9,6 +10,7 @@ export default function Tabs({ id, label, items, active, onChange }: {
   active: number;
   onChange: (index: number) => void;
 }) {
+  const reduced = useReducedMotion();
   return (
     <div role="tablist" aria-label={label} className={styles.tabs}>
       {items.map((item, index) => (
@@ -27,6 +29,11 @@ export default function Tabs({ id, label, items, active, onChange }: {
             onChange(next);
             document.getElementById(`${id}-tab-${next}`)?.focus();
           }}>
+          {index === active && (
+            <motion.span aria-hidden className={styles.indicator}
+              layoutId={reduced ? undefined : id + "-indicator"}
+              transition={{ type: "tween", duration: reduced ? 0 : 0.18, ease: "easeOut" }} />
+          )}
           {item}
         </button>
       ))}
