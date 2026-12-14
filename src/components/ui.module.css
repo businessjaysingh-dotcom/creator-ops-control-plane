@@ -2,14 +2,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--stack-sm);
   min-height: 44px;
-  padding: 10px 16px;
+  padding: var(--stack-sm) var(--stack-md);
   border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: 15px;
+  border-radius: var(--radius-control);
+  font-size: var(--fs-body);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.6;
   transition: transform 150ms var(--ease-out);
 }
 .primary { background: var(--btn-bg); color: var(--btn-text); }
@@ -23,15 +23,15 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border-radius: 99px;
-  padding: 4px 10px;
-  font-size: 13px;
+  gap: var(--stack-sm);
+  border-radius: var(--radius-control);
+  padding: 4px 12px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
   font-weight: 550;
   background: var(--surface-2);
   color: var(--text-2);
@@ -40,7 +40,7 @@
   content: "";
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   background: currentColor;
 }
 .success { color: var(--success); background: var(--success-soft); }
@@ -50,7 +50,7 @@
   gap: 4px;
   padding: 4px;
   background: var(--surface-2);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .tabs button {
   position: relative;
@@ -60,9 +60,9 @@
   padding: 4px;
   border-radius: var(--radius-control);
   color: var(--text-2);
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 550;
-  line-height: 1.25;
+  line-height: 1.6;
 }
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected=true] {
@@ -74,7 +74,7 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--border-control);
+  border: 1px solid var(--border-control);
 }
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }

@@ -155,3 +155,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse each scored 100 in performance, accessibility, best practices and SEO. Reviewed eight PNGs in `screenshots-landing/T1/`. Playwright MCP verified hover, keyboard focus and demo states at 1440 and 390. Safari overscroll stayed dark at both edges in iPhone 17e Simulator.
 - Before and after screenshots matched byte for byte at both widths for login, signup, submit and the signed-out app and portal redirects. Authenticated views were not exercised. No dependency or backend changes.
 - Wait for Jay’s go before starting T2.
+
+## 2026-12-14 · T2 landing typography and spacing
+
+- Updated `src/app/page.tsx` and `landing.module.css`, the showcase, player and UI CSS modules, and `LandingMenu.tsx`. Removed the extra Geist Mono import, dotted grids, eyebrow lines and chip shadows. The demo card has the only shadow.
+- Playwright MCP confirmed seven rendered sizes at all four widths, Geist plus JetBrains Mono, 10px and 16px radii, 48px section content gaps and no horizontal overflow. Inspected 1440 and 390 visually and reviewed all eight captures in `screenshots-landing/T2/`. At 390 the unchanged headline wraps to four lines.
+- `npm test` passed 78/78 and `npm run build` passed. Desktop Lighthouse scored 100 across all four categories. Mobile performance scored 72, 100 and 100 over three runs. Other mobile scores stayed at 100. Layout shift was zero.
+- Wait for Jay’s go before starting T3.

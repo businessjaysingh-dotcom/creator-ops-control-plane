@@ -10,40 +10,41 @@
   width: min(100%, clamp(234px, 21vw, 288px));
   aspect-ratio: 9 / 16;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--border-control), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--border), 0 14px 56px -14px var(--shadow);
+  outline: 1px solid var(--border-control);
 }
 .bezel video { width: 100%; height: 100%; object-fit: cover; position: absolute; }
 .badge, .comment, .playback {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--stack-sm);
 }
 .badge, .comment {
   background: color-mix(in srgb, var(--bg) 95%, transparent);
   border: 1px solid var(--border-control);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--text);
 }
 .badge {
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 5px 9px;
-  font: 12px var(--mono);
-  border-radius: 99px;
+  padding: 4px var(--stack-sm);
 }
 .controls {
   position: absolute;
   inset: auto 0 0;
   background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 93%, transparent) 65%, var(--bg));
-  padding: 30px 16px 5px;
+  padding: var(--stack-lg) var(--stack-md) var(--stack-sm);
   color: var(--text);
-  font-size: 13px;
 }
-.comment { width: fit-content; padding: 7px 12px; font-weight: 550; margin-bottom: 4px; }
-.comment b { font: 12px var(--mono); color: var(--text-2); margin-right: 3px; }
+.badge, .controls {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.comment { width: fit-content; padding: var(--stack-sm) 12px; font-weight: 550; margin-bottom: 4px; }
+.comment b { color: var(--text-2); margin-right: 4px; }
 .timeline { position: relative; height: 88px; }
 .timeline input {
   position: absolute;
@@ -58,7 +59,7 @@
   appearance: none;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   background: var(--btn-bg);
 }
 .timeline input::-moz-range-thumb { background: var(--btn-bg); width: 12px; height: 12px; border: none; }
@@ -75,11 +76,18 @@
   width: 10px;
   height: 10px;
   background: var(--border-control);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--bg);
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--bg);
 }
 .timeline button[aria-pressed=true]::after, .timeline button:hover::after { background: var(--btn-bg); }
-.playback { margin-left: -8px; font: 13px var(--mono); }
+.playback { margin-left: -8px; }
+.comment b, .playback span {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  line-height: 1.4;
+  font-weight: 400;
+  font-feature-settings: "tnum";
+}
 .playback button { width: 44px; height: 44px; display: grid; place-items: center; }
 .playback button:hover { color: var(--btn-hover); }
 @media (max-width: 630px) {

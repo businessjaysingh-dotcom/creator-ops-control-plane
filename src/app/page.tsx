@@ -1,4 +1,3 @@
-import { Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ChevronDown, Check, TriangleAlert, LockKeyhole } from "lucide-react";
@@ -16,7 +15,6 @@ export const metadata = {
 
 const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%2015-Min%20Walkthrough";
 
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--control-mono" });
 export const viewport = { themeColor: "#0B0D10", colorScheme: "dark" };
 
 const integrations = [
@@ -38,7 +36,7 @@ function Actions() {
 
 export default function LandingPage() {
   return (
-    <div className={`${s.page} ${mono.variable}`}>
+    <div className={s.page}>
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <header className={s.header}>
         <div className={s.wrap}>
