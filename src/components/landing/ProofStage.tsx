@@ -52,6 +52,28 @@ function ScrollScene({ track, stage, onStep }: {
   return null;
 }
 
+export function ProofReprise() {
+  return (
+    <div className={s.stage}>
+      <div className={s.week}>
+        <strong>Week of Dec 7</strong>
+        <span>Sample data</span>
+      </div>
+      <ul className={s.rows}>
+        {rows.slice(0, 2).map(([handle, item, status]) => {
+          const Icon = icons[status];
+          return (
+            <li className={s.row} key={handle}>
+              <span><strong>{handle}</strong> · {item}</span>
+              <span className={s.chip} data-status={status}><Icon size={13} />{status}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export default function ProofStage() {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);

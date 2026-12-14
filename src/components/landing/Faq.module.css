@@ -1,4 +1,10 @@
 .section:global(#faq) { padding-top: 0; scroll-margin-top: 88px; }
+.heading h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.06;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
 .eyebrow {
   font-size: var(--fs-eyebrow);
   line-height: var(--lh-eyebrow);
@@ -13,11 +19,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--stack-md);
-  padding-block: 24px;
+  padding-block: var(--inset);
   list-style: none;
   cursor: pointer;
-  font-weight: 550;
-  font-size: var(--fs-lead);
+  font-weight: 500;
+  color: var(--text);
+  font-size: var(--fs-question);
   line-height: var(--lh-meta);
   letter-spacing: -.005em;
   text-wrap: pretty;
@@ -26,7 +33,23 @@
 .list summary::-webkit-details-marker { display: none; }
 .list svg { flex: none; color: var(--text-2); }
 .list [open] svg { transform: rotate(180deg); }
-.list details p { padding-bottom: 24px; color: var(--text-2); text-wrap: pretty; }
+.list details p { padding-bottom: var(--inset); font-size: var(--fs-brand); color: var(--text-2); text-wrap: pretty; }
 @media (hover: hover) {
   .list summary:hover, .list summary:hover svg { color: var(--btn-hover); }
 }
+
+@media (min-width: 1024px) {
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--stack-xl);
+    align-items: start;
+  }
+  .heading { position: sticky; top: 120px; }
+  .list { margin-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .list svg { transition: transform 240ms var(--ease-landing); }
+  .list [open] p { animation: answer 240ms var(--ease-landing); }
+}
+@keyframes answer { from { opacity: 0; } to { opacity: 1; } }

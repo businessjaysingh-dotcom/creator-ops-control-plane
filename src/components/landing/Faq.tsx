@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { workspaceTrust } from "./metadata";
 import s from "./Faq.module.css";
 
 export const questions = [
@@ -12,7 +13,7 @@ export const questions = [
   },
   {
     question: "Where are creator videos stored, and who can see them?",
-    answer: "Videos upload from the creator's browser straight to a private Cloudflare R2 bucket and play only for signed-in members of your agency workspace. Each agency's data is kept separate with row level security, and every account needs a confirmed email.",
+    answer: `Videos upload from the creator's browser straight to a private Cloudflare R2 bucket. ${workspaceTrust}`,
   },
   {
     question: "Does Cadence send creator payments?",
@@ -27,8 +28,10 @@ export const questions = [
 export default function Faq({ className }: { className: string }) {
   return (
     <section id="faq" className={`${className} ${s.section}`} aria-labelledby="faq-heading">
-      <p className={s.eyebrow}>FAQ</p>
-      <h2 id="faq-heading">Questions agency founders ask</h2>
+      <div className={s.heading}>
+        <p className={s.eyebrow}>FAQ</p>
+        <h2 id="faq-heading">Questions agency founders ask</h2>
+      </div>
       <div className={s.list}>
         {questions.map(({ question, answer }) => (
           <details key={question}>

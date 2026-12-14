@@ -26,7 +26,7 @@ export default function Reveal({ className, children }: { className: string; chi
         const delay = Number(target.getAttribute("data-stagger")) *
           Number(target.parentElement?.dataset.staggerInterval ?? REVEAL_STAGGER);
         const animation = animate(target, {
-          opacity: [0, 1], transform: [`translateY(${REVEAL_OFFSET_Y}px)`, "none"],
+          opacity: [0, 1], transform: [`translateY(${target.getAttribute("data-offset") ?? REVEAL_OFFSET_Y}px)`, "none"],
         }, { duration: DURATION_REVEAL, ease: EASE_OUT, delay });
         cleanup.push(() => animation.cancel());
       }

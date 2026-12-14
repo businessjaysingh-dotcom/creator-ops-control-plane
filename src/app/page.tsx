@@ -8,7 +8,7 @@ import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
 import Statement from "@/components/landing/Statement";
-import ProofStage from "@/components/landing/ProofStage";
+import ProofStage, { ProofReprise } from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingNav from "@/components/landing/LandingNav";
@@ -111,6 +111,9 @@ export default function LandingPage() {
           <h2>Run your next Friday close in Cadence Ops</h2>
           <p className={s.intro}>Set up your workspace, load the sample data and walk one clip from upload to CSV.</p>
           <Actions />
+          <div aria-hidden="true" className={s.reprise} data-offset="20">
+            <ProofReprise />
+          </div>
         </section>
       </main>
       <footer className={s.wrap}>

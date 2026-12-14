@@ -307,3 +307,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Moved BeforeAfter below Features in page.tsx. Updated its component and module, Swap.tsx and HowItWorks spacing. All five pairs retained. Verified 16px chip arrivals 70ms apart, sequential check draws, a 240ms WebKit phone crossfade and unrotated static reduced motion.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T35/`.
 - Next step is T36 in this batch.
+
+## 2026-12-14 · T36 Two-Column Sticky FAQ & Centered Final CTA with Proof Stage Reprise
+
+- Updated Faq.tsx and its module, page.tsx, landing.module.css, ProofStage.tsx and Reveal.tsx. Verified sticky desktop and stacked phone FAQ, keyboard toggles, both 240ms animations, all five FAQPage answers including shared private workspace copy, 72px/40px CTA heading and masked 160px noninteractive sample rows.
+- Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T36/`.
+- Next step is T37 in this batch.
