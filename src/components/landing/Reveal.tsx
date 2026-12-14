@@ -23,7 +23,8 @@ export default function Reveal({ className, children }: { className: string; chi
         if (intersectionRatio < viewport.amount) continue;
         if (viewport.once) reveal.unobserve(target);
         if (preference.matches) continue;
-        const delay = Number(target.getAttribute("data-stagger")) * REVEAL_STAGGER;
+        const delay = Number(target.getAttribute("data-stagger")) *
+          Number(target.parentElement?.dataset.staggerInterval ?? REVEAL_STAGGER);
         const animation = animate(target, {
           opacity: [0, 1], transform: [`translateY(${REVEAL_OFFSET_Y}px)`, "none"],
         }, { duration: DURATION_REVEAL, ease: EASE_OUT, delay });

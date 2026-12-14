@@ -283,3 +283,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated ProofStage.tsx, ProofStage.module.css and useRecordingMode.ts for 960px choreography. Measured both 240ms cues, 8px inspector lift, tap selection and static reduced motion. Initial mobile Performance 87, then 100 with the local server warm.
 - Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T31-sharp/`.
 - Next step is T32.
+
+## 2026-12-14 · T32 Works-With Line & Centered Statement Section ("Every line has a reason.")
+
+- Added Statement.tsx and its CSS module. Updated page.tsx, landing and ProofStage styles and Reveal.tsx. Verified 48px integration spacing, 72px/40px headings and 600ms proof reveals with delays of 0/100/200ms. Mobile Performance was 87 during a busy run and 100 when retested in isolation.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T32/`.
+- Next step is T33 in this batch.

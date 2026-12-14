@@ -2,7 +2,7 @@
   position: relative;
   scroll-margin-top: var(--header-height);
   width: min(var(--w-wide), 100% - var(--stack-xl));
-  margin: 0 auto var(--hero-gap);
+  margin: 0 auto var(--stack-xl);
 }
 .stage {
   --gutter: var(--inset);

@@ -7,6 +7,7 @@ import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
+import Statement from "@/components/landing/Statement";
 import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -40,13 +41,7 @@ const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%201
 
 export const viewport = { themeColor, colorScheme: "dark" };
 
-const integrations = [
-  ["cloudflare", "Cloudflare R2"],
-  ["discord", "Discord"],
-  ["airtable", "Airtable"],
-  ["wise", "Wise"],
-  ["dots", "Dots"],
-] as const;
+const integrations = ["cloudflare", "discord", "airtable", "wise", "dots"] as const;
 
 function SectionLinks() {
   return (
@@ -99,13 +94,14 @@ export default function LandingPage() {
         </div>
         <div id="proof-stage-slot"><ProofStage /></div>
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
-          <p id="tools-label">Works with the tools you already use</p>
-          <ul aria-labelledby="tools-label">
-            {integrations.map(([mark, name]) => (
-              <li key={mark}><IntegrationMark name={mark} />{name}</li>
+          <p id="tools-label">Works with Cloudflare R2, Discord, Airtable, Wise and Dots</p>
+          <ul aria-hidden="true">
+            {integrations.map(mark => (
+              <li key={mark}><IntegrationMark name={mark} /></li>
             ))}
           </ul>
         </div>
+        <Statement />
         <BeforeAfter className={s.wrap} />
         <HowItWorks className={s.wrap} />
         <Features className={s.wrap} />
