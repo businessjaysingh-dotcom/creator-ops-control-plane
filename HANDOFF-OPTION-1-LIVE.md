@@ -169,4 +169,5 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - On phones, Sign in is in the menu. The temporary targets for #how, #features and #faq are the workflow heading, example cards and closing CTA. No new sections, dependencies or backend changes.
 - Playwright MCP verified two headline lines at 1440 and three at 390, both CTAs above the fold, hover and focus, the 8px scroll threshold, signup destination, menu dismissal, anchor jumps, playback and seeking. Reviewed eight captures in `screenshots-landing/T3/`.
 - Passed `npm test` (78/78) and `npm run build`. Final Lighthouse scores were 100 across all four categories on mobile and desktop with zero layout shift.
+- T3 copy correction in `src/app/page.tsx` removed the unconfirmed free setup claim. Verified “Sample data loads in one click.” in the built homepage. All 78 tests and the production build passed.
 - Wait for Jay’s go before starting T4.

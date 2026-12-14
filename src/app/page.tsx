@@ -76,7 +76,7 @@ export default function LandingPage() {
               Keep Discord and Airtable. Export a Wise or Dots CSV when you are ready to pay.
             </p>
             <Actions />
-            <p className={s.setup}>Free to set up. Sample data loads in one click.</p>
+            <p className={s.setup}>Sample data loads in one click.</p>
           </div>
           <SamplePlayer className={s.player} />
         </div>
