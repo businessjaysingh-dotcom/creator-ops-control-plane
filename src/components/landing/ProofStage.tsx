@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { AnimatePresence, animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
 import { rows } from "./samplePayouts";
+import type { Decision } from "../SamplePlayer";
 import PhoneFrame from "../PhoneFrame";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
-import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, Users, Wallet } from "lucide-react";
+import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import s from "./ProofStage.module.css";
 
 const sections = [
@@ -16,43 +17,106 @@ const sections = [
   ["Spark codes", Sparkles], ["Roster", Users],
 ] as const;
 
-const samples = {
-  "Daily QA": [
-    ["Serum hook, take 2", "@maya.ugc", "neutral"],
-    ["Payout link", "@maya.ugc · Skincare Q4", "neutral"],
-    ["Discord", "Synced", "success"],
-    ["Airtable", "Synced", "success"],
-  ],
-  Watchlist: [
-    ["@kai.creates", "Awaiting publication", "neutral"],
-    ["@devon.ugc", "Missing proof link", "neutral"],
-    ["@tessa.ugc", "View milestone on hold", "warning"],
-  ],
-  "Spark codes": [
-    ["Serum", "Expires in 3 days", "warning"],
-    ["Cleanser", "9 days", "neutral"],
-    ["Moisturizer", "14 days", "neutral"],
-  ],
-  Roster: [
-    ["@maya.ugc · Wise", "W-9 verified", "success"],
-    ["@devon.ugc · Wise", "W-9 missing", "warning"],
-    ["@tessa.ugc · Dots", "W-9 verified", "success"],
-    ["@ari.ugc · Dots", "W-9 verified", "success"],
-  ],
-} as const;
+type Alternate = Exclude<typeof sections[number][0], "Friday close">;
+type SampleRow = [title: string, detail: string, status: string, icon: LucideIcon, tone?: "success" | "warning"];
 
-function SampleView({ name }: { name: keyof typeof samples }) {
+function sampleView(name: Alternate, decision: Decision): {
+  badge: string;
+  metrics: [string, number][];
+  items: SampleRow[];
+  note: string;
+} {
+  switch (name) {
+    case "Daily QA": {
+      const approved = decision === "Approved";
+      const pending = decision === "Needs review";
+      return {
+        badge: "Review queue",
+        metrics: [["Needs review", pending ? 2 : 1], ["Approved", approved ? 2 : 1], ["Fix requested", decision === "Fix requested" ? 1 : 0]],
+        items: [
+          ["Serum hook, take 2", "@maya.ugc · Skincare Q4", decision, Film, pending ? undefined : approved ? "success" : "warning"],
+          ["Cleanser routine", "@kai.creates · Skincare Q4", "Needs review", Film],
+          ["Moisturizer demo", "@ari.ugc · Skincare Q4", "Approved", Film, "success"],
+        ],
+        note: pending ? "Review the serum clip to preview Discord and Airtable updates."
+          : decision + " · Posted to Discord · Synced to Airtable",
+      };
+    }
+    case "Watchlist":
+      return {
+        badge: "Live posts",
+        metrics: [["Awaiting post", 2], ["Missing", 1], ["Held for audit", 1]],
+        items: [
+          ["@kai.creates", "Skincare Q4 · Waiting for a link", "Approved to post", Clock3],
+          ["@devon.ugc", "Skincare Q4 · Post unavailable", "Missing or private", Eye],
+          ["@tessa.ugc", "Skincare Q4 · View milestone", "Held for audit", Layers, "warning"],
+          ["@ari.ugc", "Skincare Q4 · Waiting for a link", "Approved to post", Clock3],
+        ],
+        note: "View milestone bonuses stay on hold until the audit is complete.",
+      };
+    case "Spark codes":
+      return {
+        badge: "Spark Ads",
+        metrics: [["Tracked", 4], ["Due in 7 days", 1], ["Expired", 0]],
+        items: [
+          ["Serum", "@maya.ugc · Skincare Q4", "Expires in 3 days", Clock3, "warning"],
+          ["Cleanser", "@kai.creates · Skincare Q4", "Expires in 9 days", CalendarDays],
+          ["Moisturizer", "@ari.ugc · Skincare Q4", "Expires in 14 days", CalendarDays],
+          ["Toner", "@tessa.ugc · Skincare Q4", "Expires in 21 days", CalendarDays],
+        ],
+        note: "Spark codes expiring within 7 days are flagged for review.",
+      };
+    case "Roster":
+      return {
+        badge: "Creators",
+        metrics: [["Creators", 4], ["W-9 verified", 3], ["Missing W-9", 1]],
+        items: [
+          ["@maya.ugc", "Skincare Q4 · Wise", "W-9 verified", UserRound, "success"],
+          ["@devon.ugc", "Skincare Q4 · Wise", "W-9 missing", UserRound, "warning"],
+          ["@tessa.ugc", "Skincare Q4 · Dots", "W-9 verified", UserRound, "success"],
+          ["@ari.ugc", "Skincare Q4 · Dots", "W-9 verified", UserRound, "success"],
+        ],
+        note: "Payouts wait for a verified W-9, even when clips are approved.",
+      };
+  }
+}
+
+function SampleView({ name, icon: Icon, decision, onDecision }: {
+  name: Alternate;
+  icon: LucideIcon;
+  decision: Decision;
+  onDecision: (decision: Decision) => void;
+}) {
+  const { badge, metrics, items, note } = sampleView(name, decision);
+  const synced = name === "Daily QA" && decision !== "Needs review";
   return (
     <div className={s.sampleView}>
-      <h2>{name}</h2>
-      <ul>
-        {samples[name].map(([item, label, tone]) => (
-          <li key={item}>
-            <strong>{item}</strong>
-            <span data-tone={tone}>{label}</span>
+      <div className={s.week}>
+        <h2><Icon size={17} aria-hidden />{name}</h2>
+        <span className={s.chip}>{badge}</span>
+      </div>
+      <div className={s.summary}>
+        {metrics.map(([label, count]) => <span key={label}><b>{count}</b>{label}</span>)}
+      </div>
+      <ul className={s.rows}>
+        {items.map(([title, detail, status, RowIcon, tone], index) => (
+          <li key={title} className={s.row}>
+            <RowIcon size={18} aria-hidden />
+            <div><strong>{title}</strong><p>{detail}</p></div>
+            <span className={s.chip} data-tone={tone}>{status}</span>
+            {name === "Daily QA" && index === 0 && (
+              <div className={s.decisions} role="group" aria-label={title}>
+                <button type="button" aria-pressed={decision === "Approved"} onClick={() => onDecision("Approved")}>Approve</button>
+                <button type="button" aria-pressed={decision === "Fix requested"} onClick={() => onDecision("Fix requested")}>Request fix</button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
+      <div className={s.inspector} role="status">
+        {synced ? <Check size={16} aria-hidden /> : <Info size={16} aria-hidden />}
+        <p>{note}</p>
+      </div>
     </div>
   );
 }
@@ -156,7 +220,10 @@ export default function ProofStage() {
   const [view, setView] = useState(1);
   const [frozen, setFrozen] = useState<typeof step | null>(null);
   const [motion, setMotion] = useState<typeof import("motion/react").motion>();
-  const current = sections[view][0];
+  const [decision, setDecision] = useState<Decision>("Needs review");
+  const panels = useRef<HTMLDivElement>(null);
+  const previousView = useRef(view);
+  const [current, ViewIcon] = sections[view];
   const friday = current === "Friday close";
 
   useEffect(() => {
@@ -179,10 +246,16 @@ export default function ProofStage() {
     setView(next);
   }
 
-  const transition = { duration: reduced ? 0 : .45, ease: EASE_OUT };
-  const visible = { opacity: 1, scale: 1, filter: "blur(0px)" };
-  const hidden = { opacity: 0, scale: reduced ? 1 : .98, filter: "blur(0px)" };
-  const outgoing = { ...hidden, filter: reduced ? "blur(0px)" : "blur(4px)" };
+  useLayoutEffect(() => {
+    if (previousView.current === view) return;
+    previousView.current = view;
+    const panel = panels.current?.querySelector(friday ? `.${s.close}` : `.${s.sampleView}`);
+    if (!panel || reduced) return;
+    const animations = Array.from(panel.querySelectorAll("li"), (row, index) =>
+      animate(row, { opacity: [0, 1], transform: ["translateY(10px)", "none"] },
+        { duration: .26, delay: index * .04, ease: EASE_OUT }));
+    return () => animations.forEach(animation => animation.cancel());
+  }, [view, friday, reduced]);
 
   const scripted = phase === "w9" || phase === "audit" || phase === "summary" ? phase : null;
   const scrollStep = frozen ?? step;
@@ -280,7 +353,7 @@ export default function ProofStage() {
                   }}>
                   {view === index && (motion
                     ? <motion.span aria-hidden className={s.pill} layoutId={reduced ? undefined : "proofstage-nav"}
-                        transition={{ duration: reduced ? 0 : .22, ease: EASE_OUT }} />
+                        transition={{ duration: reduced ? 0 : .26, ease: EASE_OUT }} />
                     : <span aria-hidden className={s.pill} />)}
                   <Icon size={17} aria-hidden />{title}
                 </button>
@@ -295,22 +368,11 @@ export default function ProofStage() {
                 @maya.ugc · Sample skincare campaign
               </figcaption>
             </figure>
-            <div className={s.panels} role="tabpanel" id="workspace-panel" aria-labelledby={`workspace-tab-${view}`}>
-              {!motion ? payout : <>
-                <motion.div className={s.payout} initial={false} animate={friday ? visible : outgoing}
-                  transition={friday ? { ...transition, filter: { duration: 0 } } : transition}
-                  inert={!friday} style={{ pointerEvents: friday ? "auto" : "none" }}>
-                  {payout}
-                </motion.div>
-                <AnimatePresence initial={false} mode="popLayout">
-                  {current !== "Friday close" && (
-                    <motion.div key={current} className={s.alternate} initial={hidden}
-                      animate={visible} exit={outgoing} transition={transition}>
-                      <SampleView name={current} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </>}
+            <div ref={panels} className={s.panels} role="tabpanel" id="workspace-panel" aria-labelledby={`workspace-tab-${view}`}>
+              <div className={s.payout} inert={!friday}>{payout}</div>
+              {current !== "Friday close" && (
+                <SampleView key={current} name={current} icon={ViewIcon} decision={decision} onDecision={setDecision} />
+              )}
             </div>
           </div>
         </section>

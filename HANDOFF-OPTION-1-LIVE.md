@@ -574,3 +574,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Shared the black frame, status bar, side buttons and home bar between the desktop ProofStage clip and the Step 2 player. The 216px hero phone fits the existing stage. Verified both cues, seeking, playback and both decisions without changing the rim. Below 960px the hero keeps its compact payout view.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-2-hero/`.
 - Continue with QA-4.
+
+## 2026-12-14 · QA-4
+
+- Added a sliding accented tab, 40ms staggered rows, summaries and status strips for all alternate views. Daily QA decisions change the sample clip, counts and simulated Discord and Airtable status locally. All five panels measured 622px at 1440px. Verified arrow keys, Home, End and zero active panel animations under reduced motion. First performance results were 86 mobile and 99 desktop under load. Both reached 100 on the same build on retest.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-4/`.
+- Continue with QA-5.

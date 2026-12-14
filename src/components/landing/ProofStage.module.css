@@ -44,32 +44,60 @@
   position: absolute;
   inset: 0;
   background: var(--surface-2);
+  border: 1px solid var(--border-strong);
   border-radius: inherit;
   z-index: -1;
+}
+.pill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 30%;
+  height: 40%;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
 }
 @media (hover: hover) {
   .sidebar button:hover { color: var(--text); background: var(--surface); }
 }
 .panels { display: grid; position: relative; min-width: 0; overflow: clip; }
-.payout, .alternate { grid-area: 1 / 1; min-width: 0; }
+.payout, .sampleView { grid-area: 1 / 1; min-width: 0; }
 .payout { display: grid; }
-.alternate { pointer-events: none; }
-.sampleView { padding: var(--gutter); }
-.sampleView h2 { font-size: var(--fs-week); margin-bottom: var(--stack-md); }
-.sampleView li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--stack-sm);
-  flex-wrap: wrap;
-  border-top: 1px solid var(--border);
-  padding-block: var(--space-20);
+/* Reserve the batch height so switching views never moves the stage. */
+.payout[inert] { visibility: hidden; }
+.sampleView { display: flex; flex-direction: column; }
+.sampleView .summary { grid-template-columns: repeat(3, 1fr); }
+.sampleView .rows { grid-auto-rows: 1fr; }
+.sampleView .row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-12);
 }
-.sampleView span {
-  background: var(--surface-2);
-  font-size: var(--fs-mono);
-  padding: var(--stack-xs) var(--space-12);
-  border-radius: var(--radius-pill);
+.sampleView .row p { color: var(--text-muted); font-size: var(--fs-mono); }
+.sampleView .row:has(.decisions) { grid-row: span 2; align-content: center; }
+.decisions {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: var(--stack-sm);
+  margin-top: var(--stack-xs);
+}
+.decisions button {
+  min-height: var(--tap);
+  padding-inline: var(--stack-md);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  color: var(--text);
+}
+.decisions button:first-child {
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border-color: transparent;
+}
+@media (hover: hover) {
+  .decisions button:hover { background: var(--surface-2); }
+  .decisions button:first-child:hover { background: var(--btn-hover); }
 }
 .sampleView [data-tone=success] { background: var(--success-soft); color: var(--success); }
 .sampleView [data-tone=warning] { background: var(--warning-soft); color: var(--warning); }
