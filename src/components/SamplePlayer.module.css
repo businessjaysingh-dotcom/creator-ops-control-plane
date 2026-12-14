@@ -1,56 +1,80 @@
-.stage {
-  display: grid;
-  place-items: center;
-  padding: 24px 12px;
-  background: var(--bg);
-  border-right: 1px solid var(--border);
-}
 .bezel {
   position: relative;
-  width: min(100%, clamp(234px, 21vw, 288px));
   aspect-ratio: 9 / 16;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--bg);
-  outline: 1px solid var(--border-control);
+  border-radius: 28px;
+  background: var(--surface-2);
+  outline: 1px solid var(--border);
+  box-shadow: 0 40px 80px -32px rgb(0 0 0 / 0.7);
+  color: var(--text);
+  text-align: left;
 }
-.bezel video { width: 100%; height: 100%; object-fit: cover; position: absolute; }
-.badge, .comment, .playback {
+.bezel[data-tone=success] { outline-color: var(--success); }
+.bezel[data-tone=warning] { outline-color: var(--warning); }
+.bezel video {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 22px;
+  object-fit: cover;
+}
+.badges, .comment, .playback {
   display: flex;
   align-items: center;
   gap: var(--stack-sm);
 }
-.badge, .comment {
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  color: var(--text);
-}
-.badge {
+.badges {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px var(--stack-sm);
+  inset: 18px 18px auto;
+  justify-content: space-between;
 }
+.sample, .comment {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-radius: var(--radius-control);
+}
+.sample { padding: 4px 12px; font-weight: 550; }
 .controls {
   position: absolute;
-  inset: auto 0 0;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 93%, transparent) 65%, var(--bg));
-  padding: var(--stack-lg) var(--stack-md) var(--stack-sm);
-  color: var(--text);
+  inset: auto 6px 6px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 90%, transparent) 64%, var(--bg));
+  padding: var(--stack-lg) 12px 12px;
+  border-radius: 0 0 22px 22px;
 }
-.badge, .controls {
-  font-size: var(--fs-small);
-  line-height: 1.5;
+.comment {
+  width: fit-content;
+  padding: var(--stack-sm) 12px;
+  font-weight: 500;
 }
-.comment { width: fit-content; padding: var(--stack-sm) 12px; font-weight: 550; margin-bottom: 4px; }
+.comment svg { flex-shrink: 0; }
 .comment b { color: var(--text-2); margin-right: 4px; }
-.timeline { position: relative; height: 88px; }
-.timeline input {
+.timeline { position: relative; padding-top: 44px; margin-top: -16px; }
+.timeline button {
   position: absolute;
-  bottom: 0;
+  top: 0;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: end center;
+  border-radius: var(--radius-control);
+}
+.timeline button::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--warning);
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--bg);
+}
+.timeline button[aria-pressed=true]::after, .timeline button:hover::after { outline-color: var(--btn-bg); }
+/* Focus the marker without drawing across the timestamped comment. */
+.timeline button:focus-visible { outline: none; }
+.timeline button:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 4px; }
+.timeline input {
+  display: block;
   width: 100%;
   height: 44px;
+  padding-bottom: 28px;
   appearance: none;
   cursor: pointer;
   accent-color: var(--btn-bg);
@@ -63,24 +87,7 @@
   background: var(--btn-bg);
 }
 .timeline input::-moz-range-thumb { background: var(--btn-bg); width: 12px; height: 12px; border: none; }
-.timeline button {
-  position: absolute;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-}
-.timeline button::after {
-  content: "";
-  width: 10px;
-  height: 10px;
-  background: var(--border-control);
-  border-radius: var(--radius-control);
-  outline: 2px solid var(--bg);
-}
-.timeline button[aria-pressed=true]::after, .timeline button:hover::after { background: var(--btn-bg); }
-.playback { margin-left: -8px; }
+.playback { margin-left: -8px; justify-content: space-between; }
 .comment b, .playback span {
   font-family: var(--mono);
   font-size: var(--fs-mono);
@@ -88,9 +95,5 @@
   font-weight: 400;
   font-feature-settings: "tnum";
 }
-.playback button { width: 44px; height: 44px; display: grid; place-items: center; }
-.playback button:hover { color: var(--btn-hover); }
-@media (max-width: 630px) {
-  .stage { border: 0; border-bottom: 1px solid var(--border); }
-  .bezel { width: min(100%, 252px); }
-}
+.playback button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-control); }
+.playback button:hover { background: var(--surface-2); color: var(--btn-hover); }

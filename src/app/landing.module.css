@@ -86,7 +86,7 @@
 .header nav a:hover, .header a[href="/login"]:hover, .page footer a:hover { color: var(--btn-hover); }
 @media (max-width: 639px) {
   .brand { font-size: var(--fs-body); }
-  .header .wrap > div > a { font-size: var(--fs-small); padding-inline: 12px; }
+  .header a[href="/login"] { color: var(--text-2); padding-inline: var(--stack-sm); }
 }
 @media (max-width: 359px) {
   .brand { gap: 4px; font-size: var(--fs-small); }
@@ -127,19 +127,14 @@
   letter-spacing: -.035em;
   line-height: 1.02;
 }
-.player {
-  width: 320px;
-  max-width: 100%;
-  justify-self: center;
-  border-radius: var(--radius-card);
-  box-shadow: 0 32px 58px -25px var(--shadow);
-}
-.player > div { width: 100%; }
 @media (min-width: 1024px) {
-  .hero { grid-template-columns: 1fr auto; }
+  .hero { grid-template-columns: 1fr auto; padding-block: 64px; }
   .heroCopy { container-type: inline-size; }
   /* Fit the two-line heading beside the player as the copy column narrows. */
   .heroCopy h1 { font-size: min(var(--fs-display), 8.5cqi); }
+}
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero { padding-block: var(--stack-lg); }
 }
 .integrations h2, .end h2 { margin-inline: auto; }
 .audience, .setup, .integrations p, .file small, .file span {
@@ -230,7 +225,6 @@
 @media (max-width: 630px) {
   .wrap { width: calc(100% - 32px); }
   .hero h1 { text-wrap: pretty; }
-  .player { width: 288px; }
   .actions { display: grid; justify-content: stretch; }
   .integrations ul { grid-template-columns: 1fr 1fr; gap: 24px var(--stack-sm); }
   .integrations li { display: grid; gap: 4px; }

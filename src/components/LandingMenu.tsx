@@ -34,7 +34,6 @@ export default function LandingMenu({ children }: { children: ReactNode }) {
       <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-3 grid w-56 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-2 [&_a]:rounded-[var(--radius-control)] [&_a]:p-3 [&_a:hover]:bg-[var(--surface-2)]"
         onClick={() => { if (menu.current) menu.current.open = false; }}>
         {children}
-        <div className="grid sm:hidden"><Link href="/login">Sign in</Link></div>
         <Link href="/signup">Create workspace</Link>
         <Link href="/submit">Submit a clip</Link>
         <Link href="/portal">Creator portal</Link>

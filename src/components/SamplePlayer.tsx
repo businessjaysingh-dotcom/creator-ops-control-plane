@@ -1,123 +1,132 @@
 "use client";
 
-import { LockKeyhole, MessageCircle, Pause, Play } from "lucide-react";
+import { MessageCircle, Pause, Play } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Status } from "./Ui";
 import s from "./SamplePlayer.module.css";
 
 export type Decision = "Needs review" | "Approved" | "Fix requested";
 
-export const cues = [
-  { at: 2, label: "Hook", comments: {
-    "Needs review": "Check the opening shot",
-    "Approved": "Opening shot cleared",
-    "Fix requested": "Show the cup sooner",
+const cues = [
+  { at: 1, label: "Hook", comments: {
+    "Needs review": "Check the first second",
+    "Approved": "Hook cleared",
+    "Fix requested": "Show the product sooner",
   } },
-  { at: 14, label: "Disclosure / Compliance", comments: {
-    "Needs review": "Check disclosure timing",
+  { at: 6, label: "Disclosure", comments: {
+    "Needs review": "Check the #ad timing",
     "Approved": "Disclosure reviewed",
-    "Fix requested": "Add a clear disclosure",
+    "Fix requested": "Add a clear #ad disclosure",
   } },
 ];
 
-const duration = 28;
-export const start = 4;
-export const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
+const duration = 10;
+const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
-type ReviewControls = {
+type PlayerProps = {
   video: RefObject<HTMLVideoElement | null>;
   decision: Decision;
-  activeCue: number;
-  onCue: (index: number) => void;
-  onTime: (time: number) => void;
 };
 
-export default function SamplePlayer(props: ReviewControls | { className: string }) {
-  const localVideo = useRef<HTMLVideoElement>(null);
-  const review = "video" in props ? props : undefined;
-  const video = review?.video ?? localVideo;
-  const decision = review?.decision ?? "Needs review";
-  const [time, setTime] = useState(start);
+export default function SamplePlayer({ video, decision }: PlayerProps) {
+  const card = useRef<HTMLDivElement>(null);
+  const pausedByUser = useRef(false);
+  const initialPreference = useReducedMotion();
+  const [reduced, setReduced] = useState(initialPreference);
+  const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  // Metadata may already be available by the time React hydrates.
+  const cue = time < cues[1].at ? cues[0] : cues[1];
+  const tone = decision === "Approved" ? "success" : decision === "Fix requested" ? "warning" : "neutral";
+
+  // Keep the preference current if it changes while the page is open.
   useEffect(() => {
-    const el = video.current;
-    if (!el) return;
-    const initialize = () => { el.currentTime = start; };
-    if (el.readyState >= 1) initialize();
-    el.addEventListener("loadedmetadata", initialize);
-    return () => el.removeEventListener("loadedmetadata", initialize);
-  }, [video]);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
 
-  const activeCue = review?.activeCue ?? cues.findIndex(({ at }) => time >= at && time < at + 4);
-  const cue = cues[activeCue];
+  useEffect(() => {
+    const clip = video.current;
+    if (!clip || !card.current) return;
+    if (reduced) clip.pause();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.5) clip.pause();
+      else if (reduced === false && !pausedByUser.current && decision === "Needs review") {
+        // If browser policy blocks autoplay, leave the manual Play control available.
+        clip.play().catch(() => {});
+      }
+    }, { threshold: 0.5 });
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, [video, reduced, decision]);
 
-  function jump(index: number) {
-    if (review) return review.onCue(index);
-    if (!video.current) return;
-    video.current.pause();
-    video.current.currentTime = cues[index].at;
+  function seek(seconds: number) {
+    const clip = video.current;
+    if (!clip) return;
+    pausedByUser.current = true;
+    clip.pause();
+    // A manual seek can be the first interaction with the reduced-motion poster.
+    if (!clip.readyState) clip.preload = "auto";
+    clip.currentTime = seconds;
+    setTime(seconds);
   }
 
   function toggle() {
-    const el = video.current;
-    if (!el) return;
+    const clip = video.current;
+    if (!clip) return;
     if (failed) {
       setFailed(false);
-      el.load();
+      clip.load();
     }
-    if (el.paused) {
-      el.play().catch(error => {
+    pausedByUser.current = !clip.paused;
+    if (clip.paused) {
+      clip.play().catch(error => {
         if (error.name !== "AbortError") setFailed(true);
       });
-    } else el.pause();
+    } else clip.pause();
   }
 
   return (
-    <div className={"className" in props ? props.className : s.stage}>
-      <div className={s.bezel}>
-        <video ref={video} src="/demo/morning.mp4" poster="/demo/morning.jpg" preload="metadata"
-          playsInline muted aria-label="Silent sample of a morning coffee routine"
-          onTimeUpdate={(event) => {
-            const seconds = event.currentTarget.currentTime;
-            setTime(seconds);
-            review?.onTime(seconds);
-          }}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-          onError={() => setFailed(true)}
-        />
-        <span className={s.badge} title="Public sample of the private review experience">
-          <LockKeyhole size={13} aria-hidden /> 9:16 · Private R2
-        </span>
-        <div className={s.controls}>
-          {failed ? <p role="alert">Playback unavailable. Try again.</p> : cue && (
-            <div className={s.comment} role="status">
-              <MessageCircle aria-hidden size={16} />
-              <span><b>{timecode(cue.at)}</b> {decision}<br />{cue.comments[decision]}</span>
-            </div>
-          )}
-          <div className={s.timeline}>
-            <input type="range" min={0} max={duration} step={0.1} value={time}
-              aria-label="Seek sample video" aria-valuetext={timecode(time)}
-              style={{background: `linear-gradient(to right, var(--btn-bg) ${time / duration * 100}%, var(--border-control) 0) center / 100% 4px no-repeat`}}
-              onChange={(event) => {
-                const next = event.target.valueAsNumber;
-                if (video.current) video.current.currentTime = next;
-                setTime(next);
-                review?.onTime(next);
-              }} />
-            {cues.map(({ at, label }, index) => (
-              <button key={at} style={{left: `${at / duration * 100}%`}}
-                title={`${timecode(at)} ${label}`} aria-label={`Jump to ${timecode(at)} ${label}`}
-                aria-pressed={activeCue === index} onClick={() => jump(index)} />
-            ))}
+    <div className={s.bezel} data-tone={tone} ref={card}>
+      <video ref={video} poster="/demo/sample.jpg" preload="none" playsInline muted loop
+        aria-label="Silent sample clip of a creator showing a skincare product"
+        onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onError={() => setFailed(true)}>
+        <source src="/demo/sample.webm" type="video/webm" />
+        <source src="/demo/sample.mp4" type="video/mp4" />
+      </video>
+      <div className={s.badges}>
+        <span role="status"><Status tone={tone}>{decision}</Status></span>
+        <span className={s.sample}>Sample</span>
+      </div>
+      <div className={s.controls}>
+        {failed ? <p role="alert">Playback unavailable. Try again.</p> : (
+          <div className={s.comment}>
+            <MessageCircle aria-hidden size={16} />
+            <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
           </div>
-          <div className={s.playback}>
-            <button onClick={toggle} aria-label={failed ? "Retry playback" : playing ? "Pause" : "Play"}>
-              {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-            </button>
-            <span>{timecode(time)} / {timecode(duration)}</span>
-          </div>
+        )}
+        <div className={s.timeline}>
+          {cues.map(({ at, label }) => (
+            <button key={at} style={{left: `${at / duration * 100}%`}}
+              title={`${timecode(at)} ${label}`} aria-label={`Jump to ${timecode(at)} ${label}`}
+              aria-pressed={cue.at === at} onClick={() => seek(at)} />
+          ))}
+          <input type="range" min={0} max={duration} step={0.1} value={time}
+            aria-label="Seek sample video" aria-valuetext={timecode(time)}
+            style={{background: `linear-gradient(to right, var(--btn-bg) ${time / duration * 100}%, var(--border-control) 0) center 6px / 100% 4px no-repeat`}}
+            onChange={(event) => seek(event.target.valueAsNumber)} />
+        </div>
+        <div className={s.playback}>
+          <button onClick={toggle} aria-label={failed ? "Retry playback" : playing ? "Pause" : "Play"}>
+            {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+          </button>
+          <span>{timecode(time)} / {timecode(duration)}</span>
         </div>
       </div>
     </div>

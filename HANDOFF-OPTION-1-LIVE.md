@@ -171,3 +171,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Passed `npm test` (78/78) and `npm run build`. Final Lighthouse scores were 100 across all four categories on mobile and desktop with zero layout shift.
 - T3 copy correction in `src/app/page.tsx` removed the unconfirmed free setup claim. Verified “Sample data loads in one click.” in the built homepage. All 78 tests and the production build passed.
 - Wait for Jay’s go before starting T4.
+
+## 2026-12-14 · T4 hero review card
+
+- Replaced the tabbed sample in `LandingHeroShowcase` and `SamplePlayer` and their CSS modules with one 9:16 player and local review actions. Updated `src/app/page.tsx`, `landing.module.css` and `LandingMenu.tsx` for the new poster, desktop spacing and mobile Sign in. The setup line already had the corrected copy.
+- Replaced the morning files in `public/demo/` with a silent 10-second 720×1280 edit of [Mixkit clip 51185](https://mixkit.co/free-stock-video/a-young-woman-delicately-applies-a-beauty-face-cream-to-51185/) under the Mixkit Stock Video Free License. The MP4, WebM and JPG total 1,852,217 bytes.
+- Playwright MCP verified both cues and all decisions, Reset, hover, focus, seeking and reduced motion at 1440 and 390. No video requests at 49% visibility, playback at 51%. At 1440×900 the buttons end at 779px and Reset at 831px. Reviewed all eight local captures in `screenshots-landing/T4/`.
+- Passed `npm test` (78/78) and `npm run build`. Desktop Lighthouse scored 100 in all four categories. Mobile performance initially scored 73, then 100, 97 and 100 on the final build. Other scores were 100 and layout shift was zero.
+- Wait for Jay’s go before starting T5.

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, TriangleAlert, LockKeyhole } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
-import SamplePlayer from "@/components/SamplePlayer";
+import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
@@ -48,7 +48,7 @@ function Actions() {
 export default function LandingPage() {
   return (
     <div className={s.page}>
-      <link rel="preload" as="image" href="/demo/morning.jpg" fetchPriority="high" />
+      <link rel="preload" as="image" href="/demo/sample.jpg" fetchPriority="high" />
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <LandingHeader className={s.header}>
         <div className={s.wrap}>
@@ -60,8 +60,8 @@ export default function LandingPage() {
             <SectionLinks />
           </nav>
           <div className="flex items-center gap-2 sm:gap-6">
-            <div className="hidden sm:block"><Link href="/login">Sign in</Link></div>
-            <Link href="/signup" className={buttonStyle()}>Create workspace</Link>
+            <Link href="/login">Sign in</Link>
+            <div className="hidden sm:block"><Link href="/signup" className={buttonStyle()}>Create workspace</Link></div>
             <LandingMenu><SectionLinks /></LandingMenu>
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function LandingPage() {
             <Actions />
             <p className={s.setup}>Sample data loads in one click.</p>
           </div>
-          <SamplePlayer className={s.player} />
+          <LandingHeroShowcase />
         </div>
         <section id="stack" className={`${s.wrap} ${s.integrations}`}>
           <h2>Integrations and exports</h2>
