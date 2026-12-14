@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { AnimatePresence, animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
 import { rows } from "./samplePayouts";
+import PhoneFrame from "../PhoneFrame";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
@@ -286,7 +287,9 @@ export default function ProofStage() {
               ))}
             </div>
             <figure className={s.clip}>
-              <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
+              <PhoneFrame>
+                <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
+              </PhoneFrame>
               <figcaption>
                 <strong>Serum hook, take 2</strong>
                 @maya.ugc · Sample skincare campaign

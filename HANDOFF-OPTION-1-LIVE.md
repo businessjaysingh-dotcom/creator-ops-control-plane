@@ -568,3 +568,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - FinalBatchPreview snaps to one full-width card at a time and shows seven position dots. WebKit verified all stops at 390, 375 and 320px with no adjacent sliver or horizontal page overflow. Chromium touch swipes reached CSV ready at 390 and 375px with the correct dot after every swipe. Reduced motion kept the stacked list without dots. Rechecked desktop pause and resume.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-3/`.
 - Push the three landing fixes to main and verify the deployment. Await further direction.
+
+## 2026-12-14 · QA-2-hero
+
+- Shared the black frame, status bar, side buttons and home bar between the desktop ProofStage clip and the Step 2 player. The 216px hero phone fits the existing stage. Verified both cues, seeking, playback and both decisions without changing the rim. Below 960px the hero keeps its compact payout view.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-2-hero/`.
+- Continue with QA-4.

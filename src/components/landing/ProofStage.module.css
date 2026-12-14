@@ -74,19 +74,20 @@
 .sampleView [data-tone=success] { background: var(--success-soft); color: var(--success); }
 .sampleView [data-tone=warning] { background: var(--warning-soft); color: var(--warning); }
 
-.clip { padding: var(--inset); align-self: stretch; }
-.clip :is(video, img) {
-  height: auto;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  border-radius: var(--space-12);
-  object-fit: cover;
+.clip {
+  padding: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Keep the phone anchored as fonts load in the adjacent payout rows. */
+  padding-top: calc(var(--gutter) + var(--space-20));
 }
+.clip > div { width: min(100%, var(--device-compact)); }
 .clip figcaption, .week, .reason {
   font-size: var(--fs-mono);
   color: var(--text-muted);
 }
-.clip figcaption { margin-top: var(--stack-md); }
+.clip figcaption { margin-top: var(--stack-md); text-align: center; }
 .stage strong { color: var(--text); font-weight: 600; }
 .clip strong { display: block; margin-bottom: var(--stack-xs); font-size: var(--fs-small); }
 .close { display: flex; flex-direction: column; }
@@ -174,7 +175,6 @@
   .stage { --gutter: var(--stack-md); }
   .window { grid-template-columns: clamp(152px, 100vw - 936px, 220px) min(320px, 100vw - 768px) minmax(0, 1fr); }
   .sidebar, .sidebar button { padding-inline: var(--stack-sm); }
-  .clip { padding: var(--gutter); }
 }
 .chip {
   margin-left: auto;
