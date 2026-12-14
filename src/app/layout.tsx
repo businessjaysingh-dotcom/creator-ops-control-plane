@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
-import { description, metadataBase } from "@/components/landing/metadata";
+import { description, metadataBase, themeColor } from "@/components/landing/metadata";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0B0D10",
+  themeColor,
   viewportFit: "cover",
   colorScheme: "dark",
 };
@@ -35,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#FFFFFF] text-[#0F172A] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#1D4ED8]">
+      <body className="min-h-dvh antialiased">
         {children}
       </body>
     </html>

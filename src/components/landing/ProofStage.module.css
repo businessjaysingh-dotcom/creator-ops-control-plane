@@ -31,7 +31,8 @@
   align-items: center;
   gap: var(--space-12);
   padding-inline: var(--stack-md);
-  min-height: var(--tap);
+  /* Leave 44px of hit area during the initial perspective tilt. */
+  min-height: calc(var(--tap) + var(--stack-sm));
   font-weight: 500;
   position: relative;
   isolation: isolate;

@@ -144,17 +144,11 @@
   .account { justify-self: end; gap: var(--inset); }
   .workspace { display: flex; }
   .page .workspace a {
-    position: relative;
-    min-height: 36px;
+    min-height: var(--tap);
     padding: 0 var(--fs-small);
     border-radius: var(--radius-pill);
     font-size: var(--fs-small);
   }
-  .workspace a::after { content: ""; position: absolute; inset: calc(-1 * var(--stack-xs)) 0; }
-}
-@media (min-width: 1024px) and (any-pointer: coarse) {
-  .page .workspace a { min-height: var(--tap); }
-  .workspace a::after { content: none; }
 }
 .menuButton {
   display: grid;
@@ -356,8 +350,6 @@
 @media (max-width: 630px) {
   .wrap { width: calc(100% - 32px); }
 }
-@media (max-width: 374px) {
-}
 
 /* Recording chrome and safe-area guides. */
 :global(html):has(.page [data-recording]),
@@ -377,12 +369,12 @@
 .page [data-safe-guides]::after {
   content: "";
   grid-area: 1 / 1;
-  width: min(100vw, calc(100vh * 16 / 9));
+  width: min(100vw, calc(100dvh * 16 / 9));
   aspect-ratio: 16 / 9;
   border: 1px solid var(--focus);
 }
 .page [data-safe-guides]::after {
-  width: min(100vw, calc(100vh * 9 / 16));
+  width: min(100vw, calc(100dvh * 9 / 16));
   aspect-ratio: 9 / 16;
   border-color: var(--text-muted);
 }

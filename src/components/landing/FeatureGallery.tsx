@@ -9,7 +9,7 @@ export default function FeatureGallery({ titles, children }: { titles: string[];
 
   return (
     <div className={s.gallery}>
-      <div id="gallery" role="group" aria-label="Get to know Cadence Ops" className={s.strip} ref={list}
+      <div id="gallery" tabIndex={0} role="group" aria-label="Get to know Cadence Ops" className={s.strip} ref={list}
         onScroll={({ currentTarget: el }) => {
           const distance = el.scrollWidth - el.clientWidth;
           if (distance > 0) setCurrent(Math.round(el.scrollLeft / distance * (titles.length - 1)));

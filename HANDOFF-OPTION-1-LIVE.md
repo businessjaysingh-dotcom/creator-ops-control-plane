@@ -498,3 +498,55 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/{privacy/page.tsx,terms/page.tsx,page.tsx,landing.module.css} src/components/{LegalPage,AuthForm,CreatorSubmitForm}.tsx.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T24/`.
 - Next: T25 in Pack 2.
+
+## 2026-12-14 · T25 Final cross-device QA
+
+- Made the feature gallery keyboard accessible, fixed transformed tab and workspace hit areas, and removed remaining light body overrides and legacy viewport units. Zero page overflow, undersized controls or small fields on all 35 signed-out combinations. Reviewed 45 additional isolated combinations. No account-backed checks.
+
+### Route checks
+
+Cells show horizontal overflow in pixels / fields below 16px / targets below 44px. The unknown path returned 404 as expected. Other signed-out rows returned 200. WebKit covered the first three devices and Chromium the other two.
+
+| Route | 15 Pro | SE | iPad Mini | 1440 | 1024 |
+|---|---|---|---|---|---|
+| / | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /login | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /privacy | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /signup | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /submit | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /terms | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| /this-page-does-not-exist | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Fixture configured intake | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Fixture portal | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture clients | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture connections | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture payouts | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture qa | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture roster | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture spark | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+| Fixture watch | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/1 | 0/0/1 |
+
+### Production build Lighthouse
+
+Scores are Performance / Accessibility / Best Practices / SEO on localhost.
+
+| Route | Desktop | Mobile |
+|---|---|---|
+| / | 100/100/100/100 | 100/100/100/100 |
+| /submit | 100/100/100/54 | 100/100/100/54 |
+| /login | 100/100/100/63 | 100/100/100/63 |
+| /signup | 100/100/100/100 | 100/100/100/100 |
+| /privacy | 100/100/100/100 | 100/100/100/100 |
+
+Login and intake deliberately use noindex and are disallowed in robots.txt. Lighthouse also missed the intake description, which is present in the streamed HTML after the closing head tag. Preserved those routing and indexing choices.
+
+### Verification scope
+
+- Both unsigned private routes redirected to login. No local or preview test session was available. Signed-in tabs, actual RPC results, private video playback, authenticated CSP and realtime earnings remain unverified. The private UI checks used the actual components with sample rows and stubbed data dependencies outside the repository. No production account, submission, payment or email was used.
+- The two iPhone WebKit profiles kept scale 1 on input focus and dark backgrounds after bottom scroll. Checked landscape intake and portal, file chooser with sample.mp4 in an isolated configured intake, editor keyboard wrap and Escape. WebKit emulation cannot measure a physical iPhone keyboard.
+- Each signed-out route and isolated screen had zero serious or critical axe violations in Chromium at 1440 and iPhone WebKit at 390. Only the specified 36px desktop Sign out button measured below 44px on private samples. UI source checks passed for colors outside token declarations, viewport height, em dashes and operator links.
+- /submit returned all six requested headers without X-Powered-By. No resource violations observed. WebKit reports that report-only CSP has no effect without a report-to destination. Configure a reporting destination separately before relying on those reports. Other console messages were the intentional 404 and native media-control icon warnings in isolated WebKit QA.
+
+- Files: src/app/{global-error.tsx,layout.tsx,landing.module.css} src/components/landing/{FeatureGallery.tsx,ProofStage.module.css}.
+- Acceptance in ticket order: 1 Yes with listed fixture exceptions and signed-in skips, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T25/`.
+- Next: Push verified commits and publish OVERNIGHT_REPORT.md. No T47 to T49.
