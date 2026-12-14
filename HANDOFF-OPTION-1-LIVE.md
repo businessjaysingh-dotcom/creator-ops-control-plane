@@ -580,3 +580,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added a sliding accented tab, 40ms staggered rows, summaries and status strips for all alternate views. Daily QA decisions change the sample clip, counts and simulated Discord and Airtable status locally. All five panels measured 622px at 1440px. Verified arrow keys, Home, End and zero active panel animations under reduced motion. First performance results were 86 mobile and 99 desktop under load. Both reached 100 on the same build on retest.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-4/`.
 - Continue with QA-5.
+
+## 2026-12-14 · QA-5
+
+- Replaced the final duplicate table with a four-stage SVG pipeline. Verified a 900ms draw, 140ms node stagger, a paused offscreen pulse and static reduced motion in Chromium and WebKit. No clipped cards or horizontal page overflow down to 320px. An initial desktop audit detected 0.001 CLS in the hero phone. Anchored it in QA-2 and verified stable geometry in all five views.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-5/`.
+- Push the three landing fixes to main and verify the deployment. Await further direction.
