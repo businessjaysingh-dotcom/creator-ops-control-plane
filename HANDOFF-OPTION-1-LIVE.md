@@ -220,3 +220,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Checked section order, footer links, 44px targets and heading wraps from 320 to 1440. No horizontal overflow. Mobile performance initially scored 96 with the poster as LCP. The first spacing and type adjustment restored 100 with 1.1s LCP.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T10/`.
 - Next step is T11 under Jay’s batch approval.
+
+## 2026-12-14 · T11 Lighthouse and accessibility regression pass
+
+- Verification only. Updated this handoff. Mobile LCP 1.1s, desktop 0.4s, CLS 0. No landing fixes required.
+- Tabbed through 29 desktop and 32 mobile controls including the menu, with visible focus and no sticky-header collisions. Heading levels, decorative logo alt and video description checked. Reduced motion kept the poster paused.
+- An automated reader using Chromium's accessibility tree and macOS speech read the polite atomic status as Needs review, Approved, Fix requested, Needs review. This was not a manual VoiceOver session.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T11/`.
+- Next step is T12 under Jay’s batch approval.
