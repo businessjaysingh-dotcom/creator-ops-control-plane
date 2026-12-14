@@ -211,8 +211,8 @@
   .track:not([data-recording]) .stage {
     --flat: 0;
     transform-origin: center top;
-    transform: rotateX(calc((1 - var(--flat)) * 18deg)) scale(calc(.86 + var(--flat) * .14));
-    opacity: calc(.72 + var(--flat) * .28);
+    transform: rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
+    opacity: calc(.90 + .10 * var(--flat, 0));
   }
   @media (min-width: 375px) and (min-height: 820px), (min-width: 640px) and (min-height: 760px) {
     .track:not([data-recording]) { height: 145svh; }

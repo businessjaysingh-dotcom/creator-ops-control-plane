@@ -118,7 +118,7 @@ export default function ProofStage() {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       entrance = animate(panel, {
-        transform: ["translateY(36px) scale(.96)", "none"], opacity: [.45, 1],
+        transform: ["translateY(40px)", "none"],
       }, { duration: DURATION_REVEAL, ease: EASE_OUT });
     });
     observer.observe(panel);

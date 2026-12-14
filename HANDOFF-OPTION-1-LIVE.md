@@ -341,3 +341,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright verified the tilt and all three cues at 320x568, 375x667, 390x844, 430x932, 667x375, 768x1024, 844x390, 960x700, 1024x768, 1280x720, 1440x900 and 1920x1080. No horizontal overflow. Verified review decisions, mobile selection, reduced motion and recording guides. Chromium preview videos and Playwright screenshots are local under `screenshots-landing/T38-motion/`.
 - Fixed a reduced-motion hydration mismatch found by Lighthouse. Final npm test passed 78/78 and production build succeeded. Desktop and mobile Lighthouse 100/100/100/100, CLS 0, headline LCP 0.29s and 1.06s. Mobile Performance improved from 96 to 100 on the isolated repeat.
 - Next step is Jay's preview review before publishing this motion follow-up. Production remains at 3717c07.
+
+## 2026-12-14 · T39 (`P1`). Fix Desktop Accessibility Contrast Inside `ProofStage`
+
+- Copied the supplied Pack 4 unchanged. Set a 90% opacity floor in ProofStage.module.css and removed the second opacity animation in ProofStage.tsx. Preserved the responsive motion from 93e309d with the specified 14° tilt, 0.92 scale and 40px entry lift. Measured the stage at y=663 and opacity 0.910 at scroll zero, rising to 1. Desktop Lighthouse found no contrast failures.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T39/`.
+- Next step is T40 in this batch.
