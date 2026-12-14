@@ -30,7 +30,7 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
     const query = new URLSearchParams(window.location.search);
     const record = query.get("record") === "1";
     const clip = video.current;
-    const desktop = matchMedia("(min-width: 1024px)");
+    const desktop = matchMedia("(min-width: 960px)");
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number;
 

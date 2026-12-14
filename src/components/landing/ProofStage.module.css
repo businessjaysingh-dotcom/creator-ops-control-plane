@@ -90,10 +90,22 @@
   min-height: 64px;
 }
 .row + .row { border-top: 1px solid var(--border); }
-.summary[data-active=true], .row[data-active=true] {
+.summary, .row { isolation: isolate; }
+.highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: left;
+  opacity: 0;
   background: var(--surface-2);
   border-radius: var(--radius-control);
   outline: 1px solid var(--border-strong);
+}
+[data-active=true] > .highlight { opacity: 1; }
+@media (min-width: 960px) and (max-width: 1023px) {
+  .window { grid-template-columns: 180px 320px minmax(0, 1fr); }
+  .sidebar { padding-inline: var(--stack-sm); }
 }
 .detail { display: grid; gap: var(--stack-xs); }
 .chip {
@@ -116,7 +128,7 @@
 }
 .inspector svg { flex: none; }
 .thumb { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 959px) {
   .window { grid-template-columns: minmax(0, 1fr); }
   .sidebar, .clip { display: none; }
   .thumb {
@@ -148,7 +160,7 @@
 /* Keep adjacent hero copy out of the camera frame behind the glass header. */
 .track[data-recording] { margin-block: 50svh; }
 .inspect { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 959px) {
   .inspect {
     display: block;
     position: absolute;
@@ -161,7 +173,7 @@
 @media (max-width: 374px) {
   .inspector { min-height: calc(var(--stack-lg) + 4.5em + 1px); }
 }
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   .track:not([data-recording]) { height: 180vh; }
   .track:not([data-recording]) .sticky {
     position: sticky;

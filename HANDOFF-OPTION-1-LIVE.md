@@ -277,3 +277,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated ProofStage.tsx, ProofStage.module.css and useRecordingMode.ts. Verified scroll flattening, three inspector cues at 60 fps in Chromium, playback at 45% and pause at 35%, mobile taps and static reduced motion. The recording-only framing keeps the hero note out of view. Measured 7.992s and 8.003s loops without and with guides.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T31/`.
 - Push main and verify production. Await Jay before the next batch.
+
+## 2026-12-14 · T31-sharp ProofStage motion sharpening
+
+- Updated ProofStage.tsx, ProofStage.module.css and useRecordingMode.ts for 960px choreography. Measured both 240ms cues, 8px inspector lift, tap selection and static reduced motion. Initial mobile Performance 87, then 100 with the local server warm.
+- Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T31-sharp/`.
+- Next step is T32.

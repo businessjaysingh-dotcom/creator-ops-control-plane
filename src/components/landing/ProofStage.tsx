@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { DURATION_REVEAL, DURATION_UI, EASE_IN_OUT, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
+import { DURATION_REVEAL, DURATION_UI, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
 import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, Users, Wallet } from "lucide-react";
@@ -65,7 +65,7 @@ export default function ProofStage() {
   const scrolling = desktop && !reduced && !recording;
 
   useEffect(() => {
-    const wide = matchMedia("(min-width: 1024px)");
+    const wide = matchMedia("(min-width: 960px)");
     const update = () => {
       setDesktop(wide.matches);
       setSelected("w9");
@@ -97,7 +97,7 @@ export default function ProofStage() {
 
   useEffect(() => {
     const element = stage.current;
-    if (!element || desktop || reduced || recording || matchMedia("(min-width: 1024px)").matches) return;
+    if (!element || desktop || reduced || recording || matchMedia("(min-width: 960px)").matches) return;
     let animation: ReturnType<typeof animate> | undefined;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio < 0.25) return;
@@ -115,8 +115,13 @@ export default function ProofStage() {
   useLayoutEffect(() => {
     const text = inspector.current?.querySelector("p");
     if (!text || reduced || !active) return;
-    const animation = animate(text, { opacity: [0, 1] }, { duration: DURATION_UI, ease: EASE_IN_OUT });
-    return () => animation.cancel();
+    const timing = { duration: DURATION_UI, ease: EASE_OUT };
+    const copy = animate(text, { opacity: [0, 1], transform: ["translateY(8px)", "none"] }, timing);
+    const highlight = stage.current?.querySelector<HTMLElement>(`[data-active=true] > .${s.highlight}`);
+    const cue = highlight && animate(highlight, {
+      opacity: [0, 1], transform: ["scaleX(.94)", "none"],
+    }, timing);
+    return () => { copy.cancel(); cue?.cancel(); };
   }, [active, reduced]);
 
   function control(proof: Proof, label: string) {
@@ -162,6 +167,7 @@ export default function ProofStage() {
                 <span>Draft batch</span>
               </div>
               <div className={s.summary} data-active={active === "summary"}>
+                <i aria-hidden className={s.highlight} />
                 <span><b>$2,140</b>Ready</span>
                 <span><b>$1,490</b>Held</span>
                 <span><b>1</b>Duplicate blocked this week</span>
@@ -173,6 +179,7 @@ export default function ProofStage() {
                   const proof = index === 1 ? "w9" : index === 2 ? "audit" : null;
                   return (
                     <li key={handle} className={s.row} data-active={!!proof && active === proof}>
+                      {proof && <i aria-hidden className={s.highlight} />}
                       {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={720} height={1280} unoptimized />}
                       <span className={s.detail}>
                         <span><strong>{handle}</strong> · {item}</span>
