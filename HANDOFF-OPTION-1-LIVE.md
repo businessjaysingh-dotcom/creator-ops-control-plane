@@ -295,3 +295,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Replaced HowItWorks.tsx and its CSS with a scroll rail, selectable steps, sample intake strip, interactive review and CSV summary. Reveal.tsx skips the pinned track. Updated the landing easing token. Verified all three scroll states, the 200ms text and requested 280ms product motion, both decisions, and phone/reduced stacks. After mobile scores of 99 and 96, deferred review and filmstrip loading until approach, reducing first-load JS by 5 kB.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T33/`.
 - Next step is T34 in this batch.
+
+## 2026-12-14 · T34 Tiered Feature Hierarchy & Mobile "Get to know" Scroller
+
+- Updated Features.tsx and its module, added FeatureGallery.tsx, a proof text token in landing.module.css and shared workspace copy in metadata.ts. Verified eight features in three tiers, animated diagrams, 380px flagship, 4px lift, 85% phone cards and five 44px pagination buttons. The gallery scroll stays inside its container.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T34/`.
+- Next step is T35 in this batch.
