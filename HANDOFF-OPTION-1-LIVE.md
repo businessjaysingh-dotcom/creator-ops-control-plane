@@ -428,3 +428,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/{globals.css,layout.tsx}.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T14/`.
 - Next: T15 in Pack 2.
+
+## 2026-12-14 · T15 Sign in and create account pages
+
+- Replaced auth markup, titles and notices. Auth functions and redirect untouched. No small targets, input zoom or serious axe findings across sign-in and signup. Each input reported 16px and visual viewport scale 1.
+- Files: src/components/AuthForm.tsx src/app/{login,signup}/page.tsx.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T15/`.
+- Next: T16 in Pack 2.

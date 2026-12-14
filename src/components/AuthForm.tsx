@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { browserClient } from "@/lib/browser";
-import { AlertIcon, ArrowRightIcon, CheckIcon, LockIcon } from "@/components/Icons";
+import { AlertIcon, ArrowRightIcon, CheckIcon } from "@/components/Icons";
 
 export default function AuthForm({ signup = false }: { signup?: boolean }) {
   const [notice, setNotice] = useState<{
@@ -19,28 +19,20 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
   const submitLabel = signup ? "Create account" : "Sign in";
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#F8FAFC] px-4 py-10 text-[#0F172A]">
-      <div className="mx-auto w-full max-w-[420px]">
-        <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2.5" translate="no">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] font-mono text-[12px] font-bold tracking-tight text-white">
-              CO
-            </span>
-            <span className="text-[15px] font-bold tracking-[-0.02em] text-[#0F172A]">
-              Cadence Ops
-            </span>
-          </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#475569]">
-            <LockIcon className="h-3 w-3 text-[#15803D]" />
-            <span>Workspace Auth</span>
+    <main className="cr cr-safe-x cr-safe-bottom pt-8 sm:pt-16">
+      <div className="mx-auto max-w-[400px]">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
+          <span className="grid size-8 place-items-center rounded-lg bg-[var(--btn-bg)] font-mono text-xs font-bold text-[var(--btn-text)]">
+            CO
           </span>
-        </div>
+          Cadence Ops
+        </Link>
 
-        <main className="editorial-card bg-white p-6 sm:p-8">
-          <h1 className="text-[24px] font-bold tracking-[-0.03em] text-[#0F172A]">
+        <div className="cr-card mt-6 p-6 min-[400px]:p-8">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {heading}
           </h1>
-          <p className="mt-1.5 text-[14px] leading-[1.55] text-[#475569]">
+          <p className="mt-1.5 text-[14px] leading-[1.55] text-[var(--text-2)]">
             {subtitle}
           </p>
 
@@ -86,12 +78,12 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
             }}
           >
             <label className="block">
-              <span className="block text-[13px] font-semibold text-[#0F172A]">
+              <span className="block text-sm font-medium text-[var(--text-2)]">
                 Work email
               </span>
               <input
                 required
-                className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8]"
+                className="cr-input mt-1.5 w-full"
                 type="email"
                 name="email"
                 placeholder="ops@youragency.com"
@@ -100,20 +92,20 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
             </label>
 
             <label className="block">
-              <span className="block text-[13px] font-semibold text-[#0F172A]">
+              <span className="block text-sm font-medium text-[var(--text-2)]">
                 Password
               </span>
               <input
                 required
                 minLength={signup ? 8 : undefined}
-                className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8]"
+                className="cr-input mt-1.5 w-full"
                 type="password"
                 name="password"
                 placeholder={signup ? "Minimum 8 characters" : "Enter your password"}
                 autoComplete={signup ? "new-password" : "current-password"}
               />
               {signup && (
-                <span className="mt-1.5 block text-[12px] text-[#475569]">
+                <span className="mt-1.5 block text-[12px] text-[var(--text-2)]">
                   A dedicated organization workspace is created automatically on signup.
                 </span>
               )}
@@ -122,10 +114,10 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
             {notice && (
               <div
                 role={notice.tone === "error" ? "alert" : "status"}
-                className={`flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-[13px] leading-[1.45] ${
+                className={`flex items-start gap-2 rounded-lg px-3.5 py-2.5 text-[13px] leading-[1.45] ${
                   notice.tone === "error"
-                    ? "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
-                    : "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
+                    ? "cr-pill-danger"
+                    : "cr-pill-ok"
                 }`}
               >
                 {notice.tone === "error" ? (
@@ -140,37 +132,36 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
             <button
               type="submit"
               disabled={busy}
-              className="press-btn inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+              className="cr-btn w-full text-sm"
             >
               <span>{busy ? "Please wait…" : submitLabel}</span>
               {!busy && <ArrowRightIcon className="h-4 w-4" />}
             </button>
           </form>
 
-          <div className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-[13px] text-[#475569]">
+          <div className="mt-6 border-t border-[var(--border)] pt-3 text-center text-[13px] text-[var(--text-2)]">
             {signup ? "Already have an account?" : "New to Cadence Ops?"}{" "}
             <Link
-              className="font-semibold text-[#1D4ED8] hover:underline"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[var(--text)] hover:underline"
               href={signup ? "/login" : "/signup"}
             >
               {signup ? "Sign in" : "Create an account"}
             </Link>
           </div>
-        </main>
-
-        <div className="mt-5 flex items-center justify-between px-1 text-[12px] text-[#475569]">
-          <Link href="/" className="hover:text-[#0F172A] hover:underline">
-            Back to overview
-          </Link>
-          <Link href="/submit" className="hover:text-[#0F172A] hover:underline">
-            Creator intake form
-          </Link>
         </div>
-      </div>
 
-      <footer className="mt-10 text-center text-[12px] text-[#475569]">
-        Row-level security isolates every agency organization by authenticated owner.
-      </footer>
-    </div>
+        <footer className="mt-4 text-xs text-[var(--text-muted)]">
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <Link href="/" className="inline-flex min-h-11 items-center hover:text-[var(--text)] hover:underline">
+              Back to overview
+            </Link>
+            <Link href="/submit" className="inline-flex min-h-11 items-center hover:text-[var(--text)] hover:underline">
+              Creator intake form
+            </Link>
+          </div>
+          <p className="mt-6 text-center">Each agency workspace is private to its members.</p>
+        </footer>
+      </div>
+    </main>
   );
 }
