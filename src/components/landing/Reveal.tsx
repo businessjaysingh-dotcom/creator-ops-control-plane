@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { animateMini as animate, MotionConfig, useReducedMotion } from "motion/react";
-import { EASE_OUT } from "./motion";
+import { DURATION_REVEAL, EASE_OUT, REVEAL_MAX_STAGGER, REVEAL_OFFSET_Y, REVEAL_STAGGER } from "./motion";
 import { playDiagram } from "./diagrams/playDiagram";
+
+const viewport = { once: true, amount: 0.25 };
 
 export default function Reveal({ className, children }: { className: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -18,16 +20,16 @@ export default function Reveal({ className, children }: { className: string; chi
     // Observe short groups individually so a tall grid can reveal even on a phone.
     const reveal = new IntersectionObserver(entries => {
       for (const { target, intersectionRatio } of entries) {
-        if (intersectionRatio < 0.3) continue;
-        reveal.unobserve(target);
+        if (intersectionRatio < viewport.amount) continue;
+        if (viewport.once) reveal.unobserve(target);
         if (preference.matches) continue;
-        const delay = Number(target.getAttribute("data-stagger")) * 0.06;
+        const delay = Number(target.getAttribute("data-stagger")) * REVEAL_STAGGER;
         const animation = animate(target, {
-          opacity: [0, 1], transform: ["translateY(12px)", "none"],
-        }, { duration: 0.45, ease: EASE_OUT, delay });
+          opacity: [0, 1], transform: [`translateY(${REVEAL_OFFSET_Y}px)`, "none"],
+        }, { duration: DURATION_REVEAL, ease: EASE_OUT, delay });
         cleanup.push(() => animation.cancel());
       }
-    }, { threshold: 0.3 });
+    }, { threshold: viewport.amount });
 
     const diagrams = new IntersectionObserver(entries => {
       for (const { target, intersectionRatio } of entries) {
@@ -43,7 +45,7 @@ export default function Reveal({ className, children }: { className: string; chi
           ? child.querySelectorAll("article, li, tbody tr") : [child];
         items.forEach((item, j) => {
           const index = item === child ? i : j;
-          if (index < 5) item.setAttribute("data-stagger", String(index));
+          item.setAttribute("data-stagger", String(Math.min(index, REVEAL_MAX_STAGGER - 1)));
           reveal.observe(item);
         });
       });
