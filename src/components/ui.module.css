@@ -10,7 +10,7 @@
   font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.6;
-  transition: transform 150ms var(--ease-out);
+  transition: transform 90ms var(--ease-out), background-color 140ms ease-out, border-color 140ms ease-out;
 }
 .primary { background: var(--btn-bg); color: var(--btn-text); }
 .secondary { background: transparent; color: var(--text); border-color: var(--border-control); }
@@ -18,7 +18,7 @@
   .primary:hover { background: var(--btn-hover); }
   .secondary:hover { background: var(--surface-2); }
 }
-.button:active { transform: scale(.98); }
+.button:active { transform: scale(.97); }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);

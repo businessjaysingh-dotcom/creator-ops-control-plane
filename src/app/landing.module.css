@@ -83,7 +83,12 @@
   font-weight: 600;
 }
 .header nav { color: var(--text-2); }
-.header nav a:hover, .header a[href="/login"]:hover, .page footer a:hover { color: var(--btn-hover); }
+@media (hover: hover) {
+  .header nav a:hover, .header a[href="/login"]:hover, .page footer a:hover { color: var(--text); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header nav a, .header a[href="/login"], .page footer a { transition: color 120ms ease-out; }
+}
 @media (max-width: 639px) {
   .brand { font-size: var(--fs-body); }
   .header a[href="/login"] { color: var(--text-2); padding-inline: var(--stack-sm); }

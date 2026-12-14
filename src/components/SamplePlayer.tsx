@@ -1,9 +1,11 @@
 "use client";
 
 import { MessageCircle, Pause, Play } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { AnimatePresence, animateMini as animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Status } from "./Ui";
+import Swap from "./landing/Swap";
+import { EASE_OUT } from "./landing/motion";
 import s from "./SamplePlayer.module.css";
 
 export type Decision = "Needs review" | "Approved" | "Fix requested";
@@ -34,11 +36,45 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
   const pausedByUser = useRef(false);
   const initialPreference = useReducedMotion();
   const [reduced, setReduced] = useState(initialPreference);
+  const track = useRef<HTMLDivElement>(null);
+  const progress = useMotionValue(0);
+  useMotionValueEvent(progress, "change", value => {
+    track.current?.style.setProperty("--progress", String(value));
+  });
+  const [mounted, setMounted] = useState(false);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const cue = time < cues[1].at ? cues[0] : cues[1];
   const tone = decision === "Approved" ? "success" : decision === "Fix requested" ? "warning" : "neutral";
+
+  useEffect(() => {
+    if (!playing) return;
+    let frame: number;
+    function tick() {
+      if (!video.current) return;
+      progress.set(video.current.currentTime / duration);
+      frame = requestAnimationFrame(tick);
+    }
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, progress, video]);
+
+  useEffect(() => {
+    setMounted(true);
+    const el = card.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.querySelectorAll("[data-marker]").forEach((marker, i) =>
+        animate(marker, { opacity: [0, 1], ...(reduce ? {} : { transform: ["scale(.6)", "scale(1)"] }) },
+          { ease: EASE_OUT, duration: reduce ? 0.12 : 0.18, delay: 0.3 + i * 0.06 }));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Keep the preference current if it changes while the page is open.
   useEffect(() => {
@@ -94,32 +130,48 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
     <div className={s.bezel} data-tone={tone} ref={card}>
       <video ref={video} poster="/demo/sample.jpg" preload="none" playsInline muted loop
         aria-label="Silent sample clip of a creator showing a skincare product"
-        onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+        onTimeUpdate={({ currentTarget }) => {
+          setTime(currentTarget.currentTime);
+          if (currentTarget.paused) progress.set(currentTarget.currentTime / duration);
+        }}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onError={() => setFailed(true)}>
         <source src="/demo/sample.webm" type="video/webm" />
         <source src="/demo/sample.mp4" type="video/mp4" />
       </video>
       <div className={s.badges}>
-        <span role="status"><Status tone={tone}>{decision}</Status></span>
+        <span role="status" className="sr-only">{decision}</span>
+        <div className={s.swap} aria-hidden="true">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <Swap key={decision} reduced={!!reduced} initial={mounted}>
+              <Status tone={tone}>{decision}</Status>
+            </Swap>
+          </AnimatePresence>
+        </div>
         <span className={s.sample}>Sample</span>
       </div>
       <div className={s.controls}>
         {failed ? <p role="alert">Playback unavailable. Try again.</p> : (
-          <div className={s.comment}>
-            <MessageCircle aria-hidden size={16} />
-            <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
+          <div className={s.swap}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <Swap key={cue.at + decision} comment reduced={!!reduced} initial={mounted}>
+                <div className={s.comment}>
+                  <MessageCircle aria-hidden size={16} />
+                  <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
+                </div>
+              </Swap>
+            </AnimatePresence>
           </div>
         )}
         <div className={s.timeline}>
           {cues.map(({ at, label }) => (
             <button key={at} style={{left: `${at / duration * 100}%`}}
               title={`${timecode(at)} ${label}`} aria-label={`Jump to ${timecode(at)} ${label}`}
-              aria-pressed={cue.at === at} onClick={() => seek(at)} />
+              aria-pressed={cue.at === at} onClick={() => seek(at)}><span data-marker /></button>
           ))}
+          <div ref={track} className={s.progress} aria-hidden="true"><span /></div>
           <input type="range" min={0} max={duration} step={0.1} value={time}
             aria-label="Seek sample video" aria-valuetext={timecode(time)}
-            style={{background: `linear-gradient(to right, var(--btn-bg) ${time / duration * 100}%, var(--border-control) 0) center 6px / 100% 4px no-repeat`}}
             onChange={(event) => seek(event.target.valueAsNumber)} />
         </div>
         <div className={s.playback}>

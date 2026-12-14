@@ -1,3 +1,4 @@
+import Reveal from "@/components/landing/Reveal";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -50,7 +51,7 @@ function Actions() {
 
 export default function LandingPage() {
   return (
-    <div className={s.page}>
+    <Reveal className={s.page}>
       <link rel="preload" as="image" href="/demo/sample.jpg" fetchPriority="high" />
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <LandingHeader className={s.header}>
@@ -105,6 +106,6 @@ export default function LandingPage() {
         <Link href="/portal">Creator portal</Link>
         <Link href="/login">Sign in</Link>
       </footer>
-    </div>
+    </Reveal>
   );
 }

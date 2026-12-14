@@ -87,10 +87,19 @@
 .rows .approved { color: var(--success); }
 .rows .held { color: var(--warning); }
 .gate { position: relative; padding-left: 12px; }
-.gate::before { content: ""; position: absolute; inset: 8px auto 8px 0; width: 2px; background: var(--warning); }
+.rule { transform-origin: top; position: absolute; inset: 8px auto 8px 0; width: 2px; background: var(--warning); }
 .bar { margin-block: var(--stack-md); height: 8px; background: var(--border-control); }
 .bar span { width: 100%; height: 100%; background: var(--text); transform: scaleX(.6); transform-origin: left; }
 .squares { display: grid; grid-template-columns: repeat(21, 1fr); gap: 4px; margin-top: var(--stack-md); }
 .squares span { aspect-ratio: 1; background: var(--border-control); }
 .squares [data-filled=true] { background: var(--text); }
 .streak span { color: var(--text-2); }
+
+.trail { stroke: var(--text); stroke-width: 2; }
+@media (hover: hover) {
+  .grid article { transition: border-color 150ms ease-out; }
+  .grid article:hover { border-color: var(--border-control); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid article { transition: none; }
+}

@@ -25,7 +25,9 @@
   padding-inline: var(--stack-md);
   border-radius: var(--radius-control);
 }
-.reset:hover { color: var(--btn-hover); }
+@media (hover: hover) {
+  .reset:hover { color: var(--btn-hover); }
+}
 @media (max-width: 1079px) {
   .demo { width: 280px; }
 }

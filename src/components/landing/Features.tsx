@@ -64,10 +64,10 @@ export default function Features({ className }: { className: string }) {
     <section id="features" className={`${className} ${s.features}`} aria-labelledby="features-title">
       <p className={s.eyebrow}>What&apos;s built</p>
       <h2 id="features-title">Everything between the upload and the payout</h2>
-      <div className={s.grid}>
+      <div className={s.grid} data-reveal-list>
         {features.map(({ title, benefit, proof, Diagram }) => (
           <article key={title}>
-            <div className={s.visual} aria-hidden="true">
+            <div className={s.visual} data-diagram aria-hidden="true">
               <span className={s.sample}>Sample</span>
               <Diagram />
             </div>
