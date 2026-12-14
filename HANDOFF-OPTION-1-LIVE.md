@@ -265,3 +265,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated page.tsx and landing.module.css with the exact hero copy and proof-stage-slot. Removed the old showcase from the route. Verified 88px two-line desktop and 44px three-line phone headings, exact gaps, 48/52px CTA heights, destinations and fully visible first paint.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T29/`.
 - Next step is T30 in this batch.
+
+## 2026-12-14 · T30 Static `ProofStage` Product Window in Hero
+
+- Added ProofStage.tsx and its module, mounted in page.tsx with caption, week and shadow tokens in landing.module.css. Verified all six rows, revised summary, poster and unobstructed inspector. First phone row starts at 844px. Fixed the thumbnail’s intrinsic aspect ratio after desktop Best Practices scored 96. Mobile performance scored 96 once with 240ms blocking, then 100 with 10ms on the isolated rerun.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T30/`.
+- Next step is T31 in this batch.

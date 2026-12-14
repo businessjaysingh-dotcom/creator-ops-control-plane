@@ -7,6 +7,7 @@ import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
+import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingNav from "@/components/landing/LandingNav";
@@ -96,7 +97,7 @@ export default function LandingPage() {
           <Actions />
           <p className={s.setup}>Sample data loads in one click.</p>
         </div>
-        <div id="proof-stage-slot" />
+        <div id="proof-stage-slot"><ProofStage /></div>
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
           <p id="tools-label">Works with the tools you already use</p>
           <ul aria-labelledby="tools-label">

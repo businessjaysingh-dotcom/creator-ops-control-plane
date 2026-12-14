@@ -54,6 +54,9 @@
   --space-12: 12px;
   --space-20: 20px;
   --space-40: 40px;
+  --fs-caption: 12px;
+  --fs-week: 16px;
+  --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
   --fs-brand: 17px;
   --fs-menu: 28px;
   --header-height: 64px;
