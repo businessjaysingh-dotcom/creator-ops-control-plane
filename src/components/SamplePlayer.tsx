@@ -1,7 +1,7 @@
 "use client";
 
 import { LockKeyhole, MessageCircle, Pause, Play } from "lucide-react";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import s from "./SamplePlayer.module.css";
 
 export type Decision = "Needs review" | "Approved" | "Fix requested";
@@ -23,7 +23,7 @@ const duration = 28;
 export const start = 4;
 export const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
-type Props = {
+type ReviewControls = {
   video: RefObject<HTMLVideoElement | null>;
   decision: Decision;
   activeCue: number;
@@ -31,7 +31,11 @@ type Props = {
   onTime: (time: number) => void;
 };
 
-export default function SamplePlayer({ video, decision, activeCue, onCue, onTime }: Props) {
+export default function SamplePlayer(props: ReviewControls | { className: string }) {
+  const localVideo = useRef<HTMLVideoElement>(null);
+  const review = "video" in props ? props : undefined;
+  const video = review?.video ?? localVideo;
+  const decision = review?.decision ?? "Needs review";
   const [time, setTime] = useState(start);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -45,7 +49,15 @@ export default function SamplePlayer({ video, decision, activeCue, onCue, onTime
     return () => el.removeEventListener("loadedmetadata", initialize);
   }, [video]);
 
+  const activeCue = review?.activeCue ?? cues.findIndex(({ at }) => time >= at && time < at + 4);
   const cue = cues[activeCue];
+
+  function jump(index: number) {
+    if (review) return review.onCue(index);
+    if (!video.current) return;
+    video.current.pause();
+    video.current.currentTime = cues[index].at;
+  }
 
   function toggle() {
     const el = video.current;
@@ -62,14 +74,14 @@ export default function SamplePlayer({ video, decision, activeCue, onCue, onTime
   }
 
   return (
-    <div className={s.stage}>
+    <div className={"className" in props ? props.className : s.stage}>
       <div className={s.bezel}>
         <video ref={video} src="/demo/morning.mp4" poster="/demo/morning.jpg" preload="metadata"
           playsInline muted aria-label="Silent sample of a morning coffee routine"
           onTimeUpdate={(event) => {
             const seconds = event.currentTarget.currentTime;
             setTime(seconds);
-            onTime(seconds);
+            review?.onTime(seconds);
           }}
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
           onError={() => setFailed(true)}
@@ -92,12 +104,12 @@ export default function SamplePlayer({ video, decision, activeCue, onCue, onTime
                 const next = event.target.valueAsNumber;
                 if (video.current) video.current.currentTime = next;
                 setTime(next);
-                onTime(next);
+                review?.onTime(next);
               }} />
             {cues.map(({ at, label }, index) => (
               <button key={at} style={{left: `${at / duration * 100}%`}}
                 title={`${timecode(at)} ${label}`} aria-label={`Jump to ${timecode(at)} ${label}`}
-                aria-pressed={activeCue === index} onClick={() => onCue(index)} />
+                aria-pressed={activeCue === index} onClick={() => jump(index)} />
             ))}
           </div>
           <div className={s.playback}>

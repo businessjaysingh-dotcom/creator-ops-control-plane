@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ChevronDown, Check, TriangleAlert, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, TriangleAlert, LockKeyhole } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
-import LandingHeroShowcase from "@/components/LandingHeroShowcase";
-import LandingMenu from "@/components/LandingMenu";
+import SamplePlayer from "@/components/SamplePlayer";
+import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
 
@@ -13,6 +13,7 @@ export const metadata = {
   description: "Review UGC and TikTok Shop clips, check payout holds and export eligible creator payments for Wise or Dots.",
 };
 
+// TODO: Replace with a scheduling URL when Jay has one.
 const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%2015-Min%20Walkthrough";
 
 export const viewport = { themeColor: "#0B0D10", colorScheme: "dark" };
@@ -25,11 +26,21 @@ const integrations = [
   ["dots", "Dots", "Payout CSV"],
 ] as const;
 
+function SectionLinks() {
+  return (
+    <>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </>
+  );
+}
+
 function Actions() {
   return (
     <div className={s.actions}>
       <Link href="/signup" className={buttonStyle()}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
-      <a href={walkthrough} className={buttonStyle("secondary")} title="Request a time by email">Book 15-min walkthrough</a>
+      <a href={walkthrough} className={buttonStyle("secondary")} title="Request a time by email">Book a 15-min walkthrough</a>
     </div>
   );
 }
@@ -37,40 +48,37 @@ function Actions() {
 export default function LandingPage() {
   return (
     <div className={s.page}>
+      <link rel="preload" as="image" href="/demo/morning.jpg" fetchPriority="high" />
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
-      <header className={s.header}>
+      <LandingHeader className={s.header}>
         <div className={s.wrap}>
           <Link href="/" className={s.brand} translate="no">
             <Image src="/cadence.svg" alt="" width={28} height={28} />
             Cadence Ops
           </Link>
           <nav aria-label="Main" className="hidden gap-8 lg:flex">
-            <a href="#chapters">How it works</a>
-            <a href="#stack">Integrations</a>
+            <SectionLinks />
           </nav>
-          <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/login" className="py-3">Sign in</Link>
-            <div className="hidden lg:block"><Link href="/app" className={buttonStyle()}>Open workspace <ArrowRight size={18} aria-hidden /></Link></div>
-            <LandingMenu />
+          <div className="flex items-center gap-2 sm:gap-6">
+            <div className="hidden sm:block"><Link href="/login">Sign in</Link></div>
+            <Link href="/signup" className={buttonStyle()}>Create workspace</Link>
+            <LandingMenu><SectionLinks /></LandingMenu>
           </div>
         </div>
-      </header>
+      </LandingHeader>
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
-          <div>
-            <p className={s.audience}>For UGC and TikTok Shop agencies</p>
-            <h1>Review creator clips.<br />Know who to pay <span>on Friday.</span></h1>
+          <div className={s.heroCopy}>
+            <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
+            <h1>Review every clip. Pay the right creators on Friday.</h1>
             <p className={s.intro}>
-              Replace Google Forms, Tally or Typeform intake and Friday spreadsheets.
-              Keep Discord and Airtable. Export payout CSVs for Wise or Dots.
+              One private place for creator uploads, clip review and the Friday payout close.
+              Keep Discord and Airtable. Export a Wise or Dots CSV when you are ready to pay.
             </p>
             <Actions />
-            <div className={s.byline}>
-              <a href="#demo">Try the demo <ChevronDown size={18} aria-hidden /></a>
-              <span>Built by Jay Singh</span>
-            </div>
+            <p className={s.setup}>Free to set up. Sample data loads in one click.</p>
           </div>
-          <LandingHeroShowcase />
+          <SamplePlayer className={s.player} />
         </div>
         <section id="stack" className={`${s.wrap} ${s.integrations}`}>
           <h2>Integrations and exports</h2>
@@ -84,9 +92,10 @@ export default function LandingPage() {
           </ul>
         </section>
         <section id="chapters" className={`${s.wrap} ${s.workflow}`}>
-          <h2>Which payouts make Friday’s CSV?</h2>
+          {/* Temporary nav targets until the dedicated sections are in place. */}
+          <h2 id="how">Which payouts make Friday’s CSV?</h2>
           <p>Follow a clip from submission to the payout export.</p>
-          <div className={s.cards}>
+          <div id="features" className={s.cards}>
             <article>
               <div className={s.visual}>
                 <div className={s.file}>
@@ -127,12 +136,12 @@ export default function LandingPage() {
           </div>
         </section>
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
-          <h2>Review your next clip in Cadence Ops</h2>
+          <h2 id="faq">Review your next clip in Cadence Ops</h2>
           <Actions />
         </section>
       </main>
       <footer className={s.wrap}>
-        <span>Cadence Ops by Jay Singh</span>
+        <span>Built by Jay Singh</span>
         <Link href="/submit">Submit clip</Link>
         <Link href="/portal">Creator portal</Link>
         <Link href="/login">Sign in</Link>

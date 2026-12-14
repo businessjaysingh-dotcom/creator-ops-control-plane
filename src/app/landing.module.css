@@ -50,20 +50,23 @@
 .page :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .page :is(a, button, input, summary) { scroll-margin-block: 96px 8px; }
 .page header a, .page footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
-.page section { scroll-margin-top: 96px; }
+.page main [id] { scroll-margin-top: 96px; }
 .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
 .header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  height: 64px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
 }
+.header[data-scrolled="true"] { border-color: var(--border); }
+.header .wrap { height: 100%; }
 .header .wrap, .page footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 72px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -81,6 +84,16 @@
 }
 .header nav { color: var(--text-2); }
 .header nav a:hover, .header a[href="/login"]:hover, .page footer a:hover { color: var(--btn-hover); }
+@media (max-width: 639px) {
+  .brand { font-size: var(--fs-body); }
+  .header .wrap > div > a { font-size: var(--fs-small); padding-inline: 12px; }
+}
+@media (max-width: 359px) {
+  .brand { gap: 4px; font-size: var(--fs-small); }
+  .brand img { width: 20px; height: 20px; }
+  .header .wrap > div { gap: 4px; }
+  .header .wrap > div > a { padding-inline: 4px; }
+}
 
 .page :where(p) { max-width: 64ch; }
 .page :is(h1, h2, h3) { max-width: 20ch; font-weight: 600; color: var(--text); }
@@ -100,34 +113,51 @@
   color: var(--text-2);
   text-wrap: balance;
 }
-.hero { text-align: center; padding-top: var(--section-y); }
-.audience, .hero h1, .intro, .integrations h2, .end h2 { margin-inline: auto; }
-.audience, .byline, .integrations p, .file small, .file span {
-  font-size: var(--fs-small);
-  line-height: 1.5;
-  color: var(--text-2);
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  padding-block: 96px;
+  text-align: left;
 }
-.audience { color: var(--text-muted); font-weight: 500; }
 .hero h1 {
   margin-top: var(--stack-md);
   font-size: var(--fs-display);
   letter-spacing: -.035em;
   line-height: 1.02;
 }
-.hero h1 span { white-space: nowrap; }
-.byline, .byline a, .actions, .integrations li, .file, .checks span, .exports, .finish {
+.player {
+  width: 320px;
+  max-width: 100%;
+  justify-self: center;
+  border-radius: var(--radius-card);
+  box-shadow: 0 32px 58px -25px var(--shadow);
+}
+.player > div { width: 100%; }
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: 1fr auto; }
+  .heroCopy { container-type: inline-size; }
+  /* Fit the two-line heading beside the player as the copy column narrows. */
+  .heroCopy h1 { font-size: min(var(--fs-display), 8.5cqi); }
+}
+.integrations h2, .end h2 { margin-inline: auto; }
+.audience, .setup, .integrations p, .file small, .file span {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.audience { color: var(--text-muted); font-weight: 500; }
+.setup { margin-top: var(--stack-md); color: var(--text-muted); }
+.actions, .integrations li, .file, .checks span, .exports, .finish {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.byline, .actions, .exports { justify-content: center; }
+.end .actions, .exports { justify-content: center; }
 .actions { margin-top: var(--stack-lg); flex-wrap: wrap; }
 .actions a { padding-inline: 24px; }
 .hero .actions a { min-height: 48px; }
-.byline { margin-block: var(--stack-sm) var(--stack-xl); }
-.byline a { gap: 4px; min-height: 44px; }
-.byline a:hover { color: var(--btn-hover); }
-.byline span { border-left: 1px solid var(--border-control); padding-left: 12px; }
 
 .integrations { border-bottom: 1px solid var(--border); }
 .integrations h2 { text-align: center; }
@@ -199,7 +229,8 @@
 }
 @media (max-width: 630px) {
   .wrap { width: calc(100% - 32px); }
-  .header .wrap { min-height: 64px; }
+  .hero h1 { text-wrap: pretty; }
+  .player { width: 288px; }
   .actions { display: grid; justify-content: stretch; }
   .integrations ul { grid-template-columns: 1fr 1fr; gap: 24px var(--stack-sm); }
   .integrations li { display: grid; gap: 4px; }

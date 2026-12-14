@@ -162,3 +162,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright MCP confirmed seven rendered sizes at all four widths, Geist plus JetBrains Mono, 10px and 16px radii, 48px section content gaps and no horizontal overflow. Inspected 1440 and 390 visually and reviewed all eight captures in `screenshots-landing/T2/`. At 390 the unchanged headline wraps to four lines.
 - `npm test` passed 78/78 and `npm run build` passed. Desktop Lighthouse scored 100 across all four categories. Mobile performance scored 72, 100 and 100 over three runs. Other mobile scores stayed at 100. Layout shift was zero.
 - Wait for Jay’s go before starting T3.
+
+## 2026-12-14 · T3 navigation and hero
+
+- Updated `src/app/page.tsx`, `src/app/landing.module.css` and `src/components/LandingMenu.tsx` with the approved copy, 64px sticky header, signup CTA and left-aligned hero. Adapted `src/components/SamplePlayer.tsx` to run without the review panel. The poster loads at high priority. The walkthrough still uses email.
+- On phones, Sign in is in the menu. The temporary targets for #how, #features and #faq are the workflow heading, example cards and closing CTA. No new sections, dependencies or backend changes.
+- Playwright MCP verified two headline lines at 1440 and three at 390, both CTAs above the fold, hover and focus, the 8px scroll threshold, signup destination, menu dismissal, anchor jumps, playback and seeking. Reviewed eight captures in `screenshots-landing/T3/`.
+- Passed `npm test` (78/78) and `npm run build`. Final Lighthouse scores were 100 across all four categories on mobile and desktop with zero layout shift.
+- Wait for Jay’s go before starting T4.
