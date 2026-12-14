@@ -52,17 +52,24 @@
   background: var(--surface-2);
 }
 .link span, .intake p span { margin-left: auto; font: 450 var(--fs-mono)/1 var(--mono); color: var(--text-2); }
-.film { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--stack-sm); margin-block: var(--inset); }
-.film i {
-  display: block;
-  aspect-ratio: 9/16;
-  border-radius: var(--radius-control);
-  background: center / cover url("/demo/sample.jpg");
+.film {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--stack-sm);
+  margin-block: var(--inset);
+  text-align: center;
 }
-.track[data-ready=true] .film div:is(:nth-child(2), :nth-child(3)) i { background-image: url("/images/creator-clip-sofia.jpg"); }
-.film div:nth-child(3) i { background-position: 15% 80%; background-size: 230%; }
-.film div:last-child i { opacity: .45; }
-.film span { display: block; margin-top: var(--stack-sm); font-size: var(--fs-caption); overflow: hidden; text-overflow: ellipsis; }
+.loop { aspect-ratio: 9 / 16; border-radius: var(--radius-control); overflow: hidden; }
+.loop video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.film > div:last-child .loop { opacity: .45; }
+.film span { display: block; margin-top: var(--stack-sm); font-size: var(--fs-caption); }
+@media (max-width: 499px) {
+  .film {
+    grid-template-columns: repeat(2, minmax(0, 110px));
+    justify-content: center;
+    gap: var(--stack-md) var(--inset);
+  }
+}
 .poster { aspect-ratio: 9/19.5; border-radius: var(--device-radius); background: center / cover url("/demo/sample.jpg"); }
 .review { display: grid; grid-template-columns: minmax(0, var(--device-width)); gap: var(--inset); }
 .review figcaption {
@@ -109,6 +116,11 @@
     display: grid;
     place-items: center;
     padding: var(--stack-xl) var(--inset) var(--inset);
+  }
+  .layer[inert] { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer { transition: opacity 450ms var(--ease-landing), transform 450ms var(--ease-landing); }
+    .layer[inert] { transform: scale(.98); }
   }
   @media (prefers-reduced-motion: reduce) {
     .track { height: auto; }

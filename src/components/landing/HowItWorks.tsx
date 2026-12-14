@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Check, CopyX, FileSpreadsheet, Link2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { Decision } from "../SamplePlayer";
 import { buttonStyle } from "../Ui";
 import { EASE_OUT } from "./motion";
+import ClipLoop from "./ClipLoop";
 import { BatchSummary } from "./diagrams/BatchToCsv";
 import s from "./HowItWorks.module.css";
 
@@ -29,13 +30,13 @@ const steps = [
   },
 ];
 
-function Collect() {
+function Collect({ active = true }: { active?: boolean }) {
   return (
     <div className={s.intake}>
       <div className={s.link}><Link2 size={18} />Agency intake link<span>/submit</span></div>
       <div className={s.film} aria-hidden="true">
-        {["Serum.mp4", "Morning.mp4", "Routine.mp4", "Renamed.mp4"].map(name => (
-          <div key={name}><i /><span>{name}</span></div>
+        {["Serum", "Morning", "Routine", "Renamed"].map(name => (
+          <div key={name}><ClipLoop clip={name.toLowerCase()} active={active} /><span>{name}.mp4</span></div>
         ))}
       </div>
       <p><CopyX size={16} />Duplicate blocked <span>SHA-256</span></p>
@@ -80,37 +81,18 @@ function CloseFriday() {
 }
 
 function DesktopFrames({ active, reduced, ready }: { active: number; reduced: boolean; ready: boolean }) {
-  // Avoid shipping desktop motion layers to phones or during the initial hero paint.
-  const [motion, setMotion] = useState<typeof import("motion/react").motion>();
-  useEffect(() => {
-    if (ready) void import("motion/react").then(module => setMotion(() => module.motion));
-  }, [ready]);
-
-  const transition = { duration: reduced ? 0 : .45, ease: EASE_OUT };
-  const visible = { opacity: 1, scale: 1, filter: "blur(0px)" };
-  const hidden = { opacity: 0, scale: reduced ? 1 : .98, filter: "blur(0px)" };
-  const outgoing = { ...hidden, filter: reduced ? "blur(0px)" : "blur(4px)" };
-
+  // Keep the loops mounted across steps. An invisible layer can still intersect the viewport.
   return (
     <div className={s.frame}>
       <span className={s.label}>Sample data</span>
-      {!motion ? <Collect /> : <>
-        <AnimatePresence initial={false} mode="popLayout">
-          {active !== 1 && (
-            <motion.div key={active} className={s.layer} role="group" aria-label={`Sample data: ${steps[active].title}`}
-              initial={hidden} animate={visible} exit={outgoing} transition={transition}
-              style={{ pointerEvents: "none" }}>
-              {active === 0 ? <Collect /> : <CloseFriday />}
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <motion.div className={s.layer} role="group" aria-label="Sample data: Review"
-          initial={false} animate={active === 1 ? visible : outgoing}
-          transition={active === 1 ? { ...transition, filter: { duration: 0 } } : transition}
-          inert={active !== 1} style={{ pointerEvents: active === 1 ? "auto" : "none" }}>
-          <Review reduced={reduced} ready={ready} active={active === 1} />
-        </motion.div>
-      </>}
+      {steps.map(({ title }, index) => (
+        <div key={title} className={s.layer} role="group" aria-label={`Sample data: ${title}`}
+          inert={active !== index}>
+          {index === 0 ? <Collect active={active === 0} />
+            : index === 1 ? <Review reduced={reduced} ready={ready} active={active === 1} />
+            : <CloseFriday />}
+        </div>
+      ))}
     </div>
   );
 }

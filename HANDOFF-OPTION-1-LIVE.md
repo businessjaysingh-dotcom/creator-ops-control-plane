@@ -592,3 +592,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Encoded 360x640 muted 24 fps four-second clips, all under 172,000 bytes. Serum and Renamed share the MP4 SHA-256 prefix 0f68cd5954e1. Vitest verifies all three copies. Raw downloads stayed in temporary storage. Mobile performance scored 99 on the first run and 100 on retest.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T50/`.
 - Continue with T51.
+
+## 2026-12-14 · T51
+
+- Replaced still tiles with four lazy video loops. Verified zero initial clip video requests, playback in view, paused clips offscreen and on hidden steps, and static posters for reduced motion. Desktop steps now crossfade using only opacity and transform. The two-column mobile grid preserves readable names.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T51/`.
+- Continue with T52.
