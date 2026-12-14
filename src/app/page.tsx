@@ -115,15 +115,19 @@ export default function LandingPage() {
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
-          <h2>Review your next clip in Cadence Ops</h2>
+          <h2>Run your next Friday close in Cadence Ops</h2>
+          <p className={s.intro}>Set up your workspace, load the sample data and walk one clip from upload to CSV.</p>
           <Actions />
         </section>
       </main>
       <footer className={s.wrap}>
-        <span>Built by Jay Singh</span>
-        <Link href="/submit">Submit clip</Link>
-        <Link href="/portal">Creator portal</Link>
-        <Link href="/login">Sign in</Link>
+        <div>Cadence Ops<span>Built by Jay Singh</span></div>
+        <nav aria-label="Footer">
+          <SectionLinks />
+          <Link href="/submit">Submit a clip</Link>
+          <Link href="/portal">Creator portal</Link>
+          <Link href="/login">Sign in</Link>
+        </nav>
       </footer>
     </Reveal>
   );

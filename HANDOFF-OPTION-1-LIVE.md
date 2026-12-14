@@ -213,3 +213,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Added Faq and its CSS module, shared landing metadata and `opengraph-image.tsx`. Updated page.tsx and the root description in layout.tsx. All five native details toggled by keyboard. The single server-rendered JSON-LD block matches all five answers. Schema.org validated the source snippet with zero errors and zero warnings. The generated PNG is 1200×630.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T9/`.
 - Next step is T10 under Jay’s batch approval.
+
+## 2026-12-14 · T10 Final CTA, footer and mobile pass
+
+- Updated the closing CTA, footer and responsive styles in page.tsx and landing.module.css. Removed obsolete chapter CSS and inset FAQ focus rings in Faq.module.css. Mobile uses the display token scaled to the viewport, with 24px heading margins and a 24px gap before the player.
+- Checked section order, footer links, 44px targets and heading wraps from 320 to 1440. No horizontal overflow. Mobile performance initially scored 96 with the poster as LCP. The first spacing and type adjustment restored 100 with 1.1s LCP.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T10/`.
+- Next step is T11 under Jay’s batch approval.
