@@ -179,3 +179,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright MCP verified both cues and all decisions, Reset, hover, focus, seeking and reduced motion at 1440 and 390. No video requests at 49% visibility, playback at 51%. At 1440×900 the buttons end at 779px and Reset at 831px. Reviewed all eight local captures in `screenshots-landing/T4/`.
 - Passed `npm test` (78/78) and `npm run build`. Desktop Lighthouse scored 100 in all four categories. Mobile performance initially scored 73, then 100, 97 and 100 on the final build. Other scores were 100 and layout shift was zero.
 - Wait for Jay’s go before starting T5.
+
+## 2026-12-14 · T5 integrations and comparison
+
+- Updated `src/app/page.tsx` and `src/app/landing.module.css` with five unboxed monochrome integration marks. Below 512px the names sit under the marks to keep all five in one row. Added `src/components/landing/BeforeAfter.tsx` and `BeforeAfter.module.css` with five comparison rows and visible labels for each stacked pair below 768px.
+- Playwright MCP visually checked 1440 and 390 on localhost. All ten cells matched the ticket, with 1px dividers and no overflow across ten widths from 320 to 1440. Reviewed eight local captures in `screenshots-landing/T5/`.
+- Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse scored 100 for performance, accessibility, best practices and SEO. CLS was 0 on mobile and 0.016 on desktop.
+- Wait for Jay’s go before starting T6.

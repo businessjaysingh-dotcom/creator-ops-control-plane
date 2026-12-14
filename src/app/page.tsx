@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, TriangleAlert, LockKeyhole } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
+import BeforeAfter from "@/components/landing/BeforeAfter";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
@@ -19,11 +20,11 @@ const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%201
 export const viewport = { themeColor: "#0B0D10", colorScheme: "dark" };
 
 const integrations = [
-  ["cloudflare", "Cloudflare R2", "Private video storage"],
-  ["discord", "Discord", "Creator feedback"],
-  ["airtable", "Airtable", "Review records"],
-  ["wise", "Wise", "Payout CSV"],
-  ["dots", "Dots", "Payout CSV"],
+  ["cloudflare", "Cloudflare R2"],
+  ["discord", "Discord"],
+  ["airtable", "Airtable"],
+  ["wise", "Wise"],
+  ["dots", "Dots"],
 ] as const;
 
 function SectionLinks() {
@@ -80,17 +81,15 @@ export default function LandingPage() {
           </div>
           <LandingHeroShowcase />
         </div>
-        <section id="stack" className={`${s.wrap} ${s.integrations}`}>
-          <h2>Integrations and exports</h2>
-          <ul>
-            {integrations.map(([mark, name, purpose]) => (
-              <li key={mark}>
-                <span><IntegrationMark name={mark} /></span>
-                <div><strong>{name}</strong><p>{purpose}</p></div>
-              </li>
+        <div id="stack" className={`${s.wrap} ${s.integrations}`}>
+          <p id="tools-label">Works with the tools you already use</p>
+          <ul aria-labelledby="tools-label">
+            {integrations.map(([mark, name]) => (
+              <li key={mark}><IntegrationMark name={mark} />{name}</li>
             ))}
           </ul>
-        </section>
+        </div>
+        <BeforeAfter className={s.wrap} />
         <section id="chapters" className={`${s.wrap} ${s.workflow}`}>
           {/* Temporary nav targets until the dedicated sections are in place. */}
           <h2 id="how">Which payouts make Friday’s CSV?</h2>
