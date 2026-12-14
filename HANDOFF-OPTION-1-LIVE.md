@@ -253,3 +253,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated motion.ts and Reveal.tsx. Verified the one-time 25% intersection threshold, 600ms reveal, 24px transform and 80ms stagger capped at 320ms. Hero stays visible and reduced motion showed no fade or translation.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T27/`.
 - Next step is T28 in this batch.
+
+## 2026-12-14 · T28 Header Polish, Active Section Highlight & Full-Height Phone Sheet
+
+- Updated page.tsx, landing.module.css, LandingMenu.tsx and new LandingNav.tsx. Verified 64/56px glass header, 8px threshold, 17px brand, 24px logo, 36px desktop pill, all three current anchors and focus rings. WebKit confirmed 844px modal height, scroll lock, Escape focus return and anchor navigation.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T28/`.
+- Next step is T29 in this batch.

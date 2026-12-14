@@ -1,43 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Menu } from "lucide-react";
-
-export function LandingHeader({ className, children }: { className: string; children: ReactNode }) {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return <header className={className} data-scrolled={scrolled}>{children}</header>;
-}
+import { useEffect, useRef, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { buttonStyle } from "./Ui";
+import s from "@/app/landing.module.css";
 
 export default function LandingMenu({ children }: { children: ReactNode }) {
-  const menu = useRef<HTMLDetailsElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 1024px)");
+    const close = () => { if (wide.matches) sheet.current?.close(); };
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+
   return (
-    <details ref={menu} className="relative lg:hidden"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector("summary")?.focus();
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}>
-      <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-[var(--radius-control)] hover:bg-[var(--surface-2)] [&::-webkit-details-marker]:hidden">
-        <Menu size={22} aria-hidden /><span className="sr-only">Menu</span>
-      </summary>
-      <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-3 grid w-56 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-2 [&_a]:rounded-[var(--radius-control)] [&_a]:p-3 [&_a:hover]:bg-[var(--surface-2)]"
-        onClick={() => { if (menu.current) menu.current.open = false; }}>
-        {children}
-        <Link href="/signup">Create workspace</Link>
-        <Link href="/submit">Submit a clip</Link>
-        <Link href="/portal">Creator portal</Link>
-      </nav>
-    </details>
+    <div className="lg:hidden">
+      <button ref={trigger} className={s.menuButton} aria-label="Menu" aria-haspopup="dialog"
+        onClick={() => sheet.current?.showModal()}>
+        <Menu size={22} aria-hidden />
+      </button>
+      <dialog ref={sheet} className={s.sheet} aria-label="Navigation"
+        onClose={() => trigger.current?.focus({ preventScroll: true })}>
+        <button className={s.menuButton} aria-label="Close menu" onClick={() => sheet.current?.close()}>
+          <X size={22} aria-hidden />
+        </button>
+        <nav aria-label="Mobile navigation" onClick={event => {
+          if ((event.target as Element).closest("a")) sheet.current?.close();
+        }}>
+          {children}
+          <Link href="/submit">Submit a clip</Link>
+          <Link href="/portal">Creator portal</Link>
+          <Link href="/signup" className={buttonStyle()}>Create workspace</Link>
+        </nav>
+      </dialog>
+    </div>
   );
 }

@@ -10,7 +10,8 @@ import { description, headline, themeColor, title } from "@/components/landing/m
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
-import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
+import LandingNav from "@/components/landing/LandingNav";
+import LandingMenu from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
 
@@ -71,22 +72,22 @@ export default function LandingPage() {
     <Reveal className={s.page}>
       <link rel="preload" as="image" href="/demo/sample.jpg" fetchPriority="high" />
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
-      <LandingHeader className={s.header}>
+      <LandingNav>
         <div className={s.wrap}>
           <Link href="/" className={s.brand} translate="no">
-            <Image src="/cadence.svg" alt="" width={28} height={28} />
+            <Image src="/cadence.svg" alt="" width={24} height={24} />
             Cadence Ops
           </Link>
-          <nav aria-label="Main" className="hidden gap-8 lg:flex">
+          <nav aria-label="Main" className={s.desktopLinks}>
             <SectionLinks />
           </nav>
-          <div className="flex items-center gap-2 sm:gap-6">
+          <div className={s.account}>
             <Link href="/login">Sign in</Link>
-            <div className="hidden sm:block"><Link href="/signup" className={buttonStyle()}>Create workspace</Link></div>
+            <div className={s.workspace}><Link href="/signup" className={buttonStyle()}>Create workspace</Link></div>
             <LandingMenu><SectionLinks /></LandingMenu>
           </div>
         </div>
-      </LandingHeader>
+      </LandingNav>
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
           <div className={s.heroCopy}>
