@@ -435,3 +435,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/components/AuthForm.tsx src/app/{login,signup}/page.tsx.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T15/`.
 - Next: T16 in Pack 2.
+
+## 2026-12-14 · T16 Creator submit page, mobile first
+
+- Reworked intake markup, metadata, demo visibility and invalid-link state. Upload, validation and submission logic unchanged. Checked unavailable intake and invalid link on localhost, plus configured upload and demo modes in isolated UI with no backend. No small inputs, small targets, label errors or overflow. Mobile Lighthouse accessibility 100. Best practices 96 pending T23 icon.
+- Files: src/components/CreatorSubmitForm.tsx src/app/submit/page.tsx.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes, 6 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T16/`.
+- Next: T17 in Pack 2.

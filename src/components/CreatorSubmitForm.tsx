@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import React, { useRef, useState } from "react";
 import { AlertIcon, ArrowRightIcon, CheckIcon, LockIcon, PlayFrameIcon } from "@/components/Icons";
@@ -25,6 +26,8 @@ export default function CreatorSubmitForm({
   agency?: string;
   uploads: boolean;
 }) {
+  const demo = useSearchParams().get("demo");
+  const showDemo = !configured || demo === "1";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -177,78 +180,57 @@ export default function CreatorSubmitForm({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[880px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" translate="no">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] font-mono text-[12px] font-bold tracking-tight text-white">
+    <div className="cr">
+      <header className="cr-safe-x sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 pt-[max(12px,env(safe-area-inset-top))] pb-3 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[880px] items-center justify-between gap-1 text-sm">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
+            <span className="grid size-8 place-items-center rounded-lg bg-[var(--btn-bg)] font-mono text-xs font-bold text-[var(--btn-text)]">
               CO
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-[15px] font-bold tracking-[-0.02em] text-[#0F172A]">
-                Cadence Ops
-              </span>
-              <span className="text-[12px] font-medium text-[#475569]">
-                Creator Intake
-              </span>
-            </div>
+            Cadence Ops
           </Link>
-
-          <div className="flex items-center gap-3">
-            <span
-              className={`rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold ${
-                configured
-                  ? "border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
-                  : "border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
-              }`}
-            >
-              {configured ? "Intake open" : "Intake unavailable"}
-            </span>
-            <Link
-              href="/app?view=qa"
-              className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
-            >
-              <span>Operator Queue</span>
-              <ArrowRightIcon className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs text-[var(--text-2)]">
+            {configured ? "Intake open" : "Intake unavailable"}
+          </span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[880px] px-4 py-8 sm:px-6">
+      <main className="cr-safe-x cr-safe-bottom mx-auto max-w-[912px] pt-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#0F172A]">
+            <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[var(--text)]">
               Submit a creator draft clip
             </h1>
-            <p className="mt-1.5 text-[14px] text-[#334155]">
+            <p className="mt-1.5 text-[14px] text-[var(--text-2)]">
               {uploads
-                ? "Drag and drop an MP4, MOV, or WebM clip (up to 250 MiB) or paste a Google Drive link, plus your script."
+                ? "Choose an MP4, MOV, or WebM clip (up to 250 MiB) or paste a Google Drive link, plus your script."
                 : "Paste your Google Drive or video link along with your script for QA review."}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => fillSample("clean")}
-              className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
-            >
-              Fill clean sample
-            </button>
-            <button
-              type="button"
-              onClick={() => fillSample("flagged")}
-              className="press-btn rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 text-[12px] font-semibold text-[#B45309] hover:border-[#B45309]"
-            >
-              Fill flagged sample
-            </button>
-          </div>
+          {showDemo && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => fillSample("clean")}
+                className="cr-btn-secondary px-3 text-xs"
+              >
+                Fill clean sample
+              </button>
+              <button
+                type="button"
+                onClick={() => fillSample("flagged")}
+                className="cr-btn-secondary px-3 text-xs"
+              >
+                Fill flagged sample
+              </button>
+            </div>
+          )}
         </div>
 
         {!configured && (
-          <div className="mb-6 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-[13px] text-[#78350F]">
-            <div className="flex items-center gap-2 font-semibold text-[#B45309]">
+          <div className="cr-card mb-6 p-4 text-sm text-[var(--text-2)]">
+            <div className="flex items-center gap-2 font-semibold text-[var(--text)]">
               <AlertIcon className="h-4 w-4" />
               <span>Intake is unavailable</span>
             </div>
@@ -259,24 +241,24 @@ export default function CreatorSubmitForm({
         )}
 
         {created && (
-          <div className="mb-6 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-5">
+          <div className="cr-card mb-6 p-5 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[15px] font-bold text-[#15803D]">
+              <div className="cr-pill-ok flex items-center gap-2">
                 <CheckIcon className="h-4 w-4" />
-                <span>Draft submitted for review</span>
+                <span>Received</span>
               </div>
-              <span className="font-mono text-[11px] text-[#166534]">
+              <span className="font-mono text-[11px] text-[var(--text-2)]">
                 ID: {created.submission.id}
               </span>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-2 text-[13px] text-[#14532D] sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-2 text-[13px] text-[var(--text-2)] sm:grid-cols-3">
               <div>
-                <span className="text-[#166534]">Clip: </span>
+                <span className="text-[var(--text-2)]">Clip: </span>
                 <strong>{created.submission.clipTitle}</strong>
               </div>
               <div>
-                <span className="text-[#166534]">Pre-QA Result: </span>
+                <span className="text-[var(--text-2)]">Pre-QA Result: </span>
                 <strong>
                   {created.submission.qaResult.passedCount}/
                   {created.submission.qaResult.totalChecks} Pass
@@ -286,7 +268,7 @@ export default function CreatorSubmitForm({
                 </strong>
               </div>
               <div>
-                <span className="text-[#166534]">
+                <span className="text-[var(--text-2)]">
                   {mode === "file" ? "Duplicate file" : "Duplicate link"}:{" "}
                 </span>
                 <strong>
@@ -296,13 +278,6 @@ export default function CreatorSubmitForm({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link
-                href="/app?view=qa"
-                className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1E40AF]"
-              >
-                <span>Review in Operator Queue</span>
-                <ArrowRightIcon className="h-3.5 w-3.5" />
-              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -313,7 +288,7 @@ export default function CreatorSubmitForm({
                   setClipTitle("");
                   setMode(uploads ? "file" : "link");
                 }}
-                className="text-[13px] font-semibold text-[#15803D] hover:underline"
+                className="cr-btn-secondary text-sm"
               >
                 Submit another clip
               </button>
@@ -324,7 +299,7 @@ export default function CreatorSubmitForm({
         {errorMsg && (
           <div
             role="alert"
-            className="mb-6 flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-[13px] font-medium text-[#B91C1C]"
+            className="cr-pill-danger mb-6 flex items-start gap-2 rounded-xl p-4"
           >
             <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
@@ -334,58 +309,48 @@ export default function CreatorSubmitForm({
         <form
           onSubmit={handleSubmit}
           hidden={Boolean(created)}
-          className="editorial-card bg-white p-6 sm:p-7"
+          className="cr-card p-4 sm:p-7"
         >
           {/* Prominent Draft Video Upload / Link Switcher */}
-          <fieldset disabled={submitting} className="mb-6 border-0 p-0">
+          <fieldset disabled={submitting} className="mb-6 min-w-0 border-0 p-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <legend className="text-[14px] font-semibold text-[#0F172A]">
+                <h2 className="text-[14px] font-semibold text-[var(--text)]">
                   1. Draft video *
-                </legend>
-                <p className="mt-0.5 text-[12px] text-[#475569]">
+                </h2>
+                <p className="mt-0.5 text-[12px] text-[var(--text-2)]">
                   {uploads
-                    ? "Private upload archives your file permanently (up to 250 MiB, MP4 / MOV / WebM)."
+                    ? "Upload a draft video (up to 250 MiB, MP4 / MOV / WebM)."
                     : "Direct file uploads are off for this workspace. Paste a shared HTTPS video link."}
                 </p>
               </div>
 
               {uploads && (
                 <div
-                  role="tablist"
+                  role="group"
                   aria-label="Video submission method"
-                  className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1"
+                  className="inline-flex w-full rounded-xl bg-[var(--bg)] p-1 sm:w-auto"
                 >
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={mode === "file"}
+                    aria-pressed={mode === "file"}
                     onClick={() => {
                       setMode("file");
                       setErrorMsg(null);
                     }}
-                    className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                      mode === "file"
-                        ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                        : "text-[#475569] hover:text-[#0F172A]"
-                    }`}
+                    className="min-h-11 grow rounded-lg px-2 text-xs font-semibold text-[var(--text-2)] aria-pressed:bg-[var(--surface-2)] aria-pressed:text-[var(--text)] sm:px-4"
                   >
                     Upload file
                   </button>
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={mode === "link"}
+                    aria-pressed={mode === "link"}
                     onClick={() => {
                       setMode("link");
                       setFile(null);
                       setErrorMsg(null);
                     }}
-                    className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                      mode === "link"
-                        ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                        : "text-[#475569] hover:text-[#0F172A]"
-                    }`}
+                    className="min-h-11 grow rounded-lg px-2 text-xs font-semibold text-[var(--text-2)] aria-pressed:bg-[var(--surface-2)] aria-pressed:text-[var(--text)] sm:px-4"
                   >
                     Google Drive / URL
                   </button>
@@ -411,37 +376,34 @@ export default function CreatorSubmitForm({
                   onClick={() => {
                     if (!submitting) fileInputRef.current?.click();
                   }}
-                  className={`cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                    dragActive
-                      ? "border-[#1D4ED8] bg-[#EFF6FF]"
-                      : file
-                      ? "border-[#BBF7D0] bg-[#F0FDF4]/60"
-                      : "border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#1D4ED8]/60 hover:bg-[#EFF6FF]/35"
+                  className={`min-h-[120px] cursor-pointer rounded-xl border border-dashed p-4 text-center focus-within:outline-2 focus-within:outline-[var(--focus)] sm:p-6 ${
+                    dragActive ? "border-[var(--focus)] bg-[var(--surface-2)]" : "border-[var(--border-control)] bg-[var(--bg)] hover:border-[var(--text-2)]"
                   }`}
                 >
                   <input
                     ref={fileInputRef}
                     key={created?.submission.id ?? "new"}
                     type="file"
+                    aria-label="Choose draft video"
                     accept={videoTypes.join(",")}
                     required={!file}
                     onChange={(e) => selectVideoFile(e.target.files?.[0] ?? null)}
-                    className="sr-only"
+                    className="sr-only text-base"
                   />
 
                   {file ? (
                     <div className="flex flex-col items-center gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#15803D] text-white">
+                      <span className="grid size-10 place-items-center rounded-full bg-[var(--surface-2)]">
                         <CheckIcon className="h-5 w-5" />
                       </span>
-                      <div className="text-[14px] font-semibold text-[#0F172A]">
+                      <div className="max-w-full break-all text-sm">
                         {file.name}
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-[#475569]">
-                        <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#E2E8F0]">
+                      <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-[var(--text-2)]">
+                        <span className="rounded bg-[var(--surface-2)] px-2 py-0.5 ring-1 ring-[var(--border)]">
                           {formatFileSize(file.size)} / 250 MiB max
                         </span>
-                        <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#E2E8F0]">
+                        <span className="rounded bg-[var(--surface-2)] px-2 py-0.5 ring-1 ring-[var(--border)]">
                           {file.type || "video"}
                         </span>
                       </div>
@@ -452,26 +414,26 @@ export default function CreatorSubmitForm({
                           setFile(null);
                           if (fileInputRef.current) fileInputRef.current.value = "";
                         }}
-                        className="mt-1 text-[12px] font-semibold text-[#1D4ED8] hover:underline"
+                        className="cr-btn-secondary text-sm"
                       >
                         Choose a different video
                       </button>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#1D4ED8] shadow-2xs">
+                      <span className="grid size-10 place-items-center rounded-xl bg-[var(--surface-2)]">
                         <PlayFrameIcon className="h-5 w-5" />
                       </span>
-                      <div className="text-[14px] font-semibold text-[#0F172A]">
-                        Drag and drop your draft video here, or{" "}
-                        <span className="text-[#1D4ED8] underline">browse files</span>
+                      <div className="text-[14px] font-semibold text-[var(--text)]">
+                        <span className="pointer-coarse:hidden">Drag and drop your draft video here, or <u>browse files</u></span>
+                        <span className="hidden pointer-coarse:inline">Tap to choose a video from Photos or Files</span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2 text-[12px] text-[#475569]">
+                      <div className="flex flex-wrap items-center justify-center gap-2 text-[12px] text-[var(--text-2)]">
                         <span>MP4, MOV, or WebM</span>
                         <span>·</span>
                         <span>Up to 250 MiB</span>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 text-[#15803D]">
+                        <span className="inline-flex items-center gap-1 text-[var(--text-2)]">
                           <LockIcon className="h-3 w-3" />
                           <span>Private agency storage</span>
                         </span>
@@ -480,7 +442,7 @@ export default function CreatorSubmitForm({
                   )}
                 </div>
 
-                <div className="mt-2 flex items-center justify-between text-[12px] text-[#475569]">
+                <div className="mt-2 flex flex-wrap items-center justify-between text-[12px] text-[var(--text-2)]">
                   <span>File too large or already on Google Drive?</span>
                   <button
                     type="button"
@@ -488,7 +450,7 @@ export default function CreatorSubmitForm({
                       setMode("link");
                       setFile(null);
                     }}
-                    className="font-semibold text-[#1D4ED8] hover:underline"
+                    className="min-h-11 font-semibold hover:underline"
                   >
                     Switch to Google Drive / URL link →
                   </button>
@@ -497,7 +459,7 @@ export default function CreatorSubmitForm({
             ) : (
               <div className="mt-3.5">
                 <label className="block">
-                  <span className="block text-[12px] font-semibold text-[#0F172A]">
+                  <span className="block text-sm font-medium text-[var(--text)]">
                     HTTPS video link (Google Drive, Frame.io, Loom, or TikTok) *
                   </span>
                   <input
@@ -507,19 +469,19 @@ export default function CreatorSubmitForm({
                     placeholder="https://drive.google.com/file/d/..."
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2.5 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
+                    className="cr-input mt-1.5 w-full"
                   />
                 </label>
                 {uploads && (
-                  <div className="mt-2 flex items-center justify-between text-[12px] text-[#475569]">
-                    <span>Prefer direct upload so links never expire?</span>
+                  <div className="mt-2 flex flex-wrap items-center justify-between text-[12px] text-[var(--text-2)]">
+                    <span>Prefer direct upload?</span>
                     <button
                       type="button"
                       onClick={() => {
                         setMode("file");
                         setVideoUrl("");
                       }}
-                      className="font-semibold text-[#1D4ED8] hover:underline"
+                      className="min-h-11 font-semibold hover:underline"
                     >
                       Switch to file upload →
                     </button>
@@ -530,41 +492,47 @@ export default function CreatorSubmitForm({
           </fieldset>
 
           {/* Step 2: Clip Details */}
-          <div className="border-t border-[#E2E8F0] pt-6">
-            <h2 className="mb-4 text-[14px] font-semibold text-[#0F172A]">
+          <div className="border-t border-[var(--border)] pt-6">
+            <h2 className="mb-4 text-[14px] font-semibold text-[var(--text)]">
               2. Creator &amp; clip details
             </h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Creator handle *
                 </span>
                 <input
                   type="text"
                   required
                   placeholder="@sofia.ugc"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={creatorHandle}
                   onChange={(e) => setCreatorHandle(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Posting / burner handle
                 </span>
                 <input
                   type="text"
                   placeholder="@sofia.macros"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={socialHandle}
                   onChange={(e) => setSocialHandle(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Client campaign *
                 </span>
                 <input
@@ -573,12 +541,12 @@ export default function CreatorSubmitForm({
                   placeholder="CalAI"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Brief reference
                 </span>
                 <input
@@ -586,12 +554,12 @@ export default function CreatorSubmitForm({
                   placeholder="Airtable Brief #CA-412"
                   value={briefRef}
                   onChange={(e) => setBriefRef(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
               <label className="block sm:col-span-2">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Clip title *
                 </span>
                 <input
@@ -600,31 +568,32 @@ export default function CreatorSubmitForm({
                   placeholder="CalAI · Hook Variant C"
                   value={clipTitle}
                   onChange={(e) => setClipTitle(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Duration (seconds)
                 </span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={3}
                   max={600}
                   value={durationSeconds}
                   onChange={(e) => setDurationSeconds(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-[14px] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 w-full"
                 />
               </label>
 
-              <div className="flex items-end text-[12px] text-[#475569]">
+              <div className="flex items-end text-[12px] text-[var(--text-2)]">
                 Pre-QA checks your spoken script below for restricted FTC / wellness claims before
                 posting.
               </div>
 
               <label className="block sm:col-span-2">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
+                <span className="block text-sm font-medium text-[var(--text)]">
                   Spoken hook / script transcript *
                 </span>
                 <textarea
@@ -633,7 +602,7 @@ export default function CreatorSubmitForm({
                   placeholder="Paste the spoken script or opening hook caption…"
                   value={transcriptSnippet}
                   onChange={(e) => setTranscriptSnippet(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-[13px] leading-[1.55] text-[#0F172A] focus:border-[#1D4ED8]"
+                  className="cr-input mt-1.5 min-h-[120px] w-full"
                 />
               </label>
             </div>
@@ -644,31 +613,34 @@ export default function CreatorSubmitForm({
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4"
+              className="mt-5 rounded-xl bg-[var(--bg)] p-4"
             >
-              <div className="flex items-center justify-between text-[12px] font-semibold text-[#1D4ED8]">
+              <div className="flex flex-wrap items-center justify-between text-[12px] font-semibold text-[var(--text)]">
                 <span>{stage || "Submitting…"}</span>
                 <span className="font-mono">{progressPct}%</span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
                 <div
-                  className="h-full rounded-full bg-[#1D4ED8] transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--text)]"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
-            <span className="text-[12px] text-[#475569]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+            <span className="text-[12px] text-[var(--text-2)]">
               {mode === "file"
                 ? "Keep this tab open until upload and SHA-256 verification finish."
                 : "Make sure link sharing is enabled so your agency can open the clip."}
             </span>
+            {mode === "file" && (
+              <span className="hidden text-xs text-[var(--text-2)] pointer-coarse:block">On iPhone, keep Safari open and the screen on until it finishes.</span>
+            )}
             <button
               type="submit"
               disabled={submitting || !configured}
-              className="press-btn inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+              className="cr-btn w-full text-sm sm:w-auto"
             >
               <span>{submitting ? stage || "Submitting…" : "Submit Draft Clip"}</span>
               {!submitting && <ArrowRightIcon className="h-4 w-4" />}
