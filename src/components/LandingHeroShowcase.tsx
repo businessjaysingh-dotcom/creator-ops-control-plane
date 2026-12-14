@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, Check, MessageCircle, RotateCcw, PanelsTopLeft } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import SamplePlayer, { cues, timecode, start, type Decision } from "./SamplePlayer";
 import { buttonStyle, Status } from "./Ui";
 import Tabs from "./Tabs";
@@ -12,6 +12,14 @@ import s from "./LandingHeroShowcase.module.css";
 const tabs = ["Review", "Friday payouts", "Creator portal"];
 
 export default function LandingHeroShowcase() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SampleWorkflow />
+    </MotionConfig>
+  );
+}
+
+function SampleWorkflow() {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
   const [activeCue, setActiveCue] = useState(0);
@@ -21,7 +29,7 @@ export default function LandingHeroShowcase() {
   const [posted, setPosted] = useState(false);
   const approved = decision === "Approved";
   const fix = decision === "Fix requested";
-  const status = <Status tone={approved ? "success" : fix ? "warning" : "neutral"}>{decision}</Status>;
+  const status = <Status tone={approved ? "success" : "neutral"}>{decision}</Status>;
   const payout = !approved ? "Excluded from batch" : !verified ? "Held" : posted ? "Ready for CSV" : "Eligible";
   const reason = fix ? "The creator needs to resubmit this clip." : !approved ? "Review the clip before adding it to a batch."
     : !verified ? "Missing W-9. This creator’s entire payout stays out of the CSV."
@@ -101,7 +109,7 @@ export default function LandingHeroShowcase() {
                 </div>
               </>}
               {i === 1 && <>
-                <Status tone={approved && verified ? "success" : "warning"}>{payout}</Status>
+                <Status tone={payout === "Eligible" ? "success" : payout === "Held" ? "warning" : "neutral"}>{payout}</Status>
                 <h3>Friday payouts</h3>
                 <p>{reason}</p>
                 <label>

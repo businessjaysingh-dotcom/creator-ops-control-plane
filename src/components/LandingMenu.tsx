@@ -20,7 +20,7 @@ export default function LandingMenu() {
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
         Menu <ChevronDown size={18} aria-hidden />
       </summary>
-      <nav aria-label="Mobile navigation" className="absolute right-0 top-full grid w-56 rounded-xl border border-[var(--border-slate)] bg-[var(--surface)] p-2 shadow-lg [&_a]:rounded-lg [&_a]:p-3 [&_a:hover]:bg-[var(--surface-muted)]"
+      <nav aria-label="Mobile navigation" className="absolute right-0 top-full grid w-56 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg [&_a]:rounded-lg [&_a]:p-3 [&_a:hover]:bg-[var(--surface-2)]"
         onClick={() => { if (menu.current) menu.current.open = false; }}>
         <Link href="/signup">Create workspace</Link>
         <a href="#chapters">How it works</a>

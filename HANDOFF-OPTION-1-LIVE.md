@@ -148,3 +148,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Captured and reviewed eight local production PNGs in `screenshots-landing/T0/`. Retook the 1024, 768 and 390 fold shots with a one-second wait for the video. Playwright MCP confirmed no horizontal overflow on the live page at all four widths.
 - `npm test` passed 78/78 and `npm run build` passed. Local Lighthouse scored 100 in all four requested categories on both devices. Mobile performance initially scored 73 and reached 100 on an isolated rerun.
 - Wait for Jay’s go before starting T1 (landing design tokens).
+
+## 2026-12-14 · T1 landing colors, Direction A
+
+- Updated the landing, UI, hero showcase and sample player CSS modules, plus `LandingHeroShowcase.tsx`, `SamplePlayer.tsx`, `LandingMenu.tsx` and `public/cadence.svg`. White primary buttons measure 17.66:1. Green marks Approved and Eligible. Amber marks Held.
+- Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse each scored 100 in performance, accessibility, best practices and SEO. Reviewed eight PNGs in `screenshots-landing/T1/`. Playwright MCP verified hover, keyboard focus and demo states at 1440 and 390. Safari overscroll stayed dark at both edges in iPhone 17e Simulator.
+- Before and after screenshots matched byte for byte at both widths for login, signup, submit and the signed-out app and portal redirects. Authenticated views were not exercised. No dependency or backend changes.
+- Wait for Jay’s go before starting T2.

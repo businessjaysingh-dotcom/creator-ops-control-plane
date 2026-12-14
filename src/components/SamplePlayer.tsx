@@ -79,7 +79,7 @@ export default function SamplePlayer({ video, decision, activeCue, onCue, onTime
         </span>
         <div className={s.controls}>
           {failed ? <p role="alert">Playback unavailable. Try again.</p> : cue && (
-            <div className={s.comment} role="status" data-state={decision}>
+            <div className={s.comment} role="status">
               <MessageCircle aria-hidden size={16} />
               <span><b>{timecode(cue.at)}</b> {decision}<br />{cue.comments[decision]}</span>
             </div>
@@ -87,7 +87,7 @@ export default function SamplePlayer({ video, decision, activeCue, onCue, onTime
           <div className={s.timeline}>
             <input type="range" min={0} max={duration} step={0.1} value={time}
               aria-label="Seek sample video" aria-valuetext={timecode(time)}
-              style={{background: `linear-gradient(to right, var(--accent) ${time / duration * 100}%, #84909d 0) center / 100% 4px no-repeat`}}
+              style={{background: `linear-gradient(to right, var(--btn-bg) ${time / duration * 100}%, var(--border-control) 0) center / 100% 4px no-repeat`}}
               onChange={(event) => {
                 const next = event.target.valueAsNumber;
                 if (video.current) video.current.currentTime = next;
