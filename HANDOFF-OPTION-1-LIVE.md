@@ -289,3 +289,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Added Statement.tsx and its CSS module. Updated page.tsx, landing and ProofStage styles and Reveal.tsx. Verified 48px integration spacing, 72px/40px headings and 600ms proof reveals with delays of 0/100/200ms. Mobile Performance was 87 during a busy run and 100 when retested in isolation.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T32/`.
 - Next step is T33 in this batch.
+
+## 2026-12-14 · T33 Sticky Scroll `How it works` Story
+
+- Replaced HowItWorks.tsx and its CSS with a scroll rail, selectable steps, sample intake strip, interactive review and CSV summary. Reveal.tsx skips the pinned track. Updated the landing easing token. Verified all three scroll states, the 200ms text and requested 280ms product motion, both decisions, and phone/reduced stacks. After mobile scores of 99 and 96, deferred review and filmstrip loading until approach, reducing first-load JS by 5 kB.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T33/`.
+- Next step is T34 in this batch.

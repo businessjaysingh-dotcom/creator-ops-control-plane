@@ -1,4 +1,17 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { Check, CopyX, FileSpreadsheet, Link2 } from "lucide-react";
+import dynamic from "next/dynamic";
+import type { Decision } from "../SamplePlayer";
+import { buttonStyle } from "../Ui";
+import { EASE_OUT } from "./motion";
 import s from "./HowItWorks.module.css";
+
+const SamplePlayer = dynamic(() => import("../SamplePlayer"), {
+  loading: () => <div className={s.poster} />,
+});
 
 const steps = [
   {
@@ -15,21 +28,131 @@ const steps = [
   },
 ];
 
+function Collect() {
+  return (
+    <div className={s.intake}>
+      <div className={s.link}><Link2 size={18} />Agency intake link<span>/submit</span></div>
+      <div className={s.film} aria-hidden="true">
+        {["Serum.mp4", "Morning.mp4", "Routine.mp4", "Renamed.mp4"].map(name => (
+          <div key={name}><i /><span>{name}</span></div>
+        ))}
+      </div>
+      <p><CopyX size={16} />Duplicate blocked <span>SHA-256</span></p>
+    </div>
+  );
+}
+
+function Review({ reduced, ready }: { reduced: boolean; ready: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [decision, setDecision] = useState<Decision>("Needs review");
+  function decide(next: Decision) {
+    video.current?.pause();
+    setDecision(next);
+  }
+  return (
+    <div className={s.review}>
+      {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced} /> : <div className={s.poster} />}
+      <div className={s.actions}>
+        <strong>Serum hook, take 2</strong>
+        <button className={buttonStyle()} onClick={() => decide("Approved")}>Approve</button>
+        <button className={buttonStyle("secondary")} onClick={() => decide("Fix requested")}>Request fix</button>
+        <span role="status">{decision === "Approved" && <><Check size={16} />Posted to Discord</>}</span>
+      </div>
+    </div>
+  );
+}
+
+function CloseFriday() {
+  return (
+    <div className={s.batch}>
+      <strong>Week of Dec 7</strong>
+      <div><span>Ready</span><b>$2,140</b></div>
+      <div><span>Held</span><b>$1,490</b></div>
+      <p>{["Wise.csv", "Dots.csv"].map(file => <span key={file}><FileSpreadsheet size={16} />{file}</span>)}</p>
+    </div>
+  );
+}
+
 export default function HowItWorks({ className }: { className: string }) {
+  const track = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLDivElement>(null);
+  const [reduced, setReduced] = useState(useReducedMotion());
+  const [ready, setReady] = useState(false);
+  const [stacked, setStacked] = useState(true);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 120px", "end end"] });
+
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setStacked(!desktop.matches);
+      setReduced(preference.matches);
+    };
+    sync();
+    desktop.addEventListener("change", sync);
+    preference.addEventListener("change", sync);
+    const approach = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setReady(true);
+      approach.disconnect();
+    }, { rootMargin: "640px 0px" });
+    if (track.current) approach.observe(track.current);
+    return () => {
+      approach.disconnect();
+      desktop.removeEventListener("change", sync);
+      preference.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", progress => {
+    if (fill.current) fill.current.style.transform = `scaleY(${progress})`;
+    setActive(Math.min(2, Math.floor(progress * 3)));
+  });
+
+  useLayoutEffect(() => {
+    if (stacked || !ready) return;
+    const frame = track.current?.querySelector<HTMLElement>(`[data-current=true] .${s.frame}`);
+    if (!frame) return;
+    const animation = animate(frame, {
+      transform: ["translateY(14px)", "none"], opacity: [0, 1],
+    }, { duration: 0.28, ease: EASE_OUT });
+    const clips = Array.from(frame.querySelectorAll(`.${s.film} > div`), (clip, i) =>
+      animate(clip, { opacity: [0, 1], transform: ["translateY(14px)", "none"] },
+        { duration: 0.28, delay: i * 0.07, ease: EASE_OUT }));
+    return () => { animation.cancel(); clips.forEach(clip => clip.cancel()); };
+  }, [active, stacked, ready]);
+
+  function select(index: number) {
+    const el = track.current;
+    if (!el) return;
+    const start = window.scrollY + el.getBoundingClientRect().top - 120;
+    window.scrollTo(0, start + (el.offsetHeight - innerHeight + 120) * (index + 0.5) / 3);
+  }
+
   return (
     <section id="how" className={`${className} ${s.section}`} aria-labelledby="how-title">
       <p className={s.eyebrow}>How it works</p>
       <h2 id="how-title">From upload to payout file in three steps</h2>
       <p className={s.lead}>Follow one clip from the creator&apos;s phone to Friday&apos;s CSV.</p>
-      <ol className={s.steps}>
-        {steps.map(({ title, body }, index) => (
-          <li key={title}>
-            <span className={s.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </li>
-        ))}
-      </ol>
+      <div className={s.track} ref={track} data-ready={ready} data-skip-reveal>
+        <div className={s.pin}>
+          <div className={s.rail} aria-hidden><div ref={fill} /></div>
+          {steps.map(({ title, body }, i) => (
+            <div key={title} className={s.step} data-current={i === active}>
+              <div className={s.copy}>
+                <h3><span>0{i + 1}</span>{title}</h3>
+                <p>{body}</p>
+                {!stacked && <button aria-label={title} aria-pressed={active === i} onClick={() => select(i)} />}
+              </div>
+              <div className={s.frame} role="group" aria-label={`Sample data: ${title}`}>
+                <span className={s.label}>Sample data</span>
+                {i === 0 ? <Collect /> : i === 1 ? <Review ready={ready} reduced={!!reduced} /> : <CloseFriday />}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
       <p className={s.note}>Cadence never moves money. You send payments in Wise or Dots.</p>
     </section>
   );

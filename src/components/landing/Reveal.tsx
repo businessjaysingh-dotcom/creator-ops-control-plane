@@ -42,6 +42,7 @@ export default function Reveal({ className, children }: { className: string; chi
 
     main.querySelectorAll(":scope > section, #stack").forEach(section => {
       Array.from(section.children).forEach((child, i) => {
+        if (child.hasAttribute("data-skip-reveal")) return;
         const items = child.matches("[data-reveal-list], ol, table")
           ? child.querySelectorAll("article, li, tbody tr") : [child];
         items.forEach((item, j) => {

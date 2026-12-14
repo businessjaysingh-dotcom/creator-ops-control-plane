@@ -56,6 +56,7 @@
   --space-12: 12px;
   --space-20: 20px;
   --space-40: 40px;
+  --ease-landing: cubic-bezier(.22, 1, .36, 1);
   --fs-caption: 12px;
   --fs-week: 16px;
   --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
