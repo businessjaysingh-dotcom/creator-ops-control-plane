@@ -201,3 +201,45 @@
 @media (max-width: 374px) {
   .integrations ul { gap: 12px; }
 }
+
+/* Center the recording stage in both the landscape take and the portrait crop. */
+:global(html):has(.page [data-recording]),
+:global(body):has(.page [data-recording]) { scrollbar-width: none; }
+:global(html):has(.page [data-recording])::-webkit-scrollbar,
+:global(body):has(.page [data-recording])::-webkit-scrollbar { display: none; }
+.page:has([data-recording]) .header { border-color: transparent; box-shadow: none; }
+.hero:has([data-recording]) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(calc(100svh - 64px), auto) auto;
+  padding-top: 0;
+}
+.hero:has([data-recording]) .heroCopy { order: 1; }
+.page [data-recording] [data-pressed] { transform: scale(.97); }
+.page [data-safe-guides] {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.page [data-safe-guides]::before,
+.page [data-safe-guides]::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--focus);
+}
+.page [data-safe-guides]::after {
+  width: min(100vw, calc(100vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  border-color: var(--text-muted);
+}
+
+@media (orientation: portrait) {
+  .hero [data-recording] {
+    width: clamp(252px, 100vw - 104px, 300px);
+    margin-bottom: 64px;
+  }
+}

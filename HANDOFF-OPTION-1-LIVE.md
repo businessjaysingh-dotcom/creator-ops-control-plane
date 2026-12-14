@@ -228,3 +228,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - An automated reader using Chromium's accessibility tree and macOS speech read the polite atomic status as Needs review, Approved, Fix requested, Needs review. This was not a manual VoiceOver session.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T11/`.
 - Next step is T12 under Jay’s batch approval.
+
+## 2026-12-14 · T12 Recording mode for the launch video
+
+- Added useRecordingMode.ts and updated LandingHeroShowcase.tsx, SamplePlayer.tsx and landing.module.css. In recording mode the card is centered above the hero copy for both crops. The script starts once the clip buffers, repeats every 8 seconds and holds Approved for the last 2 seconds. Reduced motion shows static Approved. No landing toaster is mounted.
+- Two takes started 10 seconds apart. Page loading differed by 160ms. From the poster cue, timed events matched within 4ms and the aligned takes matched visually. Verified the press, markers, comments, reset and Sample chip. The 1920×1080 portrait guide measures 607.5px. Guides require both flags. Ordinary reduced-motion fold and full-page screenshots match T11 byte for byte at 1440 and 390.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T12/`.
+- Stop after T12. Await Jay’s review before any further work.

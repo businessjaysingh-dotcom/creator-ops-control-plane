@@ -1,11 +1,12 @@
 "use client";
 
 import { MessageCircle, Pause, Play } from "lucide-react";
-import { AnimatePresence, animateMini as animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { AnimatePresence, animateMini as animate, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Status } from "./Ui";
 import Swap from "./landing/Swap";
 import { EASE_OUT } from "./landing/motion";
+import type { Phase } from "./landing/useRecordingMode";
 import s from "./SamplePlayer.module.css";
 
 export type Decision = "Needs review" | "Approved" | "Fix requested";
@@ -29,13 +30,13 @@ const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStar
 type PlayerProps = {
   video: RefObject<HTMLVideoElement | null>;
   decision: Decision;
+  phase?: Phase;
+  reduced: boolean;
 };
 
-export default function SamplePlayer({ video, decision }: PlayerProps) {
+export default function SamplePlayer({ video, decision, phase, reduced }: PlayerProps) {
   const card = useRef<HTMLDivElement>(null);
   const pausedByUser = useRef(false);
-  const initialPreference = useReducedMotion();
-  const [reduced, setReduced] = useState(initialPreference);
   const track = useRef<HTMLDivElement>(null);
   const progress = useMotionValue(0);
   useMotionValueEvent(progress, "change", value => {
@@ -45,7 +46,11 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  const cue = time < cues[1].at ? cues[0] : cues[1];
+  const recording = !!phase;
+  const showComment = phase !== "loading" && phase !== "poster" && phase !== "play";
+  const disclosure = recording ? phase === "disclosure" || decision === "Approved" : time >= cues[1].at;
+  const cue = disclosure ? cues[1] : cues[0];
+  const activeMarker = phase === "marker" ? cues[1].at : cue.at;
   const tone = decision === "Approved" ? "success" : decision === "Fix requested" ? "warning" : "neutral";
 
   useEffect(() => {
@@ -63,7 +68,7 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
   useEffect(() => {
     setMounted(true);
     const el = card.current;
-    if (!el) return;
+    if (!el || recording) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
@@ -74,20 +79,11 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-
-  // Keep the preference current if it changes while the page is open.
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(preference.matches);
-    sync();
-    preference.addEventListener("change", sync);
-    return () => preference.removeEventListener("change", sync);
-  }, []);
+  }, [recording]);
 
   useEffect(() => {
     const clip = video.current;
-    if (!clip || !card.current) return;
+    if (!mounted || recording || !clip || !card.current) return;
     if (reduced) clip.pause();
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio < 0.5) clip.pause();
@@ -98,7 +94,7 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
     }, { threshold: 0.5 });
     observer.observe(card.current);
     return () => observer.disconnect();
-  }, [video, reduced, decision]);
+  }, [video, reduced, decision, mounted, recording]);
 
   function seek(seconds: number) {
     const clip = video.current;
@@ -128,7 +124,8 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
 
   return (
     <div className={s.bezel} data-tone={tone} ref={card}>
-      <video ref={video} poster="/demo/sample.jpg" preload="none" playsInline muted loop
+      <video ref={video} poster="/demo/sample.jpg" preload={recording && !reduced ? "auto" : "none"} playsInline muted loop={!recording}
+        onEmptied={() => { setPlaying(false); setTime(0); progress.set(0); }}
         aria-label="Silent sample clip of a creator showing a skincare product"
         onTimeUpdate={({ currentTarget }) => {
           setTime(currentTarget.currentTime);
@@ -142,8 +139,8 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
       <div className={s.badges}>
         <span role="status" className="sr-only">{decision}</span>
         <div className={s.swap} aria-hidden="true">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <Swap key={decision} reduced={!!reduced} initial={mounted}>
+          <AnimatePresence key={showComment ? "active" : "intro"} mode="popLayout" initial={false}>
+            <Swap key={decision} reduced={reduced} initial={mounted}>
               <Status tone={tone}>{decision}</Status>
             </Swap>
           </AnimatePresence>
@@ -153,13 +150,13 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
       <div className={s.controls}>
         {failed ? <p role="alert">Playback unavailable. Try again.</p> : (
           <div className={s.swap}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <Swap key={cue.at + decision} comment reduced={!!reduced} initial={mounted}>
+            <AnimatePresence key={showComment ? "active" : "intro"} mode="popLayout" initial={false}>
+              {showComment && <Swap key={cue.at + decision} comment reduced={reduced} initial={mounted}>
                 <div className={s.comment}>
                   <MessageCircle aria-hidden size={16} />
                   <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
                 </div>
-              </Swap>
+              </Swap>}
             </AnimatePresence>
           </div>
         )}
@@ -167,7 +164,7 @@ export default function SamplePlayer({ video, decision }: PlayerProps) {
           {cues.map(({ at, label }) => (
             <button key={at} style={{left: `${at / duration * 100}%`}}
               title={`${timecode(at)} ${label}`} aria-label={`Jump to ${timecode(at)} ${label}`}
-              aria-pressed={cue.at === at} onClick={() => seek(at)}><span data-marker /></button>
+              aria-pressed={showComment && activeMarker === at} onClick={() => seek(at)}><span data-marker /></button>
           ))}
           <div ref={track} className={s.progress} aria-hidden="true"><span /></div>
           <input type="range" min={0} max={duration} step={0.1} value={time}
