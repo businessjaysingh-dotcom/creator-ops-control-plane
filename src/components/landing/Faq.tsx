@@ -32,7 +32,7 @@ export default function Faq({ className }: { className: string }) {
         <p className={s.eyebrow}>FAQ</p>
         <h2 id="faq-heading">Questions agency founders ask</h2>
       </div>
-      <div className={s.list}>
+      <div className={s.list} data-faq-list="">
         {questions.map(({ question, answer }) => (
           <details key={question}>
             <summary>{question}<ChevronDown aria-hidden size={18} /></summary>

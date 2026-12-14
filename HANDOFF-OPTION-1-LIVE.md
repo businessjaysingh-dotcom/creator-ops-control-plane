@@ -377,3 +377,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Shared the six sample payout lines across ProofStage and the new FinalBatchPreview. Verified desktop hover, focus, pause and resume, swipe snap through CSV at 390/375/320 and static totals with reduced motion.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T44/`.
 - Next step is T45 in this batch.
+
+## 2026-12-14 · T45 (`M4`). Staggered FAQ Entrance & Progressive CSS Scroll-Driven Reveal
+
+- Faq and Reveal stagger the five questions at 20% visibility. Both browsers reported 600 ms durations and 0/70/140/210/280 ms delays. The Works with label uses one CSS timeline in landing.module.css. Forced unsupported feature detection exercised the observer fallback in both engines, and reduced motion left all rows visible.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T45/`.
+- Next step is T46 in this batch.
