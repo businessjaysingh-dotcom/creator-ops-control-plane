@@ -28,10 +28,10 @@ export default function ConnectionDisconnectButton({
 
   if (confirmed) {
     return (
-      <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#B45309]">
+      <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--text-2)]">
         <span>
           To finish disconnecting, remove{" "}
-          <code className="rounded bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[11px]">
+          <code className="rounded bg-[var(--warning-soft)] px-1.5 py-0.5 font-mono text-[11px]">
             {envVarNames}
           </code>{" "}
           in Vercel and redeploy.
@@ -39,7 +39,7 @@ export default function ConnectionDisconnectButton({
         <button
           type="button"
           onClick={() => setConfirmed(false)}
-          className="font-semibold text-[#1D4ED8] hover:underline"
+          className="font-semibold text-[var(--text)] hover:underline"
         >
           Cancel
         </button>
@@ -52,14 +52,14 @@ export default function ConnectionDisconnectButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-[12px] font-medium text-[#475569] hover:text-[#B91C1C] hover:underline"
+        className="min-h-11 text-[12px] font-medium text-[var(--text-2)] hover:text-[var(--danger)] hover:underline"
       >
         Disconnect
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg)]/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby={`disconnect-${providerName}`}
@@ -67,33 +67,33 @@ export default function ConnectionDisconnectButton({
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="modal-enter w-full max-w-[440px] rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C]">
+          <div className="modal-enter max-h-[90dvh] w-full overflow-y-auto max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--danger-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger)]">
               <AlertIcon className="h-3.5 w-3.5" />
               <span>Confirm integration disconnect</span>
             </div>
 
             <h2
               id={`disconnect-${providerName}`}
-              className="mt-3 text-[18px] font-bold tracking-[-0.02em] text-[#0F172A]"
+              className="mt-3 text-[18px] font-bold tracking-[-0.02em] text-[var(--text)]"
             >
               Disconnect {providerName}?
             </h2>
 
-            <p className="mt-2 text-[13px] leading-[1.55] text-[#334155]">
+            <p className="mt-2 text-[13px] leading-[1.55] text-[var(--text-2)]">
               {consequence}
             </p>
 
-            <div className="mt-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] text-[#475569]">
+            <div className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[12px] text-[var(--text-2)]">
               Because credentials are stored server-side for security, confirming shows the exact
-              environment variable to remove in Vercel (<code className="font-mono text-[#0F172A]">{envVarNames}</code>).
+              environment variable to remove in Vercel (<code className="font-mono text-[var(--text)]">{envVarNames}</code>).
             </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-[13px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="cr-btn-secondary text-sm"
               >
                 Keep connected
               </button>
@@ -103,7 +103,7 @@ export default function ConnectionDisconnectButton({
                   setConfirmed(true);
                   setOpen(false);
                 }}
-                className="press-btn rounded-lg bg-[#B91C1C] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#991B1B]"
+                className="cr-btn bg-[var(--danger)] text-sm hover:brightness-110"
               >
                 Yes, disconnect
               </button>

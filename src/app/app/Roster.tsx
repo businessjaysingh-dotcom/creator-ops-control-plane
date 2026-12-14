@@ -32,18 +32,18 @@ export default async function Roster() {
       {/* Client Campaigns */}
       <section
         id="campaigns"
-        className="editorial-panel overflow-hidden bg-white scroll-mt-6"
+        className="cr-card overflow-clip scroll-mt-32"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
           <div>
-            <h2 className="text-[14px] font-semibold text-[#0F172A]">
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">
               Client campaigns &amp; payout rates
             </h2>
-            <p className="text-[12px] text-[#475569]">
+            <p className="text-[12px] text-[var(--text-2)]">
               Retainer budgets and per-clip rates used for weekly payouts and margin tracking.
             </p>
           </div>
-          <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#334155]">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs tabular-nums font-semibold text-[var(--text-2)]">
             {campaignList.length} campaign{campaignList.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -55,7 +55,7 @@ export default async function Roster() {
         {campaigns.error ? (
           <p
             role="alert"
-            className="border-t border-[#E2E8F0] px-5 py-4 text-[13px] font-medium text-[#B91C1C]"
+            className="border-t border-[var(--border)] px-5 py-4 text-[13px] font-medium text-[var(--danger)]"
           >
             Could not load campaigns right now.
           </p>
@@ -66,9 +66,9 @@ export default async function Roster() {
             ))}
           </div>
         ) : (
-          <div className="border-t border-[#E2E8F0] px-5 py-6 text-center text-[13px] text-[#475569]">
+          <div className="border-t border-[var(--border)] px-5 py-6 text-center text-[13px] text-[var(--text-2)]">
             No client campaigns yet. Click{" "}
-            <strong className="text-[#0F172A]">+ Add campaign</strong> above to set your first
+            <strong className="text-[var(--text)]">+ Add campaign</strong> above to set your first
             retainer and clip rate.
           </div>
         )}
@@ -77,19 +77,19 @@ export default async function Roster() {
       {/* Creators */}
       <section
         id="creators"
-        className="editorial-panel overflow-hidden bg-white scroll-mt-6"
+        className="cr-card overflow-clip scroll-mt-32"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
           <div>
-            <h2 className="text-[14px] font-semibold text-[#0F172A]">
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">
               Creator roster &amp; portal access
             </h2>
-            <p className="text-[12px] text-[#475569]">
+            <p className="text-[12px] text-[var(--text-2)]">
               Link drafts to creators here and control which confirmed email unlocks{" "}
               <code className="font-mono">/portal</code>.
             </p>
           </div>
-          <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#334155]">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs tabular-nums font-semibold text-[var(--text-2)]">
             {creatorList.length} creator{creatorList.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -101,7 +101,7 @@ export default async function Roster() {
         {creators.error ? (
           <p
             role="alert"
-            className="border-t border-[#E2E8F0] px-5 py-4 text-[13px] font-medium text-[#B91C1C]"
+            className="border-t border-[var(--border)] px-5 py-4 text-[13px] font-medium text-[var(--danger)]"
           >
             Could not load creators right now.
           </p>
@@ -112,9 +112,9 @@ export default async function Roster() {
             ))}
           </div>
         ) : (
-          <div className="border-t border-[#E2E8F0] px-5 py-6 text-center text-[13px] text-[#475569]">
+          <div className="border-t border-[var(--border)] px-5 py-6 text-center text-[13px] text-[var(--text-2)]">
             No creators in your roster yet. Click{" "}
-            <strong className="text-[#0F172A]">+ Add creator</strong> above so you can assign
+            <strong className="text-[var(--text)]">+ Add creator</strong> above so you can assign
             submitted drafts.
           </div>
         )}

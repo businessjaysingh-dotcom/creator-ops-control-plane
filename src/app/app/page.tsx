@@ -1,3 +1,4 @@
+import IntegrationMark from "@/components/IntegrationMark";
 import BatchClose from "@/components/BatchClose";
 import { intakePath } from "@/lib/intake";
 import Roster from "./Roster";
@@ -103,24 +104,24 @@ function deliveryStatusPill(status: string): { label: string; cls: string } {
   if (status === "delivered") {
     return {
       label: "Delivered",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      cls: "bg-[var(--surface-2)] text-[var(--text-2)]",
     };
   }
   if (status === "replayed") {
     return {
       label: "Replayed",
-      cls: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
+      cls: "bg-[var(--surface-2)] text-[var(--text-2)]",
     };
   }
   if (status === "failed") {
     return {
       label: "Failed",
-      cls: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+      cls: "cr-pill-danger",
     };
   }
   return {
     label: "Pending",
-    cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+    cls: "bg-[var(--surface-2)] text-[var(--text-2)]",
   };
 }
 
@@ -776,7 +777,7 @@ async function Campaigns({
   if (!clients.data.length) {
     if (edit) {
       return (
-        <div className="editorial-panel bg-white p-5 text-[13px] text-[#475569]">
+        <div className="cr-card bg-[var(--surface)] p-5 text-[13px] text-[var(--text-2)]">
           No client campaigns configured yet. Once a campaign is created, its monthly retainer, base
           rate, and streak bonus rules can be edited here.
         </div>
@@ -802,7 +803,7 @@ async function Campaigns({
 
   if (costs.count !== costs.data.length) {
     return (
-      <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-5 text-[13px] text-[#78350F]">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--warning-soft)] p-5 text-[13px] text-[var(--text-2)]">
         Incomplete ledger query returned. Client margins are temporarily unavailable.
       </div>
     );
@@ -829,11 +830,11 @@ async function Campaigns({
             : "0.0";
 
         return (
-          <article key={c.id} className="editorial-panel bg-white p-5">
+          <article key={c.id} className="cr-card min-h-14 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[#0F172A]">{c.client_name}</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--text)]">{c.client_name}</h3>
               {!edit && (
-                <span className="rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#15803D]">
+                <span className={`font-mono text-sm tabular-nums ${remaining < 0 ? "text-[var(--danger)]" : "text-[var(--text)]"}`}>
                   {marginPct}% margin
                 </span>
               )}
@@ -846,7 +847,7 @@ async function Campaigns({
               >
                 <input type="hidden" name="id" value={c.id} />
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-[#475569]">
+                  <span className="block font-mono text-xs text-[var(--text-muted)]">
                     Monthly retainer (cents)
                   </span>
                   <input
@@ -855,11 +856,11 @@ async function Campaigns({
                     min="0"
                     name="retainer"
                     defaultValue={c.monthly_retainer_cents}
-                    className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                    className="cr-input mt-1 block w-full font-mono tabular-nums"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-[#475569]">
+                  <span className="block font-mono text-xs text-[var(--text-muted)]">
                     Base clip rate (cents)
                   </span>
                   <input
@@ -868,11 +869,11 @@ async function Campaigns({
                     min="0"
                     name="base"
                     defaultValue={c.base_rate_cents}
-                    className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                    className="cr-input mt-1 block w-full font-mono tabular-nums"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-medium text-[#475569]">
+                  <span className="block font-mono text-xs text-[var(--text-muted)]">
                     Streak bonus (cents)
                   </span>
                   <input
@@ -881,37 +882,37 @@ async function Campaigns({
                     min="0"
                     name="bonus"
                     defaultValue={c.streak_bonus_cents}
-                    className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                    className="cr-input mt-1 block w-full font-mono tabular-nums"
                   />
                 </label>
                 <button
                   type="submit"
-                  className="press-btn rounded-lg bg-[#1D4ED8] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                  className="cr-btn text-sm"
                 >
                   Save rates
                 </button>
               </form>
             ) : (
-              <div className="mt-3.5 grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-3.5 sm:grid-cols-3">
+              <div className="mt-3.5 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-3.5 sm:grid-cols-3">
                 <div>
-                  <div className="text-[11px] font-medium text-[#475569]">Monthly retainer</div>
-                  <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[#0F172A]">
+                  <div className="font-mono text-xs text-[var(--text-muted)]">Monthly retainer</div>
+                  <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[var(--text)]">
                     {money(c.monthly_retainer_cents)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-[#475569]">
+                  <div className="font-mono text-xs text-[var(--text-muted)]">
                     Linked ledger costs (since {start.toISOString().slice(0, 10)} UTC)
                   </div>
-                  <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[#334155]">
+                  <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[var(--text-2)]">
                     {money(cost)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-[#475569]">
+                  <div className="font-mono text-xs text-[var(--text-muted)]">
                     Remaining this month
                   </div>
-                  <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[#15803D]">
+                  <div className={`mt-1 font-mono tabular-nums ${remaining < 0 ? "text-[var(--danger)]" : "text-[var(--text)]"}`}>
                     {money(remaining)}
                   </div>
                 </div>
@@ -968,15 +969,25 @@ async function Posts({
   return (
     <div className="space-y-3.5">
       {data.map((post) => (
-        <article key={post.id} className="editorial-panel bg-white p-5">
+        <article key={post.id} className="cr-card min-h-14 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">
+              <h2 className="text-[15px] font-semibold text-[var(--text)]">
                 {post.social_accounts?.handle ?? "Unassigned handle"} ·{" "}
                 {post.campaigns?.client_name ?? "Unassigned campaign"}
               </h2>
-              <p className="mt-0.5 font-mono text-[12px] text-[#475569]">
-                Status: {post.status.replaceAll("_", " ")} · Added {post.created_at.slice(0, 10)}
+              <p className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+                <span className={post.status === "hold_for_audit" ? "cr-pill-held" : post.status === "missing_or_privated" ? "cr-pill-danger" : ""}>
+                  {post.status.replaceAll("_", " ")}
+                </span>
+                {spark && post.spark_expires_at && (
+                  Date.parse(post.spark_expires_at) <= Date.now()
+                    ? <span className="cr-pill-danger">Expired</span>
+                    : Date.parse(post.spark_expires_at) <= Date.now() + 7 * 86400000
+                      ? <span className="cr-pill-held">Expires within 7 days</span>
+                      : null
+                )}
+                Added {post.created_at.slice(0, 10)}
               </p>
             </div>
             {post.post_url?.startsWith("https://") && (
@@ -984,7 +995,7 @@ async function Posts({
                 href={post.post_url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                className="cr-btn-secondary text-sm"
               >
                 Open post ↗
               </a>
@@ -993,21 +1004,21 @@ async function Posts({
 
           {spark && (
             <form
-              className="mt-4 flex flex-wrap items-end gap-3 border-t border-[#E2E8F0] pt-4"
+              className="mt-4 flex flex-wrap items-end gap-3 border-t border-[var(--border)] pt-4"
               action={renewSpark}
             >
               <input type="hidden" name="id" value={post.id} />
-              <label className="block">
-                <span className="block text-[11px] font-medium text-[#475569]">Spark code</span>
+              <label className="block min-w-0 grow">
+                <span className="block font-mono text-xs text-[var(--text-muted)]">Spark code</span>
                 <input
                   name="code"
                   required
                   defaultValue={post.spark_code}
-                  className="mt-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[12px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                  className="cr-input mt-1 block w-full font-mono tabular-nums"
                 />
               </label>
-              <label className="block">
-                <span className="block text-[11px] font-medium text-[#475569]">
+              <label className="block min-w-0 grow">
+                <span className="block font-mono text-xs text-[var(--text-muted)]">
                   Expires (UTC)
                 </span>
                 <input
@@ -1015,12 +1026,12 @@ async function Posts({
                   name="expiry"
                   required
                   defaultValue={post.spark_expires_at?.slice(0, 10)}
-                  className="mt-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[12px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
+                  className="cr-input mt-1 block w-full font-mono tabular-nums"
                 />
               </label>
               <button
                 type="submit"
-                className="press-btn rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                className="cr-btn text-sm"
               >
                 Update code
               </button>
@@ -1065,32 +1076,26 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
       {/* Integration connection cards */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {providers.map((p) => (
-          <div key={p.key} className="editorial-panel bg-white p-5">
-            <div className="flex items-start justify-between gap-2">
+          <div key={p.key} className="cr-card min-w-0 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      p.configured ? "bg-[#15803D]" : "bg-[#B45309]"
-                    }`}
-                  />
-                  <h2 className="text-[14px] font-semibold text-[#0F172A]">{p.name}</h2>
+                  <IntegrationMark name={p.key} />
+                  <h2 className="text-[14px] font-semibold text-[var(--text)]">{p.name}</h2>
                 </div>
-                <p className="mt-1 text-[12px] leading-[1.5] text-[#475569]">{p.role}</p>
+                <p className="mt-1 text-[12px] leading-[1.5] text-[var(--text-2)]">{p.role}</p>
               </div>
-              <span
-                className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                  p.configured
-                    ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
-                    : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
-                }`}
-              >
-                {p.configured ? "Connected" : "Not configured"}
-              </span>
+              {!p.configured ? (
+                <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">Not set up</span>
+              ) : logs.find(log => log.provider === p.key)?.status === "failed" ? (
+                <span className="cr-pill-danger">Failing</span>
+              ) : (
+                <span className="cr-pill-ok">Connected</span>
+              )}
             </div>
 
-            <div className="mt-3.5 border-t border-[#E2E8F0] pt-3 text-[11px] text-[#475569]">
-              <div className="font-mono text-[#0F172A]">{p.scope}</div>
+            <div className="mt-3.5 border-t border-[var(--border)] pt-3 text-[11px] text-[var(--text-2)]">
+              <div className="font-mono text-[var(--text)]">{p.scope}</div>
               {!p.configured && (
                 <p className="mt-1">
                   {agency
@@ -1109,7 +1114,7 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
                   >
                     <button
                       type="submit"
-                      className="press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                      className="cr-btn-secondary text-sm"
                     >
                       <RefreshIcon className="h-3.5 w-3.5" />
                       <span>Send test event</span>
@@ -1123,36 +1128,50 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
                   />
                 </>
               ) : (
-                <span className="text-[12px] text-[#475569]">Waiting for credentials</span>
+                <span className="text-[12px] text-[var(--text-2)]">Waiting for credentials</span>
               )}
             </div>
           </div>
         ))}
+        <div className="cr-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold">viral.app</h2>
+            <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">No live connection</span>
+          </div>
+          <Link className="cr-btn-secondary mt-4 text-sm" href="/app?view=watch">View watchlist</Link>
+        </div>
+        <div className="cr-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold">Wise / Dots CSV</h2>
+            <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">File export</span>
+          </div>
+          <Link className="cr-btn-secondary mt-4 text-sm" href="/app?view=payouts">Open Friday close</Link>
+        </div>
       </div>
 
       {/* Scannable Event Delivery Log */}
-      <div className="editorial-panel overflow-hidden bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+      <div className="cr-card overflow-hidden bg-[var(--surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
           <div>
-            <h2 className="text-[14px] font-semibold text-[#0F172A]">Event delivery log</h2>
-            <p className="text-[12px] text-[#475569]">
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">Event delivery log</h2>
+            <p className="text-[12px] text-[var(--text-2)]">
               Every Discord message and Airtable sync records its HTTP status, timing, and safe
               manual retry link.
             </p>
           </div>
-          <span className="font-mono text-[11px] text-[#475569]">
+          <span className="font-mono text-[11px] text-[var(--text-2)]">
             {logs.length} event{logs.length === 1 ? "" : "s"}
           </span>
         </div>
 
         {error ? (
-          <div className="p-5 text-[13px] font-medium text-[#B91C1C]">
+          <div className="p-5 text-[13px] font-medium text-[var(--danger)]">
             Unable to load delivery logs right now.
           </div>
         ) : !logs.length ? (
           <div className="px-6 py-8 text-center">
-            <h3 className="text-[14px] font-semibold text-[#0F172A]">No deliveries recorded yet</h3>
-            <p className="mx-auto mt-1 max-w-[440px] text-[13px] text-[#475569]">
+            <h3 className="text-[14px] font-semibold text-[var(--text)]">No deliveries recorded yet</h3>
+            <p className="mx-auto mt-1 max-w-[440px] text-[13px] text-[var(--text-2)]">
               Click &ldquo;Send test event&rdquo; above or review a draft in Daily QA &amp; Radar to
               see live HTTP responses logged here.
             </p>
@@ -1161,7 +1180,7 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
                 <form action={loadSampleData}>
                   <button
                     type="submit"
-                    className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                    className="cr-btn-secondary text-sm"
                   >
                     Load sample data
                   </button>
@@ -1170,7 +1189,7 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-[var(--border)]">
             {logs.map((l) => {
               const pill = deliveryStatusPill(l.status);
               const baseEvent = cleanEventName(l.eventType);
@@ -1196,33 +1215,33 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
                         <span>{pill.label}</span>
                       </span>
 
-                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F172A]">
+                      <span className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
                         HTTP {l.httpStatus}
                       </span>
 
-                      <span className="font-mono text-[12px] font-semibold text-[#0F172A]">
+                      <span className="font-mono text-[12px] font-semibold text-[var(--text)]">
                         {l.provider} · {baseEvent}
                       </span>
 
-                      <span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#475569]">
+                      <span className="rounded-md bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-2)]">
                         Attempt {l.attempt}
                       </span>
                     </div>
 
-                    <p className="mt-1.5 text-[13px] leading-[1.45] text-[#334155]">{l.summary}</p>
+                    <p className="mt-1.5 text-[13px] leading-[1.45] text-[var(--text-2)]">{l.summary}</p>
 
                     {hint && (
-                      <div className="mt-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#991B1B]">
+                      <div className="mt-2 rounded-lg border border-[var(--border)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] text-[var(--danger)]">
                         <strong className="font-semibold">How to fix: </strong>
                         {hint}
                       </div>
                     )}
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#475569]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--text-2)]">
                       <span>{l.timestampLabel}</span>
                       <span>{l.latencyMs} ms</span>
                       {l.nextRetryLabel && (
-                        <span className="text-[#B45309]">
+                        <span className="text-[var(--text-2)]">
                           Next suggested retry: {l.nextRetryLabel}
                         </span>
                       )}
@@ -1241,7 +1260,7 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
                       >
                         <button
                           type="submit"
-                          className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                          className="cr-btn text-sm"
                         >
                           <RefreshIcon className="h-3.5 w-3.5" />
                           <span>Retry</span>
@@ -1259,8 +1278,8 @@ async function Connections({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) 
       {/* Campaign payout rules */}
       <div className="space-y-3">
         <div>
-          <h2 className="text-[15px] font-semibold text-[#0F172A]">Campaign payout rules</h2>
-          <p className="text-[12px] text-[#475569]">
+          <h2 className="text-[15px] font-semibold text-[var(--text)]">Campaign payout rules</h2>
+          <p className="text-[12px] text-[var(--text-2)]">
             Update monthly retainers, base clip rates, and streak bonuses per client campaign.
           </p>
         </div>

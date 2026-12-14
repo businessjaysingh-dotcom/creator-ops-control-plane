@@ -456,3 +456,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/{app/page.tsx,workspace.css} src/components/{WorkspaceHeader,CopyIntakeLinkBar,OnboardingChecklist,OperatorAction}.tsx.
 - Acceptance in ticket order: 1 Yes for QA and shell, other page.tsx views scoped to T19/T20, 2 Yes, 3 Yes in fixture, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T18/`.
 - Next: T19 in Pack 2.
+
+## 2026-12-14 · T19 Roster, connections and campaign screens
+
+- Dark roster, client margin, connections, Spark expiry and watchlist views. Native dialog, explicit focus wrap, Escape and focus restoration verified. Isolated samples at five widths had no overflow. Before/after figures $5,000.00 retainer, $1,900.00 costs, $3,100.00 remaining, 62.0%. No live viral.app status source, so its card points to Watchlist and does not claim a connection. Existing IntegrationMark used unchanged. Authenticated verification skipped without test state.
+- Files: src/app/app/{page,Roster}.tsx src/components/{RecordEditor,ConnectionDisconnectButton}.tsx.
+- Acceptance in ticket order: 1 Yes in scope, 2 Yes, 3 Yes, 4 Yes in isolated sample. Passed 78/78 tests and production build. Local results in `screenshots-app/T19/`.
+- Next: T20 in Pack 2.

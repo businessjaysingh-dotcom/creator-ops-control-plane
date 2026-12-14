@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 import { saveRecord } from "@/app/app/roster-actions";
 import { AlertIcon, CheckIcon } from "@/components/Icons";
 
@@ -36,22 +36,25 @@ function w9Badge(status: string): { label: string; cls: string } {
   if (status === "verified") {
     return {
       label: "W-9 verified",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      cls: "cr-pill-ok",
     };
   }
   if (status === "pending") {
     return {
       label: "W-9 pending",
-      cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+      cls: "cr-pill-held",
     };
   }
   return {
     label: "W-9 missing",
-    cls: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+    cls: "cr-pill-held",
   };
 }
 
 export default function RecordEditor(props: Props) {
+  const opener = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const label = "block font-mono text-xs text-[var(--text-muted)] sm:sr-only";
   const [result, action, busy] = useActionState(saveRecord, {
     ok: false,
     message: "",
@@ -73,247 +76,241 @@ export default function RecordEditor(props: Props) {
   );
 
   return (
-    <details
-      className={
-        isNew
-          ? "rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 open:border-solid open:border-[#1D4ED8]/40 open:bg-white"
-          : "border-t border-[#E2E8F0] px-5 py-3.5 transition-colors hover:bg-[#F8FAFC]/70 open:bg-[#F8FAFC]/50"
-      }
-    >
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-[13px]">
-        {isNew ? (
-          <span className="font-semibold text-[#1D4ED8]">+ Add {item}</span>
-        ) : creator ? (
+    <>
+      <button type="button" aria-haspopup="dialog" ref={opener} onClick={() => dialog.current?.showModal()}
+        className={isNew ? "cr-btn-secondary text-sm" : "flex min-h-14 w-full flex-col items-start gap-4 border-t border-[var(--border)] p-5 text-left text-sm hover:bg-[var(--surface-2)] sm:flex-row sm:items-center sm:justify-between"}>
+        {isNew ? `+ Add ${item}` : (
           <>
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="font-semibold text-[#0F172A]">
-                {creator.display_name}
-              </span>
-              <span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#334155]">
-                {creator.handle}
-              </span>
-              <span className="text-[12px] text-[#475569]">{creator.email}</span>
-            </div>
-            <div className="flex items-center gap-2.5">
+            <span className="grid min-w-0 grow gap-3 sm:grid-cols-3">
+              {creator && <>
+                <span><span className={label}>Creator</span>{creator.display_name}</span>
+                <span><span className={label}>Handle</span>{creator.handle}</span>
+                <span><span className={label}>Portal email</span>{creator.email}</span>
+              </>}
+              {campaign && <>
+                <span className="sm:col-span-3"><span className={label}>Client</span>{campaign.client_name}</span>
+                <span className="font-mono tabular-nums"><span className={label}>Monthly retainer</span>{formatDollarsFromCents(campaign.monthly_retainer_cents)}/mo</span>
+                <span className="font-mono tabular-nums"><span className={label}>Base rate</span>{formatDollarsFromCents(campaign.base_rate_cents)}/clip</span>
+                <span className="font-mono tabular-nums"><span className={label}>Streak bonus</span>{formatDollarsFromCents(campaign.streak_bonus_cents)} streak</span>
+              </>}
+            </span>
+            {creator && <span className={w9Badge(creator.w9_status).cls}>{w9Badge(creator.w9_status).label}</span>}
+            <span className="font-medium">Edit</span>
+          </>
+        )}
+      </button>
+      <dialog
+        onKeyDown={event => {
+          if (event.key !== "Tab") return;
+          const fields = event.currentTarget.querySelectorAll<HTMLElement>(
+            "button:enabled, input:enabled:not([type=hidden]), select:enabled",
+          );
+          const first = fields[0];
+          const last = fields[fields.length - 1];
+          if (event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }}
+        ref={dialog} onClose={() => opener.current?.focus()} aria-label={`${isNew ? "Add" : "Edit"} ${item}`}
+        className="cr-card cr-safe-bottom m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-[600px] overflow-y-auto overscroll-contain rounded-2xl p-5 text-[var(--text)] backdrop:bg-[var(--bg)]/80">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">{isNew ? "Add" : "Edit"} {item}</h2>
+          <button type="button" className="cr-btn-secondary text-sm" onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+        <form action={action} className="mt-4 border-t border-[var(--border)] pt-4">
+          <input type="hidden" name="kind" value={props.kind} />
+          {props.record && (
+            <input type="hidden" name="id" value={props.record.id} />
+          )}
+
+          <fieldset
+            disabled={busy}
+            className="grid min-w-0 gap-4 border-0 p-0 text-[13px] text-[var(--text-2)] sm:grid-cols-2"
+          >
+            {props.kind === "creator" ? (
+              <>
+                <label className="block">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">
+                    Display name *
+                  </span>
+                  <input
+                    required
+                    name="display_name"
+                    maxLength={120}
+                    placeholder="Sofia Alvarez"
+                    defaultValue={creator?.display_name}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">
+                    Creator handle *
+                  </span>
+                  <input
+                    required
+                    name="handle"
+                    maxLength={80}
+                    placeholder="@sofia.ugc"
+                    defaultValue={creator?.handle}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">
+                    Portal email *
+                  </span>
+                  <input
+                    required
+                    name="email"
+                    type="email"
+                    maxLength={254}
+                    placeholder="creator@email.com"
+                    defaultValue={creator?.email}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">
+                    W-9 / tax status
+                  </span>
+                  <select
+                    className="cr-input mt-1.5 block w-full"
+                    name="w9_status"
+                    defaultValue={creator?.w9_status ?? "missing"}
+                  >
+                    <option value="missing">Missing (blocks payout)</option>
+                    <option value="pending">Pending review</option>
+                    <option value="verified">Verified (ready for payout)</option>
+                  </select>
+                </label>
+
+                <label className="block text-[12px] font-semibold">
+                  Payout provider
+                  <select className="cr-input mt-1.5 block w-full" name="payout_rail" defaultValue={creator?.payout_rail ?? "wise"}>
+                    <option value="wise">Wise</option><option value="dots">Dots</option>
+                    <option value="paypal">PayPal (manual)</option><option value="trolley">Trolley (manual)</option>
+                  </select>
+                </label>
+                <p className="text-[12px] text-[var(--text-2)] sm:col-span-2">
+                  Only the confirmed owner of this email address can view this creator&apos;s drafts
+                  and earnings in <code className="font-mono">/portal</code>. The same email receives the payout. Double-check spelling
+                  before saving.
+                </p>
+              </>
+            ) : (
+              <>
+                <label className="block sm:col-span-2">
+                  <span className="block text-[12px] font-semibold text-[var(--text)]">
+                    Client name *
+                  </span>
+                  <input
+                    required
+                    name="client_name"
+                    maxLength={120}
+                    placeholder="CalAI"
+                    defaultValue={campaign?.client_name}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
+                    <span>Monthly retainer (cents) *</span>
+                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
+                      = {formatDollarsFromCents(retainerVal)}
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    name="monthly_retainer_cents"
+                    value={retainerVal}
+                    onChange={(e) => setRetainerVal(e.target.value)}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
+                    <span>Base rate per clip (cents) *</span>
+                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
+                      = {formatDollarsFromCents(baseVal)}
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    name="base_rate_cents"
+                    value={baseVal}
+                    onChange={(e) => setBaseVal(e.target.value)}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                </label>
+
+                <label className="block sm:col-span-2">
+                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
+                    <span>21-day streak bonus (cents) *</span>
+                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
+                      = {formatDollarsFromCents(bonusVal)}
+                    </span>
+                  </span>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    name="streak_bonus_cents"
+                    value={bonusVal}
+                    onChange={(e) => setBonusVal(e.target.value)}
+                    className="cr-input mt-1.5 block w-full"
+                  />
+                  <span className="mt-1 block text-[11px] text-[var(--text-2)]">
+                    Stored as exact integer cents (for example, 1000 = $10.00) so payouts never lose
+                    precision.
+                  </span>
+                </label>
+              </>
+            )}
+          </fieldset>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={busy}
+              className="cr-btn text-sm"
+            >
+              {busy ? "Saving…" : isNew ? `Save ${item}` : `Update ${item}`}
+            </button>
+
+            {result.message && (
               <span
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                  w9Badge(creator.w9_status).cls
+                role={result.ok ? "status" : "alert"}
+                className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
+                  result.ok ? "text-[var(--text)]" : "text-[var(--danger)]"
                 }`}
               >
-                {w9Badge(creator.w9_status).label}
+                {result.ok ? (
+                  <CheckIcon className="h-3.5 w-3.5" />
+                ) : (
+                  <AlertIcon className="h-3.5 w-3.5" />
+                )}
+                <span>{result.message}</span>
               </span>
-              <span className="text-[12px] font-semibold text-[#1D4ED8]">Edit</span>
-            </div>
-          </>
-        ) : campaign ? (
-          <>
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className="font-semibold text-[#0F172A]">
-                {campaign.client_name}
-              </span>
-              <span className="font-mono text-[12px] tabular-nums text-[#475569]">
-                {formatDollarsFromCents(campaign.monthly_retainer_cents)}/mo ·{" "}
-                {formatDollarsFromCents(campaign.base_rate_cents)}/clip ·{" "}
-                {formatDollarsFromCents(campaign.streak_bonus_cents)} streak
-              </span>
-            </div>
-            <span className="text-[12px] font-semibold text-[#1D4ED8]">Edit</span>
-          </>
-        ) : null}
-      </summary>
-
-      <form action={action} className="mt-4 border-t border-[#E2E8F0] pt-4">
-        <input type="hidden" name="kind" value={props.kind} />
-        {props.record && (
-          <input type="hidden" name="id" value={props.record.id} />
-        )}
-
-        <fieldset
-          disabled={busy}
-          className="grid gap-4 border-0 p-0 text-[13px] text-[#334155] sm:grid-cols-2"
-        >
-          {props.kind === "creator" ? (
-            <>
-              <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
-                  Display name *
-                </span>
-                <input
-                  required
-                  name="display_name"
-                  maxLength={120}
-                  placeholder="Sofia Alvarez"
-                  defaultValue={creator?.display_name}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
-                  Creator handle *
-                </span>
-                <input
-                  required
-                  name="handle"
-                  maxLength={80}
-                  placeholder="@sofia.ugc"
-                  defaultValue={creator?.handle}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
-                  Portal email *
-                </span>
-                <input
-                  required
-                  name="email"
-                  type="email"
-                  maxLength={254}
-                  placeholder="creator@email.com"
-                  defaultValue={creator?.email}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
-                  W-9 / tax status
-                </span>
-                <select
-                  className="mt-1.5 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                  name="w9_status"
-                  defaultValue={creator?.w9_status ?? "missing"}
-                >
-                  <option value="missing">Missing (blocks payout)</option>
-                  <option value="pending">Pending review</option>
-                  <option value="verified">Verified (ready for payout)</option>
-                </select>
-              </label>
-
-              <label className="block text-[12px] font-semibold">
-                Payout provider
-                <select className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-sm" name="payout_rail" defaultValue={creator?.payout_rail ?? "wise"}>
-                  <option value="wise">Wise</option><option value="dots">Dots</option>
-                  <option value="paypal">PayPal (manual)</option><option value="trolley">Trolley (manual)</option>
-                </select>
-              </label>
-              <p className="text-[12px] text-[#475569] sm:col-span-2">
-                Only the confirmed owner of this email address can view this creator&apos;s drafts
-                and earnings in <code className="font-mono">/portal</code>. The same email receives the payout. Double-check spelling
-                before saving.
-              </p>
-            </>
-          ) : (
-            <>
-              <label className="block sm:col-span-2">
-                <span className="block text-[12px] font-semibold text-[#0F172A]">
-                  Client name *
-                </span>
-                <input
-                  required
-                  name="client_name"
-                  maxLength={120}
-                  placeholder="CalAI"
-                  defaultValue={campaign?.client_name}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="flex items-center justify-between text-[12px] font-semibold text-[#0F172A]">
-                  <span>Monthly retainer (cents) *</span>
-                  <span className="font-mono text-[11px] font-semibold text-[#15803D]">
-                    = {formatDollarsFromCents(retainerVal)}
-                  </span>
-                </span>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  max="2147483647"
-                  step="1"
-                  name="monthly_retainer_cents"
-                  value={retainerVal}
-                  onChange={(e) => setRetainerVal(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="flex items-center justify-between text-[12px] font-semibold text-[#0F172A]">
-                  <span>Base rate per clip (cents) *</span>
-                  <span className="font-mono text-[11px] font-semibold text-[#15803D]">
-                    = {formatDollarsFromCents(baseVal)}
-                  </span>
-                </span>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  max="2147483647"
-                  step="1"
-                  name="base_rate_cents"
-                  value={baseVal}
-                  onChange={(e) => setBaseVal(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-              </label>
-
-              <label className="block sm:col-span-2">
-                <span className="flex items-center justify-between text-[12px] font-semibold text-[#0F172A]">
-                  <span>21-day streak bonus (cents) *</span>
-                  <span className="font-mono text-[11px] font-semibold text-[#15803D]">
-                    = {formatDollarsFromCents(bonusVal)}
-                  </span>
-                </span>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  max="2147483647"
-                  step="1"
-                  name="streak_bonus_cents"
-                  value={bonusVal}
-                  onChange={(e) => setBonusVal(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8]"
-                />
-                <span className="mt-1 block text-[11px] text-[#475569]">
-                  Stored as exact integer cents (for example, 1000 = $10.00) so payouts never lose
-                  precision.
-                </span>
-              </label>
-            </>
-          )}
-        </fieldset>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={busy}
-            className="press-btn rounded-lg bg-[#1D4ED8] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
-          >
-            {busy ? "Saving…" : isNew ? `Save ${item}` : `Update ${item}`}
-          </button>
-
-          {result.message && (
-            <span
-              role={result.ok ? "status" : "alert"}
-              className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
-                result.ok ? "text-[#15803D]" : "text-[#B91C1C]"
-              }`}
-            >
-              {result.ok ? (
-                <CheckIcon className="h-3.5 w-3.5" />
-              ) : (
-                <AlertIcon className="h-3.5 w-3.5" />
-              )}
-              <span>{result.message}</span>
-            </span>
-          )}
-        </div>
-      </form>
-    </details>
+            )}
+          </div>
+        </form>
+      </dialog>
+    </>
   );
 }
