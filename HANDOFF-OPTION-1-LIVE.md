@@ -477,3 +477,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/portal/page.tsx.
 - Acceptance in ticket order: 1 Yes, 2 Yes in isolated preview, 3 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T21/`.
 - Next: T22 in Pack 2.
+
+## 2026-12-14 · T22 Security headers
+
+- Verified six headers and no x-powered-by on /submit. No resource violations on /, /login, /signup or /submit. R2 uses the specified wildcard. WebKit warns that report-only has no report-to destination and has no effect there. No endpoint invented. Picked sample.mp4 without submission on both iPhones in a configured form fixture under the same policy. Signed-in CSP checks unavailable.
+- Files: next.config.ts.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T22/`.
+- Next: T23 in Pack 2.
