@@ -11,6 +11,38 @@
 - Keep the Coolors-verified WCAG AA/AAA `60-30-10` Clean White + Slate + Deep Cobalt (`#1D4ED8`) design system and non-decorative sans `H1 -> H2 -> P` typography across `/`, `/submit`, `/app`, and `/portal`.
 - Never send external outreach, emails, or DMs automatically.
 
+## Landing screenshots
+
+For each landing ticket, capture the fold and full page at all four sizes. Replace `T0` in the paths below with the current ticket ID. Keep the PNGs local and out of Git.
+
+Install Chromium once from the repo root.
+
+```sh
+npx -y playwright@latest install chromium
+```
+
+Build and start the production server on port 3000.
+
+```sh
+npm run build && npm run start
+```
+
+Once the server is ready, run these commands from the repo root in a second terminal.
+
+```sh
+mkdir -p screenshots-landing/T0
+npx -y playwright@latest screenshot --viewport-size=1440,900 http://localhost:3000/ screenshots-landing/T0/fold-1440.png
+npx -y playwright@latest screenshot --viewport-size=1440,900 --full-page http://localhost:3000/ screenshots-landing/T0/full-1440.png
+npx -y playwright@latest screenshot --viewport-size=1024,768 http://localhost:3000/ screenshots-landing/T0/fold-1024.png
+npx -y playwright@latest screenshot --viewport-size=1024,768 --full-page http://localhost:3000/ screenshots-landing/T0/full-1024.png
+npx -y playwright@latest screenshot --viewport-size=768,1024 http://localhost:3000/ screenshots-landing/T0/fold-768.png
+npx -y playwright@latest screenshot --viewport-size=768,1024 --full-page http://localhost:3000/ screenshots-landing/T0/full-768.png
+npx -y playwright@latest screenshot --viewport-size=390,844 http://localhost:3000/ screenshots-landing/T0/fold-390.png
+npx -y playwright@latest screenshot --viewport-size=390,844 --full-page http://localhost:3000/ screenshots-landing/T0/full-390.png
+```
+
+Inspect all eight PNGs. If the player is blank, rerun the affected command with `--wait-for-timeout=1000` before the URL so the video frame has time to load. Stop the server with Ctrl+C in the first terminal.
+
 ## Session End (Mandatory)
 1. Run `npm test` and `npm run build` and confirm both pass cleanly.
 2. Update `HANDOFF-OPTION-1-LIVE.md` with what changed, current test/build status, and the exact next milestone step.

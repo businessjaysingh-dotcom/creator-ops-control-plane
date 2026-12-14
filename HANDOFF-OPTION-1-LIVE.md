@@ -141,3 +141,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Added a shared header and favicon SVG on the landing route, inline integration marks and refined Geist typography. Only lucide-react, motion and sonner were added as direct dependencies. Sonner is reserved for later screens. Motion uses a 180 ms shared indicator and panel entry with reduced motion support.
 - Local production verification passed `npm test` (78/78) and `npm run build`. Inspected Chrome screenshots at 1440×900, 1024×768, 768×1024, 700×900 and 390×844. Document width matched each viewport. The video fills the bezel without sidebars. Checked playback, both cue controls, keyboard seeking and tabs, reset, reduced motion, both decisions, W-9 holds and portal outcomes. Night text on Mint measured 11.01:1. Login, signup and submit retained their light theme. Signed-out app and portal redirected to login.
 - No changes to backend, SQL, protected playback, intake or authenticated screens. Next step is Jay’s visual approval of Screen 1. Keep Screen 2 (Daily QA & Radar) paused.
+
+## 2026-12-14 · T0 landing screenshots
+
+- Documented the Playwright commands in `AGENTS.md` and ignored `screenshots-landing/` in `.gitignore`. No application or package changes.
+- Captured and reviewed eight local production PNGs in `screenshots-landing/T0/`. Retook the 1024, 768 and 390 fold shots with a one-second wait for the video. Playwright MCP confirmed no horizontal overflow on the live page at all four widths.
+- `npm test` passed 78/78 and `npm run build` passed. Local Lighthouse scored 100 in all four requested categories on both devices. Mobile performance initially scored 73 and reached 100 on an isolated rerun.
+- Wait for Jay’s go before starting T1 (landing design tokens).
