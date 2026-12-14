@@ -79,10 +79,10 @@ export default function OperatorAction({
           role={notice?.tone === "error" ? "alert" : "status"}
           className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
             busy
-              ? "text-[#475569]"
+              ? "text-[var(--text-2)]"
               : notice?.tone === "error"
-              ? "text-[#B91C1C]"
-              : "text-[#15803D]"
+              ? "text-[var(--danger)]"
+              : "text-[var(--text)]"
           }`}
         >
           {!busy && notice?.tone === "error" && (

@@ -449,3 +449,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/{error.tsx,global-error.tsx,not-found.tsx,app/loading.tsx,portal/loading.tsx}.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T17/`.
 - Next: T18 in Pack 2.
+
+## 2026-12-14 · T18 Workspace shell and QA queue
+
+- Dark workspace shell, onboarding, QA, status and empty states. page.tsx diff ignoring whitespace +111/-205, replacing duplicate sign-out controls with WorkspaceHeader using the same signOut action. Query chains, payloads, endpoints, form names and hidden inputs matched. No test state, localhost redirects to login. Isolated QA and empty-state fixtures passed on five profiles. Phone nav scrolled 172px with page width fixed at 390. Desktop sign-out is 36px by spec. Isolated WebKit reported native video placard warnings. Private playback unverified. Optional toast omitted.
+- Files: src/app/{app/page.tsx,workspace.css} src/components/{WorkspaceHeader,CopyIntakeLinkBar,OnboardingChecklist,OperatorAction}.tsx.
+- Acceptance in ticket order: 1 Yes for QA and shell, other page.tsx views scoped to T19/T20, 2 Yes, 3 Yes in fixture, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T18/`.
+- Next: T19 in Pack 2.

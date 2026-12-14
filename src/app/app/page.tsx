@@ -2,7 +2,8 @@ import BatchClose from "@/components/BatchClose";
 import { intakePath } from "@/lib/intake";
 import Roster from "./Roster";
 import Link from "next/link";
-import { money } from "@/components/WorkspaceHeader";
+import "../workspace.css";
+import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
 import OperatorAction from "@/components/OperatorAction";
 import ConnectionDisconnectButton from "@/components/ConnectionDisconnectButton";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
@@ -28,7 +29,6 @@ import {
   assignClip,
   loadSampleData,
   renewSpark,
-  signOut,
   updateCampaign,
 } from "./actions";
 
@@ -78,24 +78,24 @@ function formatQaStatus(status: string): { label: string; cls: string } {
   if (status === "approved") {
     return {
       label: "Approved",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      cls: "cr-pill-ok",
     };
   }
   if (status === "revision_requested") {
     return {
       label: "Fix requested",
-      cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+      cls: "cr-pill-held",
     };
   }
   if (status === "rejected_duplicate") {
     return {
       label: "Rejected duplicate",
-      cls: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+      cls: "cr-pill-danger",
     };
   }
   return {
     label: "Pending QA",
-    cls: "border-[#CBD5E1] bg-[#F8FAFC] text-[#334155]",
+      cls: "rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs text-[var(--text-2)]",
   };
 }
 
@@ -167,12 +167,13 @@ function EmptyStateCard({
   showSampleLoader: boolean;
 }) {
   return (
-    <div className="editorial-panel bg-white px-6 py-10 text-center">
+    <div className="cr-card p-6 text-center">
       <div className="mx-auto max-w-[460px]">
-        <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#0F172A]">
+        <LedgerIcon className="mx-auto mb-3 size-6 text-[var(--text-2)]" />
+        <h2 className="text-lg font-semibold">
           {title}
         </h2>
-        <p className="mt-1.5 text-[13px] leading-[1.55] text-[#475569]">
+        <p className="mt-2 text-[15px] text-[var(--text-2)]">
           {description}
         </p>
 
@@ -180,7 +181,7 @@ function EmptyStateCard({
           {primaryHref && primaryLabel && (
             <Link
               href={primaryHref}
-              className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1E40AF]"
+              className="cr-btn text-sm"
             >
               <span>{primaryLabel}</span>
               <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -191,7 +192,7 @@ function EmptyStateCard({
             <form action={loadSampleData}>
               <button
                 type="submit"
-                className="press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-[13px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                className="cr-btn-secondary text-sm"
               >
                 <span>Load sample data</span>
               </button>
@@ -224,7 +225,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
 
   if (queue.error) {
     return (
-      <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-5 text-[13px] font-medium text-[#B91C1C]">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--danger-soft)] p-5 text-[13px] font-medium text-[var(--danger)]">
         Unable to load submissions right now. Refresh or check your database connection.
       </div>
     );
@@ -244,16 +245,16 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-[12px] text-[#475569]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-[12px] text-[var(--text-2)]">
         <span>
-          Showing latest <strong className="text-[#0F172A]">{queue.clips.length}</strong> drafts.
+          Showing latest <strong className="text-[var(--text)]">{queue.clips.length}</strong> drafts.
           Decisions save to Supabase
           {agency && env.discordConfigured && ", post feedback to Discord"}
           {agency && env.airtableConfigured && ", and sync rows to Airtable"}.
         </span>
         <Link
           href={intakePath(orgId)}
-          className="font-semibold text-[#1D4ED8] hover:underline"
+          className="font-semibold text-[var(--text)] hover:underline"
         >
           + New submission
         </Link>
@@ -266,34 +267,34 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
         const hasPrivateVideo = Boolean(c.videoUrl?.startsWith("r2://"));
 
         return (
-          <article key={c.id} className="editorial-panel overflow-hidden bg-white p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+          <article key={c.id} className="cr-card min-w-0 p-4 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3.5">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#0F172A]">
+                  <h2 className="text-lg font-semibold">
                     {c.clipTitle}
                   </h2>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}
+                    className={badge.cls}
                   >
                     {badge.label}
                   </span>
                   {hasPrivateVideo ? (
-                    <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1D4ED8]">
+                    <span className="text-xs text-[var(--text-2)]">
                       Private R2 Video
                     </span>
                   ) : (
-                    <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#475569]">
+                    <span className="text-xs text-[var(--text-2)]">
                       External Link
                     </span>
                   )}
                   {c.isDuplicateHash && (
-                    <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#B91C1C]">
+                    <span className="cr-pill-danger">
                       Duplicate
                     </span>
                   )}
                 </div>
-                <p className="mt-1 font-mono text-[12px] text-[#475569]">
+                <p className="mt-1 font-mono text-[12px] text-[var(--text-2)]">
                   {c.creatorHandle} · {c.clientName} · {c.briefRef} · {c.durationLabel}
                 </p>
               </div>
@@ -304,7 +305,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                     href={c.videoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                    className="cr-btn-secondary"
                   >
                     Open video ↗
                   </a>
@@ -314,7 +315,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                     href={c.proof}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-1.5 text-[#15803D] hover:border-[#15803D]"
+                    className="cr-btn-secondary"
                   >
                     Analytics proof ↗
                   </a>
@@ -323,7 +324,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
             </div>
 
             {c.isDuplicateHash && c.duplicateMatchRef && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#B91C1C]">
+              <div className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] font-medium text-[var(--danger)]">
                 <AlertIcon className="h-3.5 w-3.5 shrink-0" />
                 <span>{c.duplicateMatchRef}</span>
               </div>
@@ -338,14 +339,14 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
             >
               {/* Crisp Private Inline Video Player Stage (when uploaded to R2) */}
               {hasPrivateVideo && (
-                <div className="flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] lg:col-span-5">
-                  <div className="flex items-center justify-between border-b border-[#E2E8F0] px-3.5 py-2 font-mono text-[11px] text-[#475569]">
-                    <span className="font-semibold text-[#0F172A]">Inline Review Player</span>
+                <div className="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)] lg:col-span-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 font-mono text-xs">
+                    <span className="font-semibold text-[var(--text)]">Inline Review Player</span>
                     <span>SHA:{c.videoSha256.slice(0, 8)}</span>
                   </div>
-                  <div className="flex flex-1 items-center justify-center bg-[#0F172A] p-3">
+                  <div className="grid place-items-center bg-[var(--bg)]">
                     <video
-                      className="max-h-[420px] w-full rounded-lg bg-black object-contain"
+                      className="aspect-[9/16] w-full max-w-[39.375dvh] bg-[var(--bg)] object-contain"
                       controls
                       playsInline
                       preload="metadata"
@@ -353,13 +354,13 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                       aria-label={c.clipTitle}
                     />
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-white px-3.5 py-2 text-[11px] text-[#475569]">
+                  <div className="flex flex-wrap items-center justify-between px-3 text-xs text-[var(--text-2)]">
                     <span>Authenticated org-scoped playback</span>
                     <a
                       href={"/api/videos/" + c.id}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-[#1D4ED8] hover:underline"
+                      className="font-semibold text-[var(--text)] hover:underline"
                     >
                       Open full tab ↗
                     </a>
@@ -385,13 +386,13 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                   {/* Transcript & QA checks */}
                   <details
                     open={hasFlags || hasPrivateVideo}
-                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5"
                   >
-                    <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
+                    <summary className="cursor-pointer text-[12px] font-semibold text-[var(--text)]">
                       Transcript &amp; QA checks ({c.qaResult.passedCount}/{c.qaResult.totalChecks}{" "}
                       pass)
                     </summary>
-                    <p className="mt-2 text-[13px] leading-[1.5] text-[#334155]">
+                    <p className="mt-2 text-[13px] leading-[1.5] text-[var(--text-2)]">
                       &ldquo;{c.transcriptSnippet}&rdquo;
                     </p>
                     {c.qaResult.checks.length > 0 && (
@@ -401,20 +402,20 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                             key={check.title}
                             className={`flex items-start justify-between gap-2 rounded-lg border px-2.5 py-2 text-[12px] ${
                               check.status === "flag"
-                                ? "border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]"
-                                : "border-[#E2E8F0] bg-white text-[#334155]"
+                                ? "border-[var(--border)] bg-[var(--danger-soft)] text-[var(--text)]"
+                                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)]"
                             }`}
                           >
                             <div>
-                              <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
+                              <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
                                 {check.timestamp}
                               </span>{" "}
-                              <span className="font-semibold text-[#0F172A]">{check.title}:</span>{" "}
+                              <span className="font-semibold text-[var(--text)]">{check.title}:</span>{" "}
                               <span>{check.detail}</span>
                             </div>
                             <span
                               className={`shrink-0 font-mono text-[10px] font-semibold uppercase ${
-                                check.status === "flag" ? "text-[#B45309]" : "text-[#15803D]"
+                                  check.status === "flag" ? "text-[var(--danger)]" : "text-[var(--text-2)]"
                               }`}
                             >
                               {check.status}
@@ -428,9 +429,9 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                   {/* Payout assignment */}
                   <details
                     open={!isAssigned}
-                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5"
                   >
-                    <summary className="cursor-pointer text-[12px] font-semibold text-[#0F172A]">
+                    <summary className="cursor-pointer text-[12px] font-semibold text-[var(--text)]">
                       {isAssigned
                         ? "Payout assignment (linked)"
                         : "Assign creator and campaign for Friday payouts"}
@@ -439,48 +440,54 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                       {creators.data.length && clients.data.length ? (
                         <form
                           action={assignClip}
-                          className="flex flex-wrap items-center gap-2"
+                          className="flex flex-wrap items-end gap-2"
                         >
                           <input type="hidden" name="clip" value={c.id} />
-                          <select
-                            required
-                            aria-label="Creator"
-                            name="creator"
-                            defaultValue={c.creatorId}
-                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
-                          >
-                            <option value="">Select creator…</option>
-                            {creators.data.map((r) => (
-                              <option key={r.id} value={r.id}>
-                                {r.handle}
-                              </option>
-                            ))}
-                          </select>
-                          <select
-                            required
-                            aria-label="Campaign"
-                            name="campaign"
-                            defaultValue={c.campaignId ?? ""}
-                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
-                          >
-                            <option value="">Select campaign…</option>
-                            {clients.data.map((r) => (
-                              <option key={r.id} value={r.id}>
-                                {r.client_name}
-                              </option>
-                            ))}
-                          </select>
+                          <label className="block min-w-0 grow text-xs text-[var(--text-2)]">
+                            Creator
+                            <select
+                              required
+                              aria-label="Creator"
+                              name="creator"
+                              defaultValue={c.creatorId}
+                              className="cr-input block w-full"
+                            >
+                              <option value="">Select creator…</option>
+                              {creators.data.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.handle}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="block min-w-0 grow text-xs text-[var(--text-2)]">
+                            Campaign
+                            <select
+                              required
+                              aria-label="Campaign"
+                              name="campaign"
+                              defaultValue={c.campaignId ?? ""}
+                              className="cr-input block w-full"
+                            >
+                              <option value="">Select campaign…</option>
+                              {clients.data.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.client_name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
                           <button
                             type="submit"
-                            className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                            className="cr-btn-secondary text-xs"
                           >
                             Save link
                           </button>
                         </form>
                       ) : (
-                        <p className="text-[12px] text-[#475569]">
+                        <p className="text-[12px] text-[var(--text-2)]">
                           <Link
-                            className="font-semibold text-[#1D4ED8] underline"
+                            className="font-semibold text-[var(--text)] underline"
                             href="/app?view=roster"
                           >
                             Add a creator and campaign
@@ -493,7 +500,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                 </div>
 
                 {/* Operator feedback & decision controls */}
-                <div className="border-t border-[#E2E8F0] pt-3.5">
+                <div className="border-t border-[var(--border)] pt-3.5">
                   <OperatorAction
                     endpoint="qa/feedback"
                     payload={{
@@ -502,23 +509,26 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                       clipTitle: c.clipTitle,
                     }}
                   >
-                    <textarea
-                      required
-                      minLength={4}
-                      maxLength={1200}
-                      rows={2}
-                      name="message"
-                      aria-label="Review feedback"
-                      placeholder="Write plain feedback for the creator (sent to Discord and logged to Airtable)…"
-                      defaultValue={c.reviewNote ?? c.qaResult.suggestedDiscordReply ?? ""}
-                      className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-[13px] leading-[1.5] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
-                    />
+                    <label className="block w-full min-w-0 text-xs text-[var(--text-2)]">
+                      Review feedback
+                      <textarea
+                        required
+                        minLength={4}
+                        maxLength={1200}
+                        rows={2}
+                        name="message"
+                        aria-label="Review feedback"
+                        placeholder="Write plain feedback for the creator (sent to Discord and logged to Airtable)…"
+                        defaultValue={c.reviewNote ?? c.qaResult.suggestedDiscordReply ?? ""}
+                        className="cr-input block w-full"
+                      />
+                    </label>
                     <div className="flex w-full flex-wrap items-center gap-2">
                       <button
                         type="submit"
                         name="action"
                         value="approve"
-                        className="press-btn rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                        className="cr-btn text-sm"
                       >
                         Approve
                       </button>
@@ -526,7 +536,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                         type="submit"
                         name="action"
                         value="request_fix"
-                        className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#B45309] hover:text-[#B45309]"
+                        className="cr-btn-secondary text-sm"
                       >
                         Request fix
                       </button>
@@ -534,7 +544,7 @@ async function Queue({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                         type="submit"
                         name="action"
                         value="reject_duplicate"
-                        className="press-btn ml-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12px] font-medium text-[#475569] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                        className="cr-btn-secondary text-xs"
                       >
                         Reject duplicate
                       </button>
@@ -1339,335 +1349,231 @@ export default async function AppPage({
   const rosterTotal = (creatorCount.count ?? 0) + (campaignsCount.count ?? 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:flex-row">
-      {/* Linear-style Dimmed Left Sidebar */}
-      <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#E2E8F0] bg-[#F1F5F9] lg:w-[252px] lg:border-r lg:border-b-0">
-        <div>
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4">
-            <Link href="/" className="flex min-w-0 items-center gap-2.5" translate="no">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] font-mono text-[12px] font-bold tracking-tight text-white">
-                CO
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold leading-tight text-[#0F172A]">
-                  {org.name}
-                </div>
-                <div className="truncate font-mono text-[10px] text-[#475569]">
-                  {user.email ?? "Agency workspace"}
-                </div>
-              </div>
-            </Link>
-            <span className="shrink-0 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
-              RLS
-            </span>
-          </div>
-
-          <nav
-            className="flex flex-row gap-1 overflow-x-auto p-2.5 lg:flex-col"
-            aria-label="Workspace navigation"
-          >
-            <Link
-              href="/app?view=qa"
-              aria-current={currentMeta.group === "qa" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-                currentMeta.group === "qa"
-                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
-              }`}
+    <div className="cr">
+      <WorkspaceHeader name={org.name} />
+      <div className="workspace-shell mx-auto max-w-[1440px] lg:flex">
+        <aside className="min-w-0 border-b border-[var(--border)] lg:w-[252px] lg:shrink-0 lg:border-r lg:border-b-0">
+          <div className="lg:sticky lg:top-20">
+            <p className="hidden truncate px-5 py-4 text-xs text-[var(--text-muted)] lg:block">{user.email ?? "Agency workspace"}</p>
+            <nav
+              className="workspace-nav"
+              aria-label="Workspace navigation"
             >
-              <span className="inline-flex items-center gap-2.5">
-                <PlayFrameIcon
-                  className={`h-4 w-4 ${
-                    currentMeta.group === "qa" ? "text-[#1D4ED8]" : "text-[#64748B]"
-                  }`}
-                />
-                <span>Daily QA &amp; Radar</span>
-              </span>
-              {pendingCount > 0 && (
-                <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
-                  {pendingCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/app?view=payouts"
-              aria-current={currentMeta.group === "payouts" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-                currentMeta.group === "payouts"
-                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <LedgerIcon
-                  className={`h-4 w-4 ${
-                    currentMeta.group === "payouts" ? "text-[#1D4ED8]" : "text-[#64748B]"
-                  }`}
-                />
-                <span>Friday Payout Close</span>
-              </span>
-            </Link>
-
-            <Link
-              href="/app?view=clients"
-              aria-current={currentMeta.group === "clients" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-                currentMeta.group === "clients"
-                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <ChartBarIcon
-                  className={`h-4 w-4 ${
-                    currentMeta.group === "clients" ? "text-[#1D4ED8]" : "text-[#64748B]"
-                  }`}
-                />
-                <span>Client Margin</span>
-              </span>
-              {(campaignsCount.count ?? 0) > 0 && (
-                <span className="font-mono text-[11px] text-[#64748B]">
-                  {campaignsCount.count}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/app?view=roster"
-              aria-current={active === "roster" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-                active === "roster"
-                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <LedgerIcon
-                  className={`h-4 w-4 ${
-                    active === "roster" ? "text-[#1D4ED8]" : "text-[#64748B]"
-                  }`}
-                />
-                <span>Creators &amp; campaigns</span>
-              </span>
-              {rosterTotal > 0 && (
-                <span className="font-mono text-[11px] text-[#64748B]">{rosterTotal}</span>
-              )}
-            </Link>
-            <Link
-              href="/app?view=connections"
-              aria-current={currentMeta.group === "connections" ? "page" : undefined}
-              className={`press-btn flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-                currentMeta.group === "connections"
-                  ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                  : "text-[#475569] hover:bg-white/60 hover:text-[#0F172A]"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <PlugIcon
-                  className={`h-4 w-4 ${
-                    currentMeta.group === "connections" ? "text-[#1D4ED8]" : "text-[#64748B]"
-                  }`}
-                />
-                <span>Connections &amp; Rules</span>
-              </span>
-              {failedCount > 0 ? (
-                <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
-                  {failedCount} err
-                </span>
-              ) : (
-                <span className="font-mono text-[10px] font-semibold text-[#15803D]">OK</span>
-              )}
-            </Link>
-          </nav>
-        </div>
-
-        {/* Sidebar footer actions */}
-        <div className="hidden space-y-2 border-t border-[#E2E8F0] p-3 text-[12px] lg:block">
-          <Link
-            href={intakePath(orgId)}
-            className="press-btn flex items-center justify-between rounded-lg bg-[#1D4ED8] px-3 py-2 font-semibold text-white hover:bg-[#1E40AF]"
-          >
-            <span>+ Creator intake form</span>
-            <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/portal"
-            className="press-btn flex items-center justify-between rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-medium text-[#0F172A] hover:border-[#1D4ED8]"
-          >
-            <span>Creator portal</span>
-            <ArrowRightIcon className="h-3.5 w-3.5 text-[#1D4ED8]" />
-          </Link>
-          <div className="flex items-center justify-between px-1 pt-1 text-[11px] text-[#475569]">
-            <Link href="/" className="hover:text-[#0F172A] hover:underline">
-              Overview
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="font-medium text-[#475569] hover:text-[#0F172A] hover:underline"
+              <Link
+                href="/app?view=qa"
+                aria-current={currentMeta.group === "qa" ? "page" : undefined}
+                className="workspace-link"
               >
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Work Area */}
-      <main className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-6 py-4">
-          <div>
-            <h1 className="text-[19px] font-bold tracking-[-0.02em] text-[#0F172A]">
-              {currentMeta.title}
-            </h1>
-            <p className="mt-0.5 text-[13px] text-[#475569]">{currentMeta.subtitle}</p>
-          </div>
-
-          <div className="flex items-center gap-2 lg:hidden">
-            <Link
-              href={intakePath(orgId)}
-              className="rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-[12px] font-semibold text-white"
-            >
-              + Submit
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0F172A]"
-              >
-                Sign out
-              </button>
-            </form>
-          </div>
-        </header>
-
-        <div className="mx-auto max-w-[1120px] p-5 sm:p-6">
-          {/* Guided Agency Onboarding Checklist (live org progress; collapsible/dismissible once done) */}
-          <OnboardingChecklist
-            orgId={orgId}
-            hasCampaign={hasCampaign}
-            hasCreator={hasCreator}
-            hasSubmission={hasSubmission}
-            hasConnection={hasConnection}
-            intakePath={sharePath}
-          />
-
-          {/* At-a-glance status summary strip + compact sub-tabs inside Daily QA & Radar */}
-          {currentMeta.group === "qa" && (
-            <div className="mb-5 space-y-3.5">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Link
-                  href="/app?view=qa"
-                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
-                >
-                  <div className="text-[11px] font-medium text-[#475569]">Needs review</div>
-                  <div
-                    className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
-                      pendingCount > 0 ? "text-[#B45309]" : "text-[#0F172A]"
-                    }`}
-                  >
+                <span className="inline-flex items-center gap-2.5">
+                  <PlayFrameIcon
+                    className="size-4"
+                  />
+                  <span>Daily QA &amp; Radar</span>
+                </span>
+                {pendingCount > 0 && (
+                  <span className="font-mono text-xs text-[var(--text-2)]">
                     {pendingCount}
-                  </div>
-                </Link>
+                  </span>
+                )}
+              </Link>
 
-                <Link
-                  href="/app?view=qa"
-                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
-                >
-                  <div className="text-[11px] font-medium text-[#475569]">Approved clips</div>
-                  <div className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#15803D]">
-                    {approvedCount}
-                  </div>
-                </Link>
+              <Link
+                href="/app?view=payouts"
+                aria-current={currentMeta.group === "payouts" ? "page" : undefined}
+                className="workspace-link"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <LedgerIcon
+                    className="size-4"
+                  />
+                  <span>Friday Payout Close</span>
+                </span>
+              </Link>
 
-                <Link
-                  href="/app?view=qa"
-                  className="editorial-panel bg-white px-4 py-3 transition-colors hover:border-[#CBD5E1]"
-                >
-                  <div className="text-[11px] font-medium text-[#475569]">Fix requested</div>
-                  <div className="mt-1 font-mono text-[20px] font-semibold tabular-nums text-[#334155]">
-                    {revisionCount}
-                  </div>
-                </Link>
+              <Link
+                href="/app?view=clients"
+                aria-current={currentMeta.group === "clients" ? "page" : undefined}
+                className="workspace-link"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <ChartBarIcon
+                    className="size-4"
+                  />
+                  <span>Client Margin</span>
+                </span>
+                {(campaignsCount.count ?? 0) > 0 && (
+                  <span className="font-mono text-xs text-[var(--text-2)]">
+                    {campaignsCount.count}
+                  </span>
+                )}
+              </Link>
 
-                <Link
-                  href="/app?view=spark"
-                  className={`editorial-panel px-4 py-3 transition-colors ${
-                    expiringSparkCount > 0
-                      ? "border-[#FECACA] bg-[#FEF2F2]/50 hover:border-[#B91C1C]"
-                      : "bg-white hover:border-[#CBD5E1]"
-                  }`}
-                >
-                  <div className="text-[11px] font-medium text-[#475569]">Spark codes ≤ 7d</div>
-                  <div
-                    className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
-                      expiringSparkCount > 0 ? "text-[#B91C1C]" : "text-[#0F172A]"
-                    }`}
-                  >
-                    {expiringSparkCount}
-                  </div>
-                </Link>
-              </div>
+              <Link
+                href="/app?view=roster"
+                aria-current={active === "roster" ? "page" : undefined}
+                className="workspace-link"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <LedgerIcon
+                    className="size-4"
+                  />
+                  <span>Creators &amp; campaigns</span>
+                </span>
+                {rosterTotal > 0 && (
+                  <span className="font-mono text-xs text-[var(--text-2)]">{rosterTotal}</span>
+                )}
+              </Link>
+              <Link
+                href="/app?view=connections"
+                aria-current={currentMeta.group === "connections" ? "page" : undefined}
+                className="workspace-link"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <PlugIcon
+                    className="size-4"
+                  />
+                  <span>Connections &amp; Rules</span>
+                </span>
+                {failedCount > 0 ? (
+                  <span className="font-mono text-xs text-[var(--danger)]">
+                    {failedCount} err
+                  </span>
+                ) : (
+                  <span className="font-mono text-xs text-[var(--text-2)]">OK</span>
+                )}
+              </Link>
+            </nav>
+            <Link href={intakePath(orgId)} className="cr-btn-secondary mx-3 mt-4 hidden text-sm lg:flex">Creator intake form</Link>
+          </div>
+        </aside>
 
-              <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] p-1">
-                <Link
-                  href="/app?view=qa"
-                  aria-current={active === "qa" ? "page" : undefined}
-                  className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                    active === "qa"
-                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                      : "text-[#475569] hover:text-[#0F172A]"
-                  }`}
-                >
-                  <span>Review Queue</span>
-                  {pendingCount > 0 && (
-                    <span className="rounded-full bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B45309]">
-                      {pendingCount}
-                    </span>
-                  )}
-                </Link>
-                <Link
-                  href="/app?view=spark"
-                  aria-current={active === "spark" ? "page" : undefined}
-                  className={`press-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                    active === "spark"
-                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                      : "text-[#475569] hover:text-[#0F172A]"
-                  }`}
-                >
-                  <span>Spark Expiry Radar</span>
-                  {expiringSparkCount > 0 && (
-                    <span className="rounded-full bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]">
-                      {expiringSparkCount}
-                    </span>
-                  )}
-                </Link>
-                <Link
-                  href="/app?view=watch"
-                  aria-current={active === "watch" ? "page" : undefined}
-                  className={`press-btn rounded-lg px-3.5 py-1.5 text-[12px] font-semibold ${
-                    active === "watch"
-                      ? "bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]"
-                      : "text-[#475569] hover:text-[#0F172A]"
-                  }`}
-                >
-                  Watchlist
-                </Link>
-              </div>
+        {/* Main Work Area */}
+        <main className="min-w-0 flex-1">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] p-5 sm:p-6">
+            <div>
+              <h1 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--text)]">
+                {currentMeta.title}
+              </h1>
+              <p className="mt-0.5 text-[13px] text-[var(--text-2)]">{currentMeta.subtitle}</p>
             </div>
-          )}
 
-          {active === "qa" && <Queue isWorkspaceEmpty={isWorkspaceEmpty} />}
-          {active === "payouts" && <Payouts isWorkspaceEmpty={isWorkspaceEmpty} />}
-          {active === "clients" && <Campaigns isWorkspaceEmpty={isWorkspaceEmpty} />}
-          {(active === "spark" || active === "watch") && (
-            <Posts spark={active === "spark"} isWorkspaceEmpty={isWorkspaceEmpty} />
-          )}
-          {active === "roster" && <Roster/>}
-          {active === "connections" && <Connections isWorkspaceEmpty={isWorkspaceEmpty} />}
-        </div>
-      </main>
+            <div className="flex items-center gap-2 lg:hidden">
+              <Link
+                href={intakePath(orgId)}
+                className="cr-btn text-sm"
+              >
+                + Submit
+              </Link>
+            </div>
+          </header>
+
+          <div className="cr-safe-x mx-auto max-w-[1120px] py-5 sm:p-6">
+            {/* Guided Agency Onboarding Checklist (live org progress; collapsible/dismissible once done) */}
+            <OnboardingChecklist
+              orgId={orgId}
+              hasCampaign={hasCampaign}
+              hasCreator={hasCreator}
+              hasSubmission={hasSubmission}
+              hasConnection={hasConnection}
+              intakePath={sharePath}
+            />
+
+            {/* At-a-glance status summary strip + compact sub-tabs inside Daily QA & Radar */}
+            {currentMeta.group === "qa" && (
+              <div className="mb-5 space-y-3.5">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Link
+                    href="/app?view=qa"
+                    className="cr-card p-4 hover:border-[var(--border-control)] sm:p-6"
+                  >
+                    <div className="text-[11px] font-medium text-[var(--text-2)]">Needs review</div>
+                    <div className="mt-1 font-mono text-xl tabular-nums">
+                      {pendingCount}
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/app?view=qa"
+                    className="cr-card p-4 hover:border-[var(--border-control)] sm:p-6"
+                  >
+                    <div className="text-[11px] font-medium text-[var(--text-2)]">Approved clips</div>
+                    <div className="mt-1 font-mono text-xl tabular-nums text-[var(--success)]">
+                      {approvedCount}
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/app?view=qa"
+                    className="cr-card p-4 hover:border-[var(--border-control)] sm:p-6"
+                  >
+                    <div className="text-[11px] font-medium text-[var(--text-2)]">Fix requested</div>
+                    <div className="mt-1 font-mono text-xl tabular-nums text-[var(--warning)]">
+                      {revisionCount}
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/app?view=spark"
+                    className="cr-card p-4 hover:border-[var(--border-control)] sm:p-6"
+                  >
+                    <div className="text-[11px] font-medium text-[var(--text-2)]">Spark codes ≤ 7d</div>
+                    <div
+                      className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
+                        expiringSparkCount > 0 ? "text-[var(--danger)]" : "text-[var(--text)]"
+                      }`}
+                    >
+                      {expiringSparkCount}
+                    </div>
+                  </Link>
+                </div>
+
+                <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--border)] p-1">
+                  <Link
+                    href="/app?view=qa"
+                    aria-current={active === "qa" ? "page" : undefined}
+                className="workspace-link"
+                  >
+                    <span>Review Queue</span>
+                    {pendingCount > 0 && (
+                      <span className="font-mono text-xs text-[var(--text-2)]">
+                        {pendingCount}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    href="/app?view=spark"
+                    aria-current={active === "spark" ? "page" : undefined}
+                className="workspace-link"
+                  >
+                    <span>Spark Expiry Radar</span>
+                    {expiringSparkCount > 0 && (
+                      <span className="font-mono text-xs text-[var(--text-2)]">
+                        {expiringSparkCount}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    href="/app?view=watch"
+                    aria-current={active === "watch" ? "page" : undefined}
+                className="workspace-link"
+                  >
+                    Watchlist
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {active === "qa" && <Queue isWorkspaceEmpty={isWorkspaceEmpty} />}
+            {active === "payouts" && <Payouts isWorkspaceEmpty={isWorkspaceEmpty} />}
+            {active === "clients" && <Campaigns isWorkspaceEmpty={isWorkspaceEmpty} />}
+            {(active === "spark" || active === "watch") && (
+              <Posts spark={active === "spark"} isWorkspaceEmpty={isWorkspaceEmpty} />
+            )}
+            {active === "roster" && <Roster/>}
+            {active === "connections" && <Connections isWorkspaceEmpty={isWorkspaceEmpty} />}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

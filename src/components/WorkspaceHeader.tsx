@@ -10,40 +10,24 @@ export function money(cents: number) {
 
 export default function WorkspaceHeader({ name }: { name: string }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <Link href="/" className="inline-flex items-center gap-2" translate="no">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1D4ED8] font-mono text-[11px] font-bold tracking-tight text-white">
-              CO
-            </span>
-            <span className="text-[14px] font-bold tracking-[-0.02em] text-[#0F172A]">
-              Cadence Ops
-            </span>
-          </Link>
-          {name && (
-            <span className="border-l border-[#E2E8F0] pl-2.5 text-[12px] font-medium text-[#475569]">
-              {name}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-4 text-[13px] font-medium">
-          <Link href="/app" className="text-[#475569] hover:text-[#0F172A]">
-            Workspace
-          </Link>
-          <Link href="/portal" className="text-[#475569] hover:text-[#0F172A]">
-            Creator portal
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
+    <header className="bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] sticky top-0 z-30 border-b border-[var(--border)] pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="cr-safe-x mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 py-2 text-sm">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
+          <span className="grid size-8 place-items-center rounded-lg bg-[var(--btn-bg)] font-mono text-xs font-bold text-[var(--btn-text)]">
+            CO
+          </span>
+          Cadence Ops
+        </Link>
+        {name && <span className="mr-auto hidden max-w-[32ch] truncate text-[var(--text-2)] md:block">{name}</span>}
+        <nav className="order-last flex w-full gap-5 text-[var(--text-2)] sm:order-none sm:w-auto" aria-label="Account">
+          <Link href="/app" className="inline-flex min-h-11 items-center hover:text-[var(--text)]">Workspace</Link>
+          <Link href="/portal" className="inline-flex min-h-11 items-center hover:text-[var(--text)]">Creator portal</Link>
+        </nav>
+        <form action={signOut}>
+          <button type="submit" className="cr-btn-secondary px-3 text-xs lg:pointer-fine:min-h-9">
+            Sign out
+          </button>
+        </form>
       </div>
     </header>
   );

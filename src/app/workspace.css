@@ -1,88 +1,57 @@
-.ops {
-  min-height: 100vh;
-  background: var(--surface-subtle);
-  color: var(--ink-body);
-  font-size: 0.9375rem;
-}
-.ops main {
-  max-width: 65rem;
-  margin: auto;
-  padding: 2rem 1.25rem;
-  display: grid;
-  gap: 1rem;
-}
-.ops .line {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-.ops h1,
-.ops h2,
-.ops strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-.ops h1 {
-  font-size: 1.65rem;
-  letter-spacing: -0.03em;
-}
-.ops h2 {
-  font-size: 1.05rem;
-}
-.ops article {
-  border: 1px solid var(--border-slate);
-  border-radius: 0.85rem;
-  background: white;
-  padding: 1.25rem;
-  display: grid;
-  gap: 0.75rem;
+.ops, .workspace-shell {
   min-width: 0;
   overflow-wrap: anywhere;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  background: var(--bg);
+  color: var(--text);
 }
-.ops .row {
-  border-top: 1px solid var(--border-slate);
-  padding-top: 0.85rem;
-  display: grid;
-  gap: 0.5rem;
+.ops { min-height: 100dvh; }
+.workspace-shell :is(a, button, summary) { min-height: 44px; }
+.workspace-shell a:not([class*="flex"]):not(.workspace-link):not(.cr-card):not(.cr-btn):not(.cr-btn-secondary) {
+  display: inline-flex;
+  align-items: center;
 }
-.ops button:not(.press-btn),
-.ops input,
-.ops select,
-.ops textarea {
-  padding: 0.5rem 0.8rem;
-  border-radius: 0.5rem;
-  border: 1px solid #cbd5e1;
-  max-width: 100%;
-  background: white;
-  color: var(--ink);
+.workspace-shell summary { align-content: center; }
+.workspace-shell :is(input, textarea, select) { max-width: 100%; }
+.workspace-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 12px;
+  padding: 12px 32px 12px 12px;
+  mask-image: linear-gradient(to right, var(--text) calc(100% - 28px), transparent);
 }
-.ops textarea {
-  width: 100%;
-}
-.ops button:not(.press-btn) {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: white;
-  font-weight: 600;
-  font-size: 0.8125rem;
-}
-.ops button:not(.press-btn).secondary {
-  border-color: #cbd5e1;
-  color: var(--ink);
-  background: white;
-}
-.ops button:disabled {
-  opacity: 0.6;
-}
-.ops a:not([class]),
-.ops summary {
-  color: var(--accent);
-  cursor: pointer;
+.workspace-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  scroll-snap-align: start;
+  color: var(--text-2);
+  font-size: 13px;
   font-weight: 500;
 }
-.ops small {
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
+.workspace-link:hover, .workspace-link[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+@media (min-width: 1024px) {
+  .workspace-nav { flex-direction: column; padding: 12px; mask-image: none; }
+  .workspace-nav .workspace-link { border-radius: var(--radius-control); }
+  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 var(--text); }
+}
+
+/* Native iOS menu buttons can ignore min-height until appearance is reset. */
+.workspace-shell select.cr-input {
+  appearance: none;
+  min-height: 44px;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
+    linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
 }

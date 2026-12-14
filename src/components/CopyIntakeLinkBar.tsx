@@ -35,8 +35,8 @@ export default function CopyIntakeLinkBar({
 
   if (!isShareable) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[12px] text-[#78350F]">
-        <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
+      <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--warning-soft)] px-4 py-3 text-[12px] text-[var(--text-2)]">
+        <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-2)]" />
         <span>
           Signed creator intake links require <code className="font-mono">CADENCE_INTAKE_SECRET</code>{" "}
           to be set by your deployment administrator.
@@ -51,15 +51,15 @@ export default function CopyIntakeLinkBar({
         <button
           type="button"
           onClick={handleCopy}
-          className="press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+          className="cr-btn-secondary text-sm"
         >
-          {copied && <CheckIcon className="h-3.5 w-3.5 text-[#15803D]" />}
+          {copied && <CheckIcon className="h-3.5 w-3.5 text-[var(--text)]" />}
           <span>{copied ? "Link copied" : "Copy submit link"}</span>
         </button>
         <Link
           href={intakePath}
           target="_blank"
-          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#1D4ED8] hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-[12px] font-semibold text-[var(--text)] hover:underline"
         >
           <span>Open form</span>
           <ArrowRightIcon className="h-3 w-3" />
@@ -69,18 +69,18 @@ export default function CopyIntakeLinkBar({
   }
 
   return (
-    <section className="editorial-panel bg-white p-5">
+    <section className="cr-card bg-[var(--surface)] p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">
+            <h2 className="text-[15px] font-semibold text-[var(--text)]">
               Agency creator intake link
             </h2>
-            <span className="rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text)]">
               Active
             </span>
           </div>
-          <p className="mt-1 text-[13px] text-[#475569]">
+          <p className="mt-1 text-[13px] text-[var(--text-2)]">
             Share this link in Discord or your creator briefs. Every uploaded clip or URL routes
             straight into your Daily QA queue.
           </p>
@@ -88,15 +88,15 @@ export default function CopyIntakeLinkBar({
       </div>
 
       <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono text-[12px] text-[#0F172A]">
+        <div className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 font-mono text-[12px] text-[var(--text)]">
           <span className="whitespace-nowrap">{fullUrl || intakePath}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+            className="cr-btn text-sm"
           >
             {copied && <CheckIcon className="h-3.5 w-3.5" />}
             <span>{copied ? "Copied!" : "Copy link"}</span>
@@ -104,7 +104,7 @@ export default function CopyIntakeLinkBar({
           <Link
             href={intakePath}
             target="_blank"
-            className="press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+            className="cr-btn-secondary text-sm"
           >
             <span>Open form ↗</span>
           </Link>
