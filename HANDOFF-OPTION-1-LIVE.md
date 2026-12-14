@@ -125,3 +125,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - The interactive sample uses local React state and the existing creator still. Approve or request a fix, toggle W-9 verification, then preview the portal. The sample never writes data or sends payments. Removed the illustrative ledger with fabricated amounts.
 - Local production verification passed `npm test` (78/78) and `npm run build`. Captured and inspected Chrome screenshots at 1440×900, 1024×768, 768×1024, 700×900 and 390×844. Checked single-row headers, horizontal overflow, compact menu, both decisions, hold and eligible paths, portal states, arrow-key tabs and reduced motion. No new dependencies, SQL, environment or backend changes.
 - Next step is Jay’s review of Screen 1. Present the Screen 2 login and signup plan and wait for approval before editing those routes.
+
+## 2026-12-13 · Direction A, Control Room landing page
+
+- Scoped Night, Graphite, Signal Mint, Geist Mono and dark browser chrome to `/`. The wide interactive sample preserves the local review, W-9 hold, payout approval and creator portal paths. The creator image is a sample still. The walkthrough uses the existing email request.
+- Added examples of duplicate upload blocking, whole-payee holds and separate CSV exports. Integration marks are local SVG masks from [Simple Icons](https://simpleicons.org/) and [Dots](https://usedots.com/favicon.svg). No automatic transfers, new dependencies, backend or environment changes.
+- Passed `npm test` (78/78) and `npm run build`. Captured and reviewed local production Chrome at 1440×900, 1024×768, 768×1024, 700×900 and 390×844. Fixed ambient light overflow and confirmed document widths match viewports. Tested demo decisions, held and posted outcomes, keyboard tabs and reduced motion. Sampled rendered contrast was 11.01:1 for Night on Mint and 15.99:1 for Mist on Night.
+- Signed-out checks retained light login, signup and intake pages. App and portal redirected to login. Authenticated screens were not exercised.
+- Next step is Jay’s visual review of Control Room on production. Daily QA & Radar and the workspace shell are Screen 2 and remain paused until Jay approves.

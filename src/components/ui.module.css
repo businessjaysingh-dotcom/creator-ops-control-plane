@@ -10,10 +10,10 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  transition: background-color 120ms, transform 100ms var(--ease-out);
+  transition: background-color 150ms, transform 150ms var(--ease-out);
 }
-.primary { background: var(--accent); color: white; }
-.secondary { background: var(--surface); color: var(--ink); border-color: #cbd5e1; }
+.primary { background: var(--accent); color: var(--on-accent, white); }
+.secondary { background: var(--surface); color: var(--ink); border-color: var(--control-border, #cbd5e1); }
 @media (hover:hover) {
   .primary:hover { background: var(--accent-hover); }
   .secondary:hover { background: var(--surface-muted); }
@@ -43,8 +43,8 @@
   border-radius: 50%;
   background: currentColor;
 }
-.success { color: #166534; background: var(--ok-soft); }
-.warning { color: #92400e; background: var(--warn-soft); }
+.success { color: var(--success-label, #166534); background: var(--ok-soft); }
+.warning { color: var(--warning-label, #92400e); background: var(--warn-soft); }
 .tabs {
   display: flex;
   gap: 4px;

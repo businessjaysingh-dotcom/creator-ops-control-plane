@@ -1,5 +1,6 @@
+import { Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import { ArrowRightIcon, ChevronDownIcon } from "@/components/Icons";
+import { ArrowRightIcon, ChevronDownIcon, CheckIcon, AlertIcon, LockIcon } from "@/components/Icons";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingMenu from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
@@ -12,16 +13,16 @@ export const metadata = {
 
 const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%2015-Min%20Walkthrough";
 
-const steps = [
-  ["Collect clips in one place", "Share your agency’s intake link. Creators can upload a video or send a Drive link. Duplicate file checks catch repeat uploads."],
-  ["Review each submission", "Watch the clip, check compliance flags and confirm the creator and campaign. Approve it or request a fix."],
-  ["Close Friday’s batch", "Review the totals and holds before posting earnings to the creator portal. Export eligible payees for Wise or Dots. You send the payments separately."],
-];
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--control-mono" });
+export const viewport = { themeColor: "#0B0D10", colorScheme: "dark" };
 
+// Monochrome masks from Simple Icons and the Dots site favicon.
 const integrations = [
-  ["Discord", "Send review decisions and revision notes to your team’s channel."],
-  ["Airtable", "Log reviewed submissions in your existing base."],
-  ["Wise and Dots", "Download a CSV for each provider after batch approval."],
+  ["cloudflare", "Cloudflare R2", "Private video storage"],
+  ["discord", "Discord", "Creator feedback"],
+  ["airtable", "Airtable", "Review records"],
+  ["wise", "Wise", "Payout CSV"],
+  ["dots", "Dots", "Payout CSV"],
 ];
 
 function Actions() {
@@ -35,14 +36,14 @@ function Actions() {
 
 export default function LandingPage() {
   return (
-    <div className={s.page}>
-      <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-4" href="#main">Skip to content</a>
+    <div className={`${s.page} ${mono.variable}`}>
+      <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <header className={s.header}>
         <div className={s.wrap}>
           <Link href="/" className={s.brand} translate="no">
             <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="9" fill="var(--accent)" />
-              <path d="M9 14v8m7-14v16m7-14v8" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M9 14v8m7-14v16m7-14v8" stroke="var(--canvas)" strokeWidth="3.5" strokeLinecap="round" />
             </svg>
             Cadence Ops
           </Link>
@@ -60,43 +61,73 @@ export default function LandingPage() {
       <main id="main">
         <div className={`${s.wrap} ${s.hero}`}>
           <div>
-            <p className="mb-4 text-sm font-semibold text-blue-700">For UGC and TikTok Shop agencies</p>
-            <h1>Review creator clips.<br />Know who to pay<br />on Friday.</h1>
+            <p className={s.audience}>For UGC and TikTok Shop agencies</p>
+            <h1>Review creator clips.<br />Know who to pay <span>on Friday.</span></h1>
             <p className={s.intro}>
-              Replace creator intake forms in Google Forms, Tally or Typeform and your Friday payout spreadsheets.
-              Connect Discord and Airtable, then export CSVs for Wise or Dots.
+              Replace Google Forms, Tally or Typeform intake and Friday spreadsheets.
+              Keep Discord and Airtable. Export payout CSVs for Wise or Dots.
             </p>
             <Actions />
             <div className={s.byline}>
-              <a href="#demo">Try the interactive demo <ChevronDownIcon /></a>
+              <a href="#demo">Try the demo <ChevronDownIcon /></a>
               <span>Built by Jay Singh</span>
             </div>
           </div>
           <LandingHeroShowcase />
         </div>
-        <section id="chapters" className={s.workflow}>
-          <div className={`${s.wrap} ${s.section}`}>
-            <div>
-              <h2>From first upload to Friday payout</h2>
-              <p className={s.note}>A missing W-9 keeps the creator’s entire payout out of the export, even if their clips are approved.</p>
-            </div>
-            <ol>
-              {steps.map(([title, text], i) => (
-                <li key={title}>
-                  <span>0{i + 1}</span>
-                  <div><h3>{title}</h3><p>{text}</p></div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-        <section id="stack" className={`${s.wrap} ${s.section}`}>
+        <section id="stack" className={`${s.wrap} ${s.integrations}`}>
           <h2>Integrations and exports</h2>
-          <dl>
-            {integrations.map(([name, text]) => (
-              <div key={name}><dt>{name}</dt><dd>{text}</dd></div>
+          <ul>
+            {integrations.map(([mark, name, purpose]) => (
+              <li key={mark}>
+                <span aria-hidden="true" style={{maskImage: `url(/marks/${mark}.svg)`}} />
+                <div><strong>{name}</strong><p>{purpose}</p></div>
+              </li>
             ))}
-          </dl>
+          </ul>
+        </section>
+        <section id="chapters" className={`${s.wrap} ${s.workflow}`}>
+          <h2>What makes the Friday file?</h2>
+          <p>Follow a clip from submission to the payout export.</p>
+          <div className={s.cards}>
+            <article>
+              <div className={s.visual}>
+                <div className={s.file}>
+                  <LockIcon className="size-5" />
+                  <div>Morning routine.mp4<small>Private upload</small></div>
+                  <CheckIcon className="size-5" />
+                </div>
+                <div className={s.file}>
+                  <AlertIcon className="size-5" />
+                  <div>Renamed clip.mp4<small>Matching SHA-256</small></div>
+                  <span>Blocked</span>
+                </div>
+              </div>
+              <h3>Catch repeat uploads</h3>
+              <p>Collect videos or Drive links through one agency form. Uploading the same file under a different name still triggers the duplicate check.</p>
+            </article>
+            <article>
+              <div className={s.visual}>
+                <div className={s.checks}>
+                  <div>Clip review <span><CheckIcon /> Approved</span></div>
+                  <div>Tax documents <span><AlertIcon /> Missing W-9</span></div>
+                  <div>CSV export <span><LockIcon /> Payee held</span></div>
+                </div>
+              </div>
+              <h3>Keep held payees out of the CSV</h3>
+              <p>Even with an approved clip, a missing W-9 keeps the creator’s entire payout out of the export. Review holds before you approve the batch.</p>
+            </article>
+          </div>
+          <div className={s.finish}>
+            <div>
+              <h3>You decide when to send money</h3>
+              <p>Approving a batch posts earnings to the creator portal. Download the eligible payees and send payments separately through Wise or Dots.</p>
+            </div>
+            <div className={s.exports}>
+              <span>Friday batch</span><ArrowRightIcon />
+              <div><span>Wise.csv</span><span>Dots.csv</span></div>
+            </div>
+          </div>
         </section>
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
           <h2>Review your next clip in Cadence Ops</h2>

@@ -38,20 +38,21 @@ export default function LandingHeroShowcase() {
   return (
     <section id="demo" aria-label="Interactive sample" tabIndex={-1} className={`${ui.card} ${s.demo}`}>
       <div className={s.top}>
-        <h2><PlayFrameIcon className="size-5 text-blue-700" /> Interactive sample</h2>
+        <h2><PlayFrameIcon className="size-5" /> Interactive sample</h2>
+        <Tabs id="demo" label="Sample workflow" items={tabs} active={tab} onChange={setTab} />
         <button onClick={() => { setVerified(true); setPosted(false); setDecision("Needs review"); show(0); }}>
           <RefreshIcon /> Reset
         </button>
       </div>
-      <Tabs id="demo" label="Sample workflow" items={tabs} active={tab} onChange={setTab} />
       <p role="status" className="sr-only">{decision}. {payout}. {reason}</p>
       {tabs.map((item, i) => (
         <div key={item} id={`demo-panel-${i}`} role="tabpanel" aria-labelledby={`demo-tab-${i}`}
           hidden={i !== tab} className={s.panel}>
           <div className={s.preview}>
             <Image src="/images/creator-clip-sofia.jpg" alt="Sample frame of a creator at breakfast"
-              fill priority sizes="(max-width: 520px) 32vw, 180px" className="object-cover" />
+              fill priority sizes="(max-width: 600px) 100vw, 550px" className="object-contain" />
             <span>Sample frame</span>
+            <span>SAMPLE-01</span>
           </div>
           <div className={s.detail}>
             {i === 0 && <>
@@ -59,8 +60,9 @@ export default function LandingHeroShowcase() {
               <h3>Morning routine</h3>
               <p>Breakfast campaign</p>
               <ul>
-                <li><CheckIcon /> Original upload</li>
+                <li><CheckIcon /> Original file</li>
                 <li><CheckIcon /> Disclosure included</li>
+                <li><CheckIcon /> Campaign linked</li>
               </ul>
               <div className={s.buttons}>
                 <button className={buttonStyle()} onClick={() => review("Approved")}><CheckIcon /> Approve</button>
