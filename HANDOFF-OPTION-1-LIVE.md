@@ -193,3 +193,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright MCP verified the copy, three columns and 1px connector at 1024px and above, stacked steps without the line below 1024px, and no horizontal overflow at six widths. Clicks, keyboard navigation and direct links reached `#how` at 88px on 1440 and 390, leaving 24px below the sticky header.
 - Reviewed eight local PNGs and navigation captures in `screenshots-landing/T6/`. Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse each scored 100 in performance, accessibility, best practices and SEO with zero layout shift.
 - Wait for Jay’s go before T7. Move the temporary `#features` target to the Features section then.
+
+## 2026-12-14 · T7 Capability showcase (bento) with static diagrams
+
+- Added Features, its CSS module and eight sample diagrams under `src/components/landing/`. Updated `page.tsx` and moved `#features` from HowItWorks. All eight titles, benefits and proofs match T7. Each diagram is labeled Sample.
+- Verified the 2/3/3 grid at 1440 and 1024, two columns at 768, and one at 390 and 320 without overflow. First load JS was 117 kB.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T7/`.
+- Next step is T8 under Jay’s batch approval.

@@ -21,8 +21,7 @@ export default function HowItWorks({ className }: { className: string }) {
       <p className={s.eyebrow}>How it works</p>
       <h2 id="how-title">From upload to payout file in three steps</h2>
       <p className={s.lead}>Follow one clip from the creator&apos;s phone to Friday&apos;s CSV.</p>
-      {/* Temporary nav target until Features has its own section. */}
-      <ol id="features" className={s.steps}>
+      <ol className={s.steps}>
         {steps.map(({ title, body }, index) => (
           <li key={title}>
             <span className={s.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>

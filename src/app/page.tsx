@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
+import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
@@ -92,6 +93,7 @@ export default function LandingPage() {
         </div>
         <BeforeAfter className={s.wrap} />
         <HowItWorks className={s.wrap} />
+        <Features className={s.wrap} />
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
           <h2 id="faq">Review your next clip in Cadence Ops</h2>
           <Actions />
