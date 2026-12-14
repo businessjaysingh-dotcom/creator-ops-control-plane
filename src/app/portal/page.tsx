@@ -42,19 +42,19 @@ async function saveProof(form: FormData) {
 function taxPill(tax: string): { label: string; cls: string } {
   if (tax === "verified") {
     return {
-      label: "Tax form verified",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      label: "W-9 verified",
+      cls: "cr-pill-ok",
     };
   }
   if (tax === "pending") {
     return {
-      label: "Tax form pending",
-      cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+      label: "W-9 needed before payout",
+      cls: "cr-pill-held",
     };
   }
   return {
-    label: "W-9 / tax form missing",
-    cls: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+    label: "W-9 needed before payout",
+    cls: "cr-pill-held",
   };
 }
 
@@ -62,24 +62,24 @@ function clipStatusPill(status: string): { label: string; cls: string } {
   if (status === "approved") {
     return {
       label: "Approved",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      cls: "cr-pill-ok",
     };
   }
   if (status === "revision_requested") {
     return {
       label: "Fix requested",
-      cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+      cls: "cr-pill-held",
     };
   }
   if (status === "rejected_duplicate") {
     return {
       label: "Rejected duplicate",
-      cls: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+      cls: "cr-pill-danger",
     };
   }
   return {
     label: "Pending QA",
-    cls: "border-[#CBD5E1] bg-[#F8FAFC] text-[#334155]",
+    cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]",
   };
 }
 
@@ -87,18 +87,18 @@ function entryStatusPill(status: string): { label: string; cls: string } {
   if (status === "paid") {
     return {
       label: "Paid",
-      cls: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
+      cls: "cr-pill-ok",
     };
   }
   if (status === "approved" || status === "ready") {
     return {
       label: "Approved · payable",
-      cls: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
+      cls: "cr-pill-ok",
     };
   }
   return {
     label: status.replaceAll("_", " "),
-    cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+    cls: "cr-pill-held",
   };
 }
 
@@ -108,23 +108,23 @@ export default async function PortalPage() {
   const profiles: Profile[] = data ?? [];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="cr">
       <EarningsRefresh userId={user.id} />
       <WorkspaceHeader name={user.email ?? ""} />
 
-      <main className="mx-auto max-w-[960px] px-4 py-8 sm:px-6">
+      <main className="cr-safe-x cr-safe-bottom mx-auto max-w-[960px] pt-8 [overflow-wrap:anywhere]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[#0F172A]">
-              Creator portal
+            <h1 className="text-2xl font-semibold tracking-tight">
+            Your earnings
             </h1>
-            <p className="mt-1 text-[14px] text-[#475569]">
+            <p className="mt-1 text-[14px] text-[var(--text-2)]">
               Track your submitted drafts, upload analytics proof links, and view posted weekly
               earnings. To submit a new draft, use the intake link your agency shared with you.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-mono text-[11px] font-medium text-[#475569]">
-            <LockIcon className="h-3.5 w-3.5 text-[#15803D]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-2)]">
+            <LockIcon className="h-3.5 w-3.5 text-[var(--text)]" />
             <span>Email-verified portal</span>
           </span>
         </div>
@@ -132,7 +132,7 @@ export default async function PortalPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-5 text-[13px] font-medium text-[#B91C1C]"
+            className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--danger-soft)] p-5 text-[13px] font-medium text-[var(--danger)]"
           >
             <AlertIcon className="h-4 w-4 shrink-0" />
             <span>Could not load your portal right now. Try refreshing in a moment.</span>
@@ -140,12 +140,12 @@ export default async function PortalPage() {
         )}
 
         {!error && !profiles.length && (
-          <div className="editorial-card bg-white px-6 py-10 text-center">
+          <div className="cr-card bg-[var(--surface)] px-6 py-10 text-center">
             <div className="mx-auto max-w-[480px]">
-              <h2 className="text-[16px] font-semibold text-[#0F172A]">
+              <h2 className="text-[16px] font-semibold text-[var(--text)]">
                 No creator profile linked to {user.email} yet
               </h2>
-              <p className="mt-2 text-[13px] leading-[1.6] text-[#475569]">
+              <p className="mt-2 text-[13px] leading-[1.6] text-[var(--text-2)]">
                 Make sure your email is confirmed and ask your agency to add this exact email
                 address under <strong>Creators &amp; campaigns</strong>. Your drafts and earnings
                 will appear here automatically once linked.
@@ -163,8 +163,10 @@ export default async function PortalPage() {
             const heldTotal = profile.entries
               .filter((e) => e.status !== "approved" && e.status !== "paid" && e.status !== "ready")
               .reduce((sum, e) => sum + e.amount, 0);
+            // Split the existing payable total for display without counting held lines.
+            const paidTotal = profile.entries.filter(e => e.status === "paid").reduce((sum, e) => sum + e.amount, 0);
             const targetDays = Math.max(1, profile.target || 21);
-            const streakBlocks = Math.min(targetDays, 21);
+            const streakBlocks = 21;
             const filledBlocks = Math.min(
               streakBlocks,
               Math.round((profile.days / targetDays) * streakBlocks),
@@ -174,34 +176,36 @@ export default async function PortalPage() {
             return (
               <section
                 key={profile.id}
-                className="editorial-card overflow-hidden bg-white p-6 sm:p-7"
+                className="min-w-0"
               >
                 {/* Top Summary: Earnings + Streak */}
-                <div className="grid grid-cols-1 gap-6 border-b border-[#E2E8F0] pb-6 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-6 border-b border-[var(--border)] pb-6 lg:grid-cols-12">
                   <div className="lg:col-span-7">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[15px] font-bold text-[#0F172A]">
+                      <span className="font-mono text-[15px] font-bold text-[var(--text)]">
                         {profile.handle}
                       </span>
-                      <span className="text-[13px] text-[#475569]">· {profile.agency}</span>
+                      <span className="text-[13px] text-[var(--text-2)]">· {profile.agency}</span>
                       <span
-                        className={`ml-auto rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tax.cls}`}
+                        className={tax.cls}
                       >
                         {tax.label}
                       </span>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-baseline gap-3">
-                      <span className="font-mono text-[38px] font-bold leading-none tabular-nums tracking-[-0.03em] text-[#0F172A]">
-                        {money(approvedTotal)}
-                      </span>
-                      <span className="text-[12px] font-medium text-[#475569]">
-                        posted &amp; payable earnings
-                      </span>
-                    </div>
+                    <dl className="mt-4 grid grid-cols-2 gap-3">
+                      <div className="cr-card p-3 sm:p-5">
+                        <dt className="text-sm text-[var(--text-2)]">Pending</dt>
+                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(approvedTotal - paidTotal)}</dd>
+                      </div>
+                      <div className="cr-card p-3 sm:p-5">
+                        <dt className="text-sm text-[var(--text-2)]">Paid</dt>
+                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(paidTotal)}</dd>
+                      </div>
+                    </dl>
 
                     {heldTotal > 0 && (
-                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 text-[12px] font-medium text-[#B45309]">
+                      <div className="cr-pill-held mt-3 inline-flex items-center gap-2 rounded-lg">
                         <AlertIcon className="h-3.5 w-3.5" />
                         <span>{money(heldTotal)} held pending agency review or tax form</span>
                       </div>
@@ -209,18 +213,18 @@ export default async function PortalPage() {
                   </div>
 
                   {/* Posting Streak Card */}
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 lg:col-span-5">
+                  <div className="cr-card p-4 lg:col-span-5">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-semibold text-[#0F172A]">Posting streak</span>
-                      <span className="font-mono font-semibold tabular-nums text-[#1D4ED8]">
-                        {profile.days} / {targetDays} days
+                      <span className="font-semibold text-[var(--text)]">Posting streak</span>
+                      <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
+                      Day {profile.days} of {targetDays}
                       </span>
                     </div>
 
                     <div
-                      className="mt-2.5 flex gap-1"
+                      className="mt-4 grid grid-cols-[repeat(21,1fr)] gap-[2px] motion-safe:transition-opacity motion-safe:duration-200 motion-safe:starting:opacity-0"
                       role="progressbar"
-                      aria-valuenow={profile.days}
+                      aria-valuenow={Math.min(profile.days, targetDays)}
                       aria-valuemin={0}
                       aria-valuemax={targetDays}
                       aria-label="Posting streak progress"
@@ -228,26 +232,20 @@ export default async function PortalPage() {
                       {Array.from({ length: streakBlocks }).map((_, i) => (
                         <span
                           key={i}
-                          className={`h-2.5 flex-1 rounded-[3px] ${
-                            i < filledBlocks
-                              ? streakReached
-                                ? "bg-[#15803D]"
-                                : "bg-[#1D4ED8]"
-                              : "bg-[#E2E8F0]"
-                          }`}
+                          className={`h-1.5 ${i < filledBlocks ? "bg-[var(--text)]" : "bg-[var(--surface-2)]"}`}
                         />
                       ))}
                     </div>
 
-                    <p className="mt-2.5 text-[12px] text-[#475569]">
+                    <p className="mt-2.5 text-[12px] text-[var(--text-2)]">
                       {streakReached ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--text)]">
                           <CheckIcon className="h-3.5 w-3.5" />
                           <span>Streak target reached</span>
                         </span>
                       ) : (
                         <>
-                          <strong className="text-[#0F172A]">
+                          <strong className="text-[var(--text)]">
                             {targetDays - profile.days} days left
                           </strong>{" "}
                           to hit your {targetDays}-day streak target.
@@ -260,32 +258,32 @@ export default async function PortalPage() {
                 {/* Drafts & Analytics Proof */}
                 <div className="mt-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[14px] font-semibold text-[#0F172A]">
+                    <h2 className="text-[14px] font-semibold text-[var(--text)]">
                       Submitted drafts &amp; analytics proof
                     </h2>
-                    <span className="font-mono text-[11px] text-[#475569]">
+                    <span className="font-mono text-[11px] text-[var(--text-2)]">
                       {profile.clips.length} draft{profile.clips.length === 1 ? "" : "s"}
                     </span>
                   </div>
 
                   {!profile.clips.length ? (
-                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-5 text-[13px] text-[#475569]">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-5 text-[13px] text-[var(--text-2)]">
                       No linked drafts yet. Once your agency assigns your submitted clips, they will
                       appear here.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0]">
+                    <div className="space-y-3">
                       {profile.clips.map((clip) => {
                         const pill = clipStatusPill(clip.status);
                         return (
-                          <div key={clip.id} className="bg-white p-4">
+                          <div key={clip.id} className="cr-card p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[14px] font-semibold text-[#0F172A]">
+                                <span className="text-[14px] font-semibold text-[var(--text)]">
                                   {clip.title}
                                 </span>
                                 <span
-                                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${pill.cls}`}
+                                  className={pill.cls}
                                 >
                                   {pill.label}
                                 </span>
@@ -295,7 +293,7 @@ export default async function PortalPage() {
                                   href={clip.proof}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-[12px] font-semibold text-[#15803D] hover:underline"
+                                  className="inline-flex min-h-11 items-center text-sm hover:underline"
                                 >
                                   Saved proof ↗
                                 </a>
@@ -303,24 +301,29 @@ export default async function PortalPage() {
                             </div>
 
                             <form
-                              className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center"
+                              className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end"
                               action={saveProof}
                             >
                               <input type="hidden" name="clip" value={clip.id} />
-                              <input
-                                type="url"
-                                name="link"
-                                required
-                                pattern="https://.*"
-                                maxLength={2048}
-                                defaultValue={clip.proof ?? ""}
-                                aria-label="Analytics proof link"
-                                placeholder="https://drive.google.com/... (15s live TikTok Analytics recording)"
-                                className="min-w-0 flex-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-[12px] text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white"
-                              />
+                              <label className="min-w-0 grow text-sm text-[var(--text-2)]">
+                                Analytics proof link
+                                <input
+                                  type="url"
+                                  inputMode="url"
+                                  autoCapitalize="none"
+                                  name="link"
+                                  required
+                                  pattern="https://.*"
+                                  maxLength={2048}
+                                  defaultValue={clip.proof ?? ""}
+                                  aria-label="Analytics proof link"
+                                  placeholder="https://drive.google.com/... (15s live TikTok Analytics recording)"
+                                  className="cr-input mt-1 block w-full"
+                                />
+                              </label>
                               <button
                                 type="submit"
-                                className="press-btn shrink-0 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                                className="cr-btn min-h-[46px] text-sm"
                               >
                                 {clip.proof ? "Update proof" : "Save analytics proof"}
                               </button>
@@ -335,46 +338,46 @@ export default async function PortalPage() {
                 {/* Posted Earnings Ledger */}
                 <div className="mt-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[14px] font-semibold text-[#0F172A]">Posted earnings</h2>
+                    <h2 className="text-[14px] font-semibold text-[var(--text)]">Posted earnings</h2>
                     {profile.entries.length > 0 && (
-                      <span className="text-[12px] text-[#475569]">
+                      <span className="text-[12px] text-[var(--text-2)]">
                         Approved earnings await payment. Held entries require agency review.
                       </span>
                     )}
                   </div>
 
                   {!profile.entries.length ? (
-                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-5 text-[13px] text-[#475569]">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-5 text-[13px] text-[var(--text-2)]">
                       No posted ledger entries yet. Approved weekly payout batches appear here once
                       your agency closes the week.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-xl border border-[#E2E8F0]">
+                    <div className="space-y-3">
                       {profile.entries.map((entry) => {
                         const ePill = entryStatusPill(entry.status);
                         const clipTitle = profile.clips.find((v) => v.id === entry.clip)?.title;
                         return (
                           <div
                             key={entry.id}
-                            className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 text-[13px]"
+                            className="cr-card grid grid-cols-[1fr_auto] items-center gap-2 p-4 text-sm"
                           >
-                            <div className="min-w-0">
-                              <div className="font-medium text-[#0F172A]">
+                            <div className="contents">
+                              <div className="font-medium text-[var(--text)]">
                                 {clipTitle ?? entry.type.replaceAll("_", " ")}
                               </div>
-                              <div className="mt-0.5 font-mono text-[11px] text-[#475569]">
+                              <div className="col-span-2 row-start-2 font-mono text-xs text-[var(--text-muted)]">
                                 {[entry.period, entry.type.replaceAll("_", " ")]
                                   .filter(Boolean)
                                   .join(" · ")}
                               </div>
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="contents">
                               <span
-                                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold capitalize ${ePill.cls}`}
+                                className={`col-span-2 w-fit capitalize ${ePill.cls}`}
                               >
                                 {ePill.label}
                               </span>
-                              <span className="font-mono text-[14px] font-semibold tabular-nums text-[#0F172A]">
+                              <span className="col-start-2 row-start-1 text-right font-mono tabular-nums">
                                 {money(entry.amount)}
                               </span>
                             </div>

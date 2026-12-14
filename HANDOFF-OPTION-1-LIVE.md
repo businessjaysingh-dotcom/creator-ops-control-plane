@@ -470,3 +470,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/app/page.tsx src/components/BatchClose.tsx.
 - Acceptance in ticket order: 1 Yes, 2 Yes for business conditions, added presentation labels only, 3 Yes, 4 Yes in fixture. Passed 78/78 tests and production build. Local results in `screenshots-app/T20/`.
 - Next: T21 in Pack 2.
+
+## 2026-12-14 · T21 Creator portal on iPhone
+
+- Portal uses current entry values, splitting the displayed payable total into paid and pending while keeping held separate. Existing proof action, RPCs, Zod and EarningsRefresh unchanged. Test sample showed $170 pending, $150 paid, $190 held, 21 segments. Proof field 16px at scale 1 on WebKit SE, clean landscape layout. Login redirect checked. No signed-in test account.
+- Files: src/app/portal/page.tsx.
+- Acceptance in ticket order: 1 Yes, 2 Yes in isolated preview, 3 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T21/`.
+- Next: T22 in Pack 2.
