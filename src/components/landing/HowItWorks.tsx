@@ -54,7 +54,10 @@ function Review({ reduced, ready, active = true }: { reduced: boolean; ready: bo
   }
   return (
     <div className={s.review}>
-      {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced || !active} /> : <div className={s.poster} />}
+      <figure>
+        {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced || !active} /> : <div className={s.poster} />}
+        <figcaption>Sample clip</figcaption>
+      </figure>
       <div className={s.actions}>
         <strong>Serum hook, take 2</strong>
         <button className={buttonStyle()} onClick={() => decide("Approved")}>Approve</button>

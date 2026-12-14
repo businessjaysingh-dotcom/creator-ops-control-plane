@@ -130,6 +130,18 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
         }}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       />
+      <div aria-hidden="true" className={s.statusBar}>
+        <span>9:41</span>
+        <i />
+        <svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor">
+          <path d="M0 10V8h2v2zm3 0V6h2v4zm3 0V4h2v6zm3 0V2h2v8z" />
+          <path d="M14 4q5.5-5 11 0m-9 2q3.5-3 7 0m-5 2q1.5-1.3 3 0" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="19.5" cy="9.5" r=".9" />
+          <rect x="28.5" y="2" width="13" height="8" rx="2" fill="none" stroke="currentColor" />
+          <rect x="30" y="3.5" width="10" height="5" rx="1" />
+          <rect x="42.5" y="4.5" width="1.5" height="3" rx=".7" />
+        </svg>
+      </div>
       <div className={s.badges}>
         <span role="status" className="sr-only">{decision}</span>
         <div className={s.swap} aria-hidden="true">
@@ -139,7 +151,6 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
             </Swap>
           </AnimatePresence>
         </div>
-        <span className={s.sample}>Sample</span>
       </div>
       {!failed && <div className={s.controls}>
         <div className={s.swap}>
@@ -170,6 +181,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
           <span>{timecode(time)} / {timecode(duration)}</span>
         </div>
       </div>}
+      <i aria-hidden="true" className={s.home} />
     </div>
   );
 }

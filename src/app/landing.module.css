@@ -60,6 +60,13 @@
   --fs-proof: 15px;
   --fs-caption: 12px;
   --fs-week: 16px;
+  --device-black: #000;
+  --device-shadow: 0 24px 60px -20px rgb(0 0 0 / 75%);
+  --device-rim: 7px;
+  --device-radius: 40px;
+  --device-screen: 33px;
+  --device-width: 240px;
+  --device-compact: 216px;
   --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
   --fs-brand: 17px;
   --fs-question: 19px;
