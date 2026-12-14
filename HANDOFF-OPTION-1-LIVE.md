@@ -562,3 +562,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - SamplePlayer now uses a near-black 7px rim, concentric curves, side buttons and a translucent control gradient. Verified both cue jumps, keyboard seek, playback and decisions on desktop and phone. Frame style stayed identical through both decisions while the status pill changed.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-2/`.
 - Continue with QA-3.
+
+## 2026-12-14 · QA-3
+
+- FinalBatchPreview snaps to one full-width card at a time and shows seven position dots. WebKit verified all stops at 390, 375 and 320px with no adjacent sliver or horizontal page overflow. Chromium touch swipes reached CSV ready at 390 and 375px with the correct dot after every swipe. Reduced motion kept the stacked list without dots. Rechecked desktop pause and resume.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-3/`.
+- Push the three landing fixes to main and verify the deployment. Await further direction.

@@ -15,6 +15,7 @@ export default function FinalBatchPreview() {
   const counted = useRef(false);
   const [reduced, setReduced] = useState(useReducedMotion());
   const [desktop, setDesktop] = useState(false);
+  const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -97,7 +98,12 @@ export default function FinalBatchPreview() {
         <span>Held <b data-total="1490">$1,490</b></span>
       </div>
       <div className={s.viewport} ref={viewport} tabIndex={0}
-        role="region" aria-label="Sample payout lines">
+        role="region" aria-label="Sample payout lines"
+        onScroll={({ currentTarget: list }) => {
+          if (desktop || reduced || !list.clientWidth) return;
+          const index = Math.round(list.scrollLeft / list.clientWidth);
+          setSlide(Math.max(0, Math.min(rows.length, index)));
+        }}>
         <ul>
           {rows.map(([creator, line, status, reason]) => (
             <li key={creator}>
@@ -108,6 +114,11 @@ export default function FinalBatchPreview() {
           ))}
         </ul>
         <div className={s.csv}>CSV ready · Wise.csv / Dots.csv</div>
+      </div>
+      <div className={s.dots} aria-hidden="true">
+        {Array.from({ length: rows.length + 1 }, (_, index) => (
+          <span key={index} data-active={slide === index} />
+        ))}
       </div>
     </div>
   );
