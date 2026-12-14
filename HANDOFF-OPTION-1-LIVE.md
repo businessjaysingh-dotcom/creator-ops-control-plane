@@ -186,3 +186,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright MCP visually checked 1440 and 390 on localhost. All ten cells matched the ticket, with 1px dividers and no overflow across ten widths from 320 to 1440. Reviewed eight local captures in `screenshots-landing/T5/`.
 - Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse scored 100 for performance, accessibility, best practices and SEO. CLS was 0 on mobile and 0.016 on desktop.
 - Wait for Jay’s go before starting T6.
+
+## 2026-12-14 · T6 How it works
+
+- Replaced `#chapters` in `src/app/page.tsx` with `src/components/landing/HowItWorks.tsx` and `HowItWorks.module.css`. The three steps use the exact T6 copy. The Features link temporarily targets the ordered list.
+- Playwright MCP verified the copy, three columns and 1px connector at 1024px and above, stacked steps without the line below 1024px, and no horizontal overflow at six widths. Clicks, keyboard navigation and direct links reached `#how` at 88px on 1440 and 390, leaving 24px below the sticky header.
+- Reviewed eight local PNGs and navigation captures in `screenshots-landing/T6/`. Passed `npm test` (78/78) and `npm run build`. Mobile and desktop Lighthouse each scored 100 in performance, accessibility, best practices and SEO with zero layout shift.
+- Wait for Jay’s go before T7. Move the temporary `#features` target to the Features section then.

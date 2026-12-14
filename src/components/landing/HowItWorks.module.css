@@ -1,0 +1,61 @@
+/* The preceding section already supplies the space above this anchor. */
+.section:global(#how) {
+  padding-top: 0;
+  scroll-margin-top: 88px;
+}
+.eyebrow, .note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.eyebrow { margin-bottom: var(--stack-md); font-weight: 500; }
+.lead {
+  margin-top: var(--stack-md);
+  max-width: 56ch;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--text-2);
+  text-wrap: balance;
+}
+.steps {
+  display: grid;
+  gap: var(--stack-lg);
+  margin-top: var(--stack-xl);
+}
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--stack-md);
+  row-gap: var(--stack-sm);
+  align-items: baseline;
+}
+.number {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.steps p { grid-column: 2; color: var(--text-2); text-wrap: pretty; }
+.note { margin-top: var(--stack-lg); text-wrap: balance; }
+
+@media (min-width: 1024px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--stack-xl);
+  }
+  .steps li { display: block; }
+  .number {
+    display: flex;
+    align-items: center;
+    gap: var(--stack-md);
+    margin-bottom: var(--stack-md);
+  }
+  .steps li:not(:last-child) .number::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    margin-right: calc(var(--stack-md) - var(--stack-xl));
+    background: var(--border);
+  }
+  .steps h3 { margin-bottom: var(--stack-sm); }
+}

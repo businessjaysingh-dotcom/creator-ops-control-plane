@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, TriangleAlert, LockKeyhole } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
+import HowItWorks from "@/components/landing/HowItWorks";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
 import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
@@ -90,50 +91,7 @@ export default function LandingPage() {
           </ul>
         </div>
         <BeforeAfter className={s.wrap} />
-        <section id="chapters" className={`${s.wrap} ${s.workflow}`}>
-          {/* Temporary nav targets until the dedicated sections are in place. */}
-          <h2 id="how">Which payouts make Friday’s CSV?</h2>
-          <p>Follow a clip from submission to the payout export.</p>
-          <div id="features" className={s.cards}>
-            <article>
-              <div className={s.visual}>
-                <div className={s.file}>
-                  <LockKeyhole size={18} aria-hidden />
-                  <div>Morning routine.mp4<small>Private upload</small></div>
-                  <Check size={18} aria-hidden />
-                </div>
-                <div className={s.file}>
-                  <TriangleAlert size={18} aria-hidden />
-                  <div>Renamed clip.mp4<small>Matching SHA-256</small></div>
-                  <span>Blocked</span>
-                </div>
-              </div>
-              <h3>Catch repeat uploads</h3>
-              <p>Collect videos or Drive links through one agency form. Uploading the same file under a different name still triggers the duplicate check.</p>
-            </article>
-            <article>
-              <div className={s.visual}>
-                <div className={s.checks}>
-                  <div>Clip review <span><Check size={18} aria-hidden /> Approved</span></div>
-                  <div>Tax documents <span><TriangleAlert size={18} aria-hidden /> Missing W-9</span></div>
-                  <div>CSV export <span><LockKeyhole size={18} aria-hidden /> Payee held</span></div>
-                </div>
-              </div>
-              <h3>Keep held payees out of the CSV</h3>
-              <p>Even with an approved clip, a missing W-9 keeps the creator’s entire payout out of the export. Review holds before you approve the batch.</p>
-            </article>
-          </div>
-          <div className={s.finish}>
-            <div>
-              <h3>You decide when to send money</h3>
-              <p>Approving a batch posts earnings to the creator portal. Download the eligible payees and send payments separately through Wise or Dots.</p>
-            </div>
-            <div className={s.exports}>
-              <span>Friday batch</span><ArrowRight size={18} aria-hidden />
-              <div><span>Wise.csv</span><span>Dots.csv</span></div>
-            </div>
-          </div>
-        </section>
+        <HowItWorks className={s.wrap} />
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
           <h2 id="faq">Review your next clip in Cadence Ops</h2>
           <Actions />
