@@ -1,7 +1,7 @@
 import AuthForm from "@/components/AuthForm";
 
 export const metadata = {
-  title: "Sign in | Cadence Ops",
+  title: "Sign in",
   robots: { index: false },
 };
 

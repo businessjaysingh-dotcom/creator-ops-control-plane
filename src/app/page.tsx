@@ -18,10 +18,8 @@ import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
 
 export const metadata: Metadata = {
-  icons: { icon: { url: "/cadence.svg", type: "image/svg+xml", sizes: "any" } },
-  title,
+  title: { absolute: title },
   description,
-  metadataBase: new URL("https://creator-ops-control-plane.vercel.app"),
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: "Cadence Ops", type: "website" },
   twitter: { card: "summary_large_image", title, description },

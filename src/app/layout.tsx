@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
-import { description } from "@/components/landing/metadata";
+import { description, metadataBase } from "@/components/landing/metadata";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,7 +22,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Cadence Ops by Jay Singh | Creator QA & Friday Payout Systems",
+  metadataBase,
+  applicationName: "Cadence Ops",
+  title: { default: "Cadence Ops", template: "%s | Cadence Ops" },
   description,
 };
 

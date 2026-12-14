@@ -5,6 +5,11 @@ import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
 import { AlertIcon, CheckIcon, LockIcon } from "@/components/Icons";
 import EarningsRefresh from "./EarningsRefresh";
 
+export const metadata = {
+  title: "Creator portal",
+  robots: { index: false },
+};
+
 interface Profile {
   id: string;
   handle: string;

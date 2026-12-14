@@ -4,7 +4,7 @@ import CreatorSubmitForm from "@/components/CreatorSubmitForm";
 import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 
 export const metadata = {
-  title: "Submit a clip | Cadence Ops",
+  title: "Submit a clip",
   robots: { index: false },
 };
 

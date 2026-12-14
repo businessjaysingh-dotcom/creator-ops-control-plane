@@ -33,6 +33,11 @@ import {
   updateCampaign,
 } from "./actions";
 
+export const metadata = {
+  title: "Workspace",
+  robots: { index: false },
+};
+
 const viewMeta = {
   qa: {
     title: "Daily QA & Spark Radar",
