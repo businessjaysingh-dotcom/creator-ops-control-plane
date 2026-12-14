@@ -313,3 +313,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated Faq.tsx and its module, page.tsx, landing.module.css, ProofStage.tsx and Reveal.tsx. Verified sticky desktop and stacked phone FAQ, keyboard toggles, both 240ms animations, all five FAQPage answers including shared private workspace copy, 72px/40px CTA heading and masked 160px noninteractive sample rows.
 - Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T36/`.
 - Next step is T37 in this batch.
+
+## 2026-12-14 · T37 Grouped Footer
+
+- Updated page.tsx and landing.module.css with a shared brand and three footer groups. Omitted attribution and unbuilt legal links. All three anchors resolved once and all routes returned 200 after redirects, including the signed-out portal to login. Verified 44px targets, 140ms hover color and alignment down to 320px.
+- Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T37/`.
+- Next step is T38 in this batch.

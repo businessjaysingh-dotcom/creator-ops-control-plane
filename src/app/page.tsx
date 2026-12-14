@@ -43,6 +43,15 @@ export const viewport = { themeColor, colorScheme: "dark" };
 
 const integrations = ["cloudflare", "discord", "airtable", "wise", "dots"] as const;
 
+function Brand() {
+  return (
+    <Link href="/" className={s.brand} translate="no">
+      <Image src="/cadence.svg" alt="" width={24} height={24} />
+      Cadence Ops
+    </Link>
+  );
+}
+
 function SectionLinks() {
   return (
     <>
@@ -68,10 +77,7 @@ export default function LandingPage() {
       <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-black focus:p-4" href="#main">Skip to content</a>
       <LandingNav>
         <div className={s.wrap}>
-          <Link href="/" className={s.brand} translate="no">
-            <Image src="/cadence.svg" alt="" width={24} height={24} />
-            Cadence Ops
-          </Link>
+          <Brand />
           <nav aria-label="Main" className={s.desktopLinks}>
             <SectionLinks />
           </nav>
@@ -117,13 +123,22 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className={s.wrap}>
-        <div>Cadence Ops<span>Built by Jay Singh</span></div>
-        <nav aria-label="Footer">
+        <Brand />
+        <nav aria-label="Product">
+          <strong>Product</strong>
           <SectionLinks />
+        </nav>
+        <nav aria-label="Creators">
+          <strong>Creators</strong>
           <Link href="/submit">Submit a clip</Link>
           <Link href="/portal">Creator portal</Link>
-          <Link href="/login">Sign in</Link>
         </nav>
+        <nav aria-label="Account">
+          <strong>Account</strong>
+          <Link href="/login">Sign in</Link>
+          <Link href="/signup">Create workspace</Link>
+        </nav>
+        {/* Legal: Privacy (/privacy), Terms (/terms) follow in Pack 2 T24 once those pages exist. */}
       </footer>
     </Reveal>
   );
