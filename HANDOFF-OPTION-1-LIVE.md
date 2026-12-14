@@ -365,3 +365,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Added a CSS and SVG phone shell, separate Sample clip caption and landing device tokens in SamplePlayer, HowItWorks and their styles. The scrubber thumb now stays inside its track even after seeking and resizing. Verified both decisions, 6s seek, failed-video poster, and 375px WebKit without overflow. Mobile Performance after the scrubber fix went from 87 to 96 to 100 in isolated runs.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T42/`.
 - Next step is T43 in this batch.
+
+## 2026-12-14 · T43 (`J2`). Interactive 5-Tab `ProofStage` Mini-Demo Sidebar
+
+- Updated ProofStage and its module. Verified all five 44px tabs, roving focus, arrow/Home/End, overlapping layers, stable video, scroll pause, reduced motion, hidden mobile tabs and recording guides. Daily QA checks transcript claims but does not check disclosures, so the disclosure line is omitted. Mobile Performance 95 then 100 on isolated repeat.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T43/`.
+- Next step is T44 in this batch.

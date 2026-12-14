@@ -26,19 +26,53 @@
 }
 .sidebar, .clip { border-right: 1px solid var(--border); }
 .sidebar { padding: var(--inset) var(--stack-md); }
-.sidebar li {
+.sidebar button {
   display: flex;
   align-items: center;
   gap: var(--space-12);
   padding-inline: var(--stack-md);
   min-height: var(--tap);
   font-weight: 500;
-}
-.sidebar li[data-current=true] {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
   border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--text);
 }
+.sidebar button[aria-selected=true] { color: var(--text); }
+.pill {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-2);
+  border-radius: inherit;
+  z-index: -1;
+}
+@media (hover: hover) {
+  .sidebar button:hover { color: var(--text); background: var(--surface); }
+}
+.panels { display: grid; position: relative; min-width: 0; overflow: clip; }
+.payout, .alternate { grid-area: 1 / 1; min-width: 0; }
+.payout { display: grid; }
+.alternate { pointer-events: none; }
+.sampleView { padding: var(--gutter); }
+.sampleView h2 { font-size: var(--fs-week); margin-bottom: var(--stack-md); }
+.sampleView li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stack-sm);
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-block: var(--space-20);
+}
+.sampleView span {
+  background: var(--surface-2);
+  font-size: var(--fs-mono);
+  padding: var(--stack-xs) var(--space-12);
+  border-radius: var(--radius-pill);
+}
+.sampleView [data-tone=success] { background: var(--success-soft); color: var(--success); }
+.sampleView [data-tone=warning] { background: var(--warning-soft); color: var(--warning); }
+
 .clip { padding: var(--inset); align-self: stretch; }
 .clip :is(video, img) {
   height: auto;
@@ -138,7 +172,7 @@
   /* Give the reason column room as the surrounding workspace narrows. */
   .stage { --gutter: var(--stack-md); }
   .window { grid-template-columns: clamp(152px, 100vw - 936px, 220px) min(320px, 100vw - 768px) minmax(0, 1fr); }
-  .sidebar, .sidebar li { padding-inline: var(--stack-sm); }
+  .sidebar, .sidebar button { padding-inline: var(--stack-sm); }
   .clip { padding: var(--gutter); }
 }
 .chip {
