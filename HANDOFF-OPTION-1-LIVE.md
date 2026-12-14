@@ -586,3 +586,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced the final duplicate table with a four-stage SVG pipeline. Verified a 900ms draw, 140ms node stagger, a paused offscreen pulse and static reduced motion in Chromium and WebKit. No clipped cards or horizontal page overflow down to 320px. An initial desktop audit detected 0.001 CLS in the hero phone. Anchored it in QA-2 and verified stable geometry in all five views.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-5/`.
 - Push the three landing fixes to main and verify the deployment. Await further direction.
+
+## 2026-12-14 · T50
+
+- Encoded 360x640 muted 24 fps four-second clips, all under 172,000 bytes. Serum and Renamed share the MP4 SHA-256 prefix 0f68cd5954e1. Vitest verifies all three copies. Raw downloads stayed in temporary storage. Mobile performance scored 99 on the first run and 100 on retest.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T50/`.
+- Continue with T51.
