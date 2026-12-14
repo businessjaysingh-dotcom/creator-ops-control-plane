@@ -235,3 +235,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Two takes started 10 seconds apart. Page loading differed by 160ms. From the poster cue, timed events matched within 4ms and the aligned takes matched visually. Verified the press, markers, comments, reset and Sample chip. The 1920×1080 portrait guide measures 607.5px. Guides require both flags. Ordinary reduced-motion fold and full-page screenshots match T11 byte for byte at 1440 and 390.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T12/`.
 - Stop after T12. Await Jay’s review before any further work.
+
+## 2026-12-14 · Landing status colors and release
+
+- SyncTick.tsx uses the success stroke for both sync checks and circles. SparkRadar.tsx uses warning text on warning-soft for the three-day expiry chip. Playwright confirmed both at 1440 and 390, with the later dates still neutral. Reviewed the eight local captures in `screenshots-landing/T12-status/`.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 across performance, accessibility, best practices and SEO.
+- Jay approved release of T0 through T12. Next step is to push main to origin/main and verify both diagrams on the Vercel production URL.
