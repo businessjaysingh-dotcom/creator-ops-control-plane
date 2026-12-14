@@ -16,7 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#0B0D10",
+  viewportFit: "cover",
+  colorScheme: "dark",
 };
 
 export const metadata: Metadata = {

@@ -396,3 +396,35 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: .gitignore AGENTS.md scripts/shoot-routes.mjs.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T13/`.
 - Next: T14 in Pack 2.
+
+## 2026-12-14 · T14 One dark design system for the whole app
+
+- Added opt-in .cr components and safe areas. Viewport has cover, width=device-width and initial-scale=1. No route opted in. Compared T13 captures. Secondary and muted contrast on surface are 7.98:1 and 5.92:1. Used current landing colors over the outdated text examples, with requested 14px app card radius.
+
+| Token | Landing | .cr |
+|---|---|---|
+| `--bg` | #0B0D10 | #0B0D10 |
+| `--surface` | #161B22 | #161B22 |
+| `--surface-2` | #1C222B | #1C222B |
+| `--border` | #262D37 | #262D37 |
+| `--border-control` | #5E6875 | #5E6875 |
+| `--text` | #F5F5F7 | #F5F5F7 |
+| `--text-2` | #A8B1BD | #A8B1BD |
+| `--text-muted` | #8E98A6 | #8E98A6 |
+| `--btn-bg` | #F2F4F7 | #F2F4F7 |
+| `--btn-text` | #0B0D10 | #0B0D10 |
+| `--btn-hover` | #FFFFFF | #FFFFFF |
+| `--focus` | #9CC2FF | #9CC2FF |
+| `--success` | #4CC38A | #4CC38A |
+| `--warning` | #E5A93B | #E5A93B |
+| `--danger` | #F07171 | #F07171 |
+| `--success-soft` | color-mix(in srgb, var(--success) 14%, var(--surface)) | color-mix(in srgb, var(--success) 14%, var(--surface)) |
+| `--warning-soft` | color-mix(in srgb, var(--warning) 14%, var(--surface)) | color-mix(in srgb, var(--warning) 14%, var(--surface)) |
+| `--danger-soft` | color-mix(in srgb, var(--danger) 14%, var(--surface)) | color-mix(in srgb, var(--danger) 14%, var(--surface)) |
+| `--radius-control` | 10px | 10px |
+| `--radius-card` | 16px | 14px |
+| `--fs-input` | Input only | 16px |
+
+- Files: src/app/{globals.css,layout.tsx}.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T14/`.
+- Next: T15 in Pack 2.

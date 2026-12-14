@@ -144,3 +144,88 @@
     transform: none !important;
   }
 }
+
+
+/* Control Room screens opt in independently of the landing page. */
+html:has(.cr), body:has(.cr), .cr {
+  --bg: #0B0D10;
+  background: var(--bg);
+}
+.cr {
+  --surface: #161B22;
+  --surface-2: #1C222B;
+  --border: #262D37;
+  --border-control: #5E6875;
+  --text: #F5F5F7;
+  --text-2: #A8B1BD;
+  --text-muted: #8E98A6;
+  --btn-bg: #F2F4F7;
+  --btn-text: #0B0D10;
+  --btn-hover: #FFFFFF;
+  --focus: #9CC2FF;
+  --success: #4CC38A;
+  --warning: #E5A93B;
+  --danger: #F07171;
+  --success-soft: color-mix(in srgb, var(--success) 14%, var(--surface));
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --fs-input: 16px;
+  color-scheme: dark;
+  color: var(--text);
+  caret-color: var(--text);
+  min-height: 100dvh;
+}
+.cr :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cr ::selection { background: color-mix(in srgb, var(--focus) 30%, transparent); }
+
+@layer components {
+  .cr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .cr-input {
+    background: var(--bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    color: var(--text);
+    font-size: var(--fs-input);
+    min-height: 44px;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  .cr-input::placeholder { color: var(--text-muted); }
+  .cr-btn, .cr-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+  }
+  .cr-btn { background: var(--btn-bg); color: var(--btn-text); }
+  .cr-btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border-control); }
+  @media (hover: hover) {
+    .cr-btn:hover:not(:disabled) { background: var(--btn-hover); }
+    .cr-btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+  }
+  .cr-btn:disabled, .cr-btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
+  .cr-pill-ok, .cr-pill-held, .cr-pill-danger {
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cr-pill-ok { color: var(--success); background: var(--success-soft); }
+  .cr-pill-held { color: var(--warning); background: var(--warning-soft); }
+  .cr-pill-danger { color: var(--danger); background: var(--danger-soft); }
+  .cr-safe-x {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .cr-safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
