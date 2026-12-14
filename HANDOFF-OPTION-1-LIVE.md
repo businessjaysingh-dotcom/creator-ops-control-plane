@@ -327,3 +327,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - T26 through T38 delivered landing tokens, navigation, hero and scroll-linked proof, statement, product story, feature gallery, comparison, FAQ, CTA and grouped footer. The final production build scored 100/100/100/100 on both Lighthouse profiles, CLS 0. Desktop LCP was 0.29s. The first mobile run scored 96 Performance at 2.9s LCP and the isolated rerun scored 100 at 1.06s. Both reports are local.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T38/`.
 - Hold the eight commits locally for Jay’s review. Do not push.
+
+## 2026-12-14 · Landing release polish after T38
+
+- Updated page.tsx and landing.module.css with © 2026 Cadence Ops below the footer brand, no personal attribution, 88% mobile and tablet header opacity, and tighter hero spacing. ProofStage.tsx and its module now use a top-anchored tilt, a 145vh scroll track, 240px / 110px / 1fr payout columns from 1024px, and stacked reasons below. The initial scroll hint gives way to a single active highlight and matching inspector text. Scrolling back clears the highlight.
+- Playwright MCP verified the stage at y=663 and its frame at y=688 at 1440x900. On WebKit iPhone SE at 375x667 the payout heading spans y=617 to 641. Checked WebKit 390x844, mobile selection, reduced motion, keyboard focus, all three scroll cues and no page overflow at the tested widths from 320 to 1440. Screenshots and audit reports are local in `screenshots-landing/T38-polish/`.
+- Final npm test passed 78/78 and npm run build succeeded. Both Lighthouse profiles scored 100/100/100/100 with CLS 0. The same headline remained the LCP element at 0.29s desktop and 1.06s mobile.
+- Release authorized for the eight commits through T38 plus this polish commit. Push main to origin/main, verify the Vercel production page, then wait for Jay.

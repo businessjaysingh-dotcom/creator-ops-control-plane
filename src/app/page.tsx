@@ -123,7 +123,10 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className={s.wrap}>
-        <Brand />
+        <div className={s.footerBrand}>
+          <Brand />
+          <p>© 2026 Cadence Ops</p>
+        </div>
         <nav aria-label="Product">
           <strong>Product</strong>
           <SectionLinks />

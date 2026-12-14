@@ -145,7 +145,13 @@ export default function ProofStage() {
     const cue = highlight && animate(highlight, {
       opacity: [0, 1], transform: ["scaleX(.94)", "none"],
     }, timing);
-    return () => { copy.cancel(); cue?.cancel(); };
+    return () => {
+      copy.cancel();
+      cue?.cancel();
+      // A finished animation leaves inline styles that override the next row state.
+      highlight?.style.removeProperty("opacity");
+      highlight?.style.removeProperty("transform");
+    };
   }, [active, reduced]);
 
   function control(proof: Proof, label: string) {
@@ -201,19 +207,17 @@ export default function ProofStage() {
                     <li key={handle} className={s.row} data-active={!!proof && active === proof}>
                       {proof && <i aria-hidden className={s.highlight} />}
                       {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={720} height={1280} unoptimized />}
-                      <span className={s.detail}>
-                        <span><strong>{handle}</strong> · {item}</span>
-                        <span className={s.reason}>{reason}</span>
-                      </span>
+                      <span><strong>{handle}</strong> · {item}</span>
                       <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
+                      <span className={s.reason}>{reason}</span>
                       {proof && control(proof, `Why is ${handle} held?`)}
                     </li>
                   );
                 })}
               </ul>
-              <div id="proof-inspector" ref={inspector} className={s.inspector} role="status" data-active={!!active}>
+              <div id="proof-inspector" ref={inspector} className={s.inspector} role="status">
                 <Info size={16} aria-hidden />
-                <p>{active && explanations[active]}</p>
+                <p>{active ? explanations[active] : "Scroll to see why each line is ready or held."}</p>
               </div>
             </div>
           </div>

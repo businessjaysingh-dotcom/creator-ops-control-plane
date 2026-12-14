@@ -186,7 +186,7 @@
   .desktopLinks a, .account > a, .page footer a { transition: color 140ms ease-out; }
 }
 @media (max-width: 1023px) {
-  .header { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+  .header { background: color-mix(in srgb, var(--bg) 88%, transparent); }
 }
 @media (max-width: 639px) {
   .page { --header-height: 56px; }
@@ -215,6 +215,9 @@
   max-width: var(--hero-width);
   padding-block: var(--hero-top) var(--hero-gap);
   text-align: center;
+}
+@media (min-width: 960px) {
+  .hero { --hero-top: 88px; --hero-gap: var(--stack-xl); }
 }
 .hero p { margin-inline: auto; }
 .hero h1 {
@@ -257,6 +260,12 @@
   .hero { text-align: left; }
   .hero h1 { letter-spacing: -.035em; }
   .actions a { width: 100%; padding-inline: var(--stack-md); }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .hero { --hero-top: var(--inset); --hero-gap: var(--inset); }
+  .hero h1 { margin-top: var(--space-12); }
+  .hero .intro { margin-top: var(--stack-md); }
+  .hero .actions { margin-top: var(--inset); }
 }
 .audience, .setup, .integrations {
   font-size: var(--fs-small);
@@ -313,6 +322,7 @@
   padding-block: var(--space-64);
   font-size: var(--fs-small);
 }
+.footerBrand p { margin-top: var(--stack-sm); color: var(--text-muted); }
 .page footer nav {
   display: flex;
   flex-direction: column;
@@ -333,7 +343,7 @@
     justify-content: space-between;
     gap: var(--inset) var(--stack-sm);
   }
-  .page footer .brand { grid-column: 1 / -1; justify-self: start; }
+  .footerBrand { grid-column: 1 / -1; justify-self: start; }
 }
 @media (max-width: 630px) {
   .wrap { width: calc(100% - 32px); }

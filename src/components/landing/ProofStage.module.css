@@ -108,7 +108,31 @@
   .window { grid-template-columns: 180px 320px minmax(0, 1fr); }
   .sidebar { padding-inline: var(--stack-sm); }
 }
-.detail { display: grid; gap: var(--stack-xs); }
+.close .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--stack-xs);
+}
+.reason { grid-column: 1; }
+.close .chip { grid-column: 2; grid-row: 1 / 3; }
+@media (max-width: 959px) {
+  .close .row:first-child { grid-template-columns: var(--stack-xl) minmax(0, 1fr) auto; }
+  .thumb { grid-row: 1 / 3; }
+  .row:first-child .reason { grid-column: 2; }
+  .close .row:first-child .chip { grid-column: 3; }
+}
+@media (min-width: 1024px) {
+  .close .row { grid-template-columns: 240px 110px 1fr; column-gap: 0; }
+  .close .chip { grid-row: 1; justify-self: start; margin-left: 0; }
+  .reason { grid-column: 3; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* Give the reason column room as the surrounding workspace narrows. */
+  .stage { --gutter: var(--stack-md); }
+  .window { grid-template-columns: clamp(152px, 100vw - 936px, 220px) min(320px, 100vw - 768px) minmax(0, 1fr); }
+  .sidebar, .sidebar li { padding-inline: var(--stack-sm); }
+  .clip { padding: var(--gutter); }
+}
 .chip {
   margin-left: auto;
   background: var(--surface-2);
@@ -157,7 +181,6 @@
 }
 
 .inspector { min-height: calc(var(--stack-lg) + 3em + 1px); }
-.inspector[data-active=false] { visibility: hidden; }
 /* Keep adjacent hero copy out of the camera frame behind the glass header. */
 .track[data-recording] { margin-block: 50svh; }
 .inspect { display: none; }
@@ -175,16 +198,16 @@
   .inspector { min-height: calc(var(--stack-lg) + 4.5em + 1px); }
 }
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .track:not([data-recording]) { height: 180vh; }
+  .track:not([data-recording]) { height: 145vh; }
   .track:not([data-recording]) .sticky {
     position: sticky;
     top: 88px;
-    perspective: 1200px;
+    perspective: 2000px;
   }
   .track:not([data-recording]) .stage {
     --flat: 0;
-    transform: translateY(calc((1 - var(--flat)) * 40px))
-      rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
+    transform-origin: center top;
+    transform: rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
     opacity: calc(.6 + var(--flat) * .4);
     will-change: transform, opacity;
   }
