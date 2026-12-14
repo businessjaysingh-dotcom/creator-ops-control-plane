@@ -8,7 +8,7 @@
 - Stay strictly inside the active milestone described in `HANDOFF-OPTION-1-LIVE.md`.
 - Do NOT install Phase 2 tools from `STACK_DECISIONS.md` or add unrequested features.
 - Never read, print, copy, or commit `.env` files, API keys, service role keys, or webhook secrets.
-- Keep the Coolors-verified WCAG AA/AAA `60-30-10` Clean White + Slate + Deep Cobalt (`#1D4ED8`) design system and non-decorative sans `H1 -> H2 -> P` typography across `/`, `/submit`, `/app`, and `/portal`.
+- Use the dark design direction with a `#0B0D10` base, `#161B22` surfaces and white primary buttons. Reserve green for Approved and Eligible, and amber for Held. Keep WCAG AA contrast and a clear sans-serif heading hierarchy across `/`, `/submit`, `/app` and `/portal`.
 - Never send external outreach, emails, or DMs automatically.
 
 ## Landing screenshots
