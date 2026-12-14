@@ -60,11 +60,12 @@
   --fs-proof: 15px;
   --fs-caption: 12px;
   --fs-week: 16px;
-  --device-black: #000;
+  --device-black: #050506;
+  --device-edge: color-mix(in srgb, var(--text-2) 65%, var(--device-black));
   --device-shadow: 0 24px 60px -20px rgb(0 0 0 / 75%);
   --device-rim: 7px;
-  --device-radius: 40px;
-  --device-screen: 33px;
+  --device-radius: 46px;
+  --device-screen: calc(var(--device-radius) - var(--device-rim));
   --device-width: 240px;
   --device-compact: 216px;
   --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);

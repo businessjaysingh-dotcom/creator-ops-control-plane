@@ -556,3 +556,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - FinalBatchPreview now pauses on focus-visible and clears the keyboard pause on pointer input. Reproduced the stuck Play button, then measured scrollTop increasing from 30.5 to 48.5 px in 750 ms after Play and pointer exit. Tab and hover each held the scroll position fixed.
 - 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-1/`.
 - Continue with QA-2.
+
+## 2026-12-14 · QA-2
+
+- SamplePlayer now uses a near-black 7px rim, concentric curves, side buttons and a translucent control gradient. Verified both cue jumps, keyboard seek, playback and decisions on desktop and phone. Frame style stayed identical through both decisions while the status pill changed.
+- 78/78 tests and production build passed. Desktop and mobile Lighthouse 100/100/100/100 with CLS 0. Checked Chromium 1440, iPhone WebKit 390 and reduced motion. Local captures in `screenshots-landing/QA-2/`.
+- Continue with QA-3.

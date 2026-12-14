@@ -120,7 +120,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
   }
 
   return (
-    <div className={s.bezel} data-tone={tone} ref={card}>
+    <div className={s.bezel} ref={card}>
       <SampleVideo ref={video} failed={failed} onFailure={() => setFailed(true)}
         preload={recording && !reduced ? "auto" : "none"} loop={!recording}
         onEmptied={() => { setPlaying(false); setTime(0); progress.set(0); }}
