@@ -591,43 +591,43 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
     <div className="space-y-5">
       {/* KPI summary strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div className="editorial-panel bg-white p-4">
-          <div className="text-[12px] font-medium text-[#475569]">Weekly estimate</div>
-          <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#15803D]">
+        <div className="cr-card p-5">
+          <div className="font-mono text-xs text-[var(--text-muted)]">Eligible total</div>
+          <div className="mt-1 font-mono text-[28px] tabular-nums">
             {money(summary.verifiedReadyCents)}
           </div>
-          <div className="mt-1 text-[12px] text-[#475569]">
+          <div className="mt-1 text-[12px] text-[var(--text-2)]">
             {summary.approvedVideoCount} linked approvals this week
           </div>
         </div>
 
-        <div className="editorial-panel bg-white p-4">
-          <div className="text-[12px] font-medium text-[#475569]">Held for review / tax</div>
-          <div className="mt-1 font-mono text-[24px] font-semibold tabular-nums text-[#B45309]">
+        <div className="cr-card p-5">
+          <div className="font-mono text-xs text-[var(--text-muted)]">Held for review / tax</div>
+          <div className="mt-1 font-mono text-[28px] tabular-nums">
             {money(totalHeld)}
           </div>
-          <div className="mt-1 text-[12px] text-[#475569]">
+          <div className="mt-1 text-[12px] text-[var(--text-2)]">
             {unlinked} approval{unlinked === 1 ? "" : "s"} awaiting creator/campaign link
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0F172A] p-4 text-white">
-          <div className="text-[12px] font-medium text-[#CBD5E1]">Active period (UTC)</div>
-          <div className="mt-1 text-[16px] font-semibold">{summary.periodLabel}</div>
-          <div className="mt-1.5 text-[12px] text-[#CBD5E1]">
-            Live estimates can change. Approved batches below are final. No transfers are sent.
+        <div className="cr-card p-5">
+          <div className="font-mono text-xs text-[var(--text-muted)]">Creators in batch</div>
+          <div className="mt-1 font-mono text-[28px] tabular-nums">{summary.creatorCount}</div>
+          <div className="mt-1.5 text-[12px] text-[var(--text-2)]">
+            {summary.periodLabel} (UTC). Live estimates can change. Approved batches below are final. No transfers are sent.
           </div>
         </div>
       </div>
 
       {/* Weekly creator breakdown */}
-      <div className="editorial-panel overflow-hidden bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+      <div className="cr-card overflow-hidden bg-[var(--surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
           <div>
-            <h2 className="text-[14px] font-semibold text-[#0F172A]">
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">
               Creator payout pre-flight
             </h2>
-            <p className="text-[12px] text-[#475569]">
+            <p className="text-[12px] text-[var(--text-2)]">
               {summary.creatorCount} creator{summary.creatorCount === 1 ? "" : "s"} with approved
               clips in this window.
             </p>
@@ -640,7 +640,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
               <OperatorAction endpoint="payouts/audit" payload={{}}>
                 <button
                   type="submit"
-                  className="press-btn rounded-lg bg-[#1D4ED8] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                  className="cr-btn text-sm"
                 >
                   Save draft batch
                 </button>
@@ -651,7 +651,7 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
         {conflictingRates && (
           <div
             role="alert"
-            className="mx-5 mt-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[12px] font-medium text-[#B91C1C]"
+            className="mx-5 mt-4 flex items-center gap-2 rounded-lg border border-[var(--border)] p-3 text-sm text-[var(--text-2)]"
           >
             <AlertIcon className="h-4 w-4 shrink-0" />
             <span>
@@ -662,52 +662,53 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
         )}
 
         {unlinked > 0 && (
-          <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-[12px] text-[#78350F]">
+          <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--surface-2)] px-3 text-sm">
             <span>
               <strong>{unlinked}</strong> approved draft{unlinked === 1 ? "" : "s"} still need a
               linked creator and campaign before saving a draft batch.
             </span>
             <Link
               href="/app?view=qa"
-              className="font-semibold text-[#B45309] hover:underline"
+              className="font-medium hover:underline"
             >
               Link in Review queue →
             </Link>
           </div>
         )}
 
-        <div className="divide-y divide-[#E2E8F0]">
+        <div className="divide-y divide-[var(--border)]">
           {!summary.creators.length ? (
-            <div className="px-5 py-6 text-[13px] text-[#475569]">
+            <div className="px-5 py-6 text-[13px] text-[var(--text-2)]">
               No linked creator approvals yet for {summary.periodLabel}.
             </div>
           ) : (
             summary.creators.map((c) => (
               <div key={c.creatorId} className="px-5 py-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-[14px] font-semibold text-[#0F172A]">
-                      {c.handle}
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-[#475569]">{c.holdSummary}</p>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+                    <span className="font-mono text-sm font-medium">{c.handle}</span>
+                    {c.status === "READY" ? <span className="cr-pill-ok">Eligible</span> : <span className="cr-pill-held">Held</span>}
                   </div>
-                  <div className="text-right font-mono tabular-nums">
-                    <div className="text-[16px] font-semibold text-[#0F172A]">
+                  <p className="mt-1 text-xs text-[var(--text-2)]">{c.holdSummary}</p>
+                  </div>
+                  <div className="font-mono tabular-nums sm:text-right">
+                    <div className="text-[16px] font-semibold text-[var(--text)]">
                       {money(c.readyToPayCents)}
                     </div>
-                    <div className="text-[11px] text-[#475569]">ready</div>
+                    <div className="text-[11px] text-[var(--text-2)]">ready</div>
                   </div>
                 </div>
 
                 {c.videos.length > 0 && (
-                  <div className="mt-3 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+                  <div className="mt-3 divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]">
                     {c.videos.map((v) => (
                       <div
                         key={v.videoId}
                         className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
                       >
-                        <span className="font-medium text-[#0F172A]">{v.clipTitle}</span>
-                        <span className="font-mono tabular-nums text-[#475569]">
+                        <span className="font-medium text-[var(--text)]">{v.clipTitle}</span>
+                        <span className="font-mono tabular-nums text-[var(--text-2)]">
                           {v.views.toLocaleString("en-US")} views · {money(v.baseCents)} base ·{" "}
                           {money(v.milestoneCents)} milestone
                         </span>
@@ -722,13 +723,13 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
       </div>
 
       {/* Saved batches */}
-      <div className="editorial-panel overflow-hidden bg-white">
-        <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-[13px] font-semibold text-[#0F172A]">
+      <div className="cr-card overflow-hidden bg-[var(--surface)]">
+        <div className="border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3 text-[13px] font-semibold text-[var(--text)]">
           Saved payout batches
         </div>
-        <div className="divide-y divide-[#E2E8F0]">
+        <div className="divide-y divide-[var(--border)]">
           {!data.length ? (
-            <div className="px-5 py-5 text-[13px] text-[#475569]">
+            <div className="px-5 py-5 text-[13px] text-[var(--text-2)]">
               No draft batches saved yet.
             </div>
           ) : (
@@ -737,13 +738,13 @@ async function Payouts({ isWorkspaceEmpty }: { isWorkspaceEmpty: boolean }) {
                 key={b.id}
                 className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-[13px]"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="font-semibold text-[#0F172A]">{b.period_label}</span>
-                  <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-medium capitalize text-[#334155]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[var(--text)]">{b.period_label}</span>
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[11px] font-medium capitalize text-[var(--text-2)]">
                     {b.status}
                   </span>
                 </div>
-                <span className="font-mono font-semibold tabular-nums text-[#0F172A]">
+                <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
                   {money(b.total_cents)}
                 </span>
                 <BatchClose batch={b} />

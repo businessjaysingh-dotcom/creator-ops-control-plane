@@ -463,3 +463,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/app/{page,Roster}.tsx src/components/{RecordEditor,ConnectionDisconnectButton}.tsx.
 - Acceptance in ticket order: 1 Yes in scope, 2 Yes, 3 Yes, 4 Yes in isolated sample. Passed 78/78 tests and production build. Local results in `screenshots-app/T19/`.
 - Next: T20 in Pack 2.
+
+## 2026-12-14 · T20 Payouts and Friday close (looks only)
+
+- Dark Friday close with sample-verified totals, creator pills, draft export explanation and 44px actions. Protected approval checks, confirmation text, amounts, requests and export links unchanged. No paid state inferred from approved. First build caught a JSX typo, corrected and rebuilt. Private route redirected to login, rendered samples in isolation only.
+- Files: src/app/app/page.tsx src/components/BatchClose.tsx.
+- Acceptance in ticket order: 1 Yes, 2 Yes for business conditions, added presentation labels only, 3 Yes, 4 Yes in fixture. Passed 78/78 tests and production build. Local results in `screenshots-app/T20/`.
+- Next: T21 in Pack 2.

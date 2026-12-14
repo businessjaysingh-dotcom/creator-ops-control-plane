@@ -30,22 +30,22 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
   );
 
   return (
-    <div className="mt-3 w-full space-y-3 text-[12px] text-[#475569]">
+    <div className="mt-3 w-full space-y-3 text-[12px] text-[var(--text-2)]">
       {/* Payable / Held Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 font-semibold text-[#15803D]">
+          <span className="cr-pill-ok inline-flex items-center gap-1">
             <CheckIcon className="h-3 w-3" />
             <span>{money(b.ready_cents)} unheld earnings</span>
           </span>
           {b.held_cents > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 font-semibold text-[#B45309]">
+            <span className="cr-pill-held inline-flex items-center gap-1">
               <AlertIcon className="h-3 w-3" />
               <span>{money(b.held_cents)} held</span>
             </span>
           )}
           {b.approved_at && (
-            <span className="text-[#475569]">
+            <span className="text-[var(--text-2)]">
               Posted{" "}
               {new Date(b.approved_at).toISOString().slice(0, 16).replace("T", " ")} UTC
             </span>
@@ -59,7 +59,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
           >
             <button
               type="submit"
-              className="press-btn rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+              className="cr-btn-secondary text-sm"
             >
               {parsed.success ? "Refresh draft" : "Rebuild draft for review"}
             </button>
@@ -71,31 +71,32 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
       {parsed.success && (
         <details
           open={draft}
-          className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
+          className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)]"
           key={fingerprint(parsed.data)}
         >
-          <summary className="cursor-pointer px-4 py-2.5 text-[12px] font-semibold text-[#1D4ED8] hover:bg-white/60">
+          <summary className="cursor-pointer px-4 py-2.5 text-[12px] font-semibold text-[var(--text)] hover:bg-[var(--surface)]/60">
             {draft ? "Review recipients & approve batch" : "View posted earnings"} ·{" "}
             {rows.length} recipient{rows.length === 1 ? "" : "s"}
           </summary>
 
-          <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0] bg-white">
+          <div className="divide-y divide-[var(--border)] border-t border-[var(--border)] bg-[var(--surface)]">
             {rows.map((r) => (
               <div className="px-4 py-3" key={r.id}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[#0F172A]">{r.name}</span>
-                    <span className="text-[#475569]">{r.email}</span>
-                    <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#334155]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="font-semibold text-[var(--text)]">{r.name}</span>
+                    {r.held > 0 ? <span className="cr-pill-held">Held</span> : <span className="cr-pill-ok">Eligible</span>}
+                    <span className="order-last w-full text-[var(--text-2)]">{r.email}</span>
+                    <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-2)]">
                       {r.rail}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 font-mono tabular-nums">
-                    <span className="font-semibold text-[#15803D]">
+                  <div className="flex flex-wrap gap-2 font-mono tabular-nums sm:justify-end sm:text-right">
+                    <span className="font-semibold text-[var(--text)]">
                       {money(r.ready)} unheld
                     </span>
                     {r.held > 0 && (
-                      <span className="font-semibold text-[#B45309]">
+                      <span className="font-semibold text-[var(--warning)]">
                         {money(r.held)} held
                       </span>
                     )}
@@ -108,7 +109,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                     .map((l) => (
                       <div
                         key={l.entry_type + l.submission_id}
-                        className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#475569]"
+                        className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-2)]"
                       >
                         <span>
                           {l.entry_type.replaceAll("_", " ")}
@@ -119,8 +120,8 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                           <strong
                             className={
                               l.status === "approved"
-                                ? "text-[#15803D]"
-                                : "text-[#B45309]"
+                            ? "text-[var(--success)]"
+                            : "text-[var(--warning)]"
                             }
                           >
                             {l.status === "approved"
@@ -136,8 +137,8 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
           </div>
 
           {draft && (
-            <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#1D4ED8]">
+            <div className="border-t border-[var(--border)] bg-[var(--surface-2)] p-4">
+              <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--text)]">
                 <LockIcon className="h-3.5 w-3.5" />
                 <span>Final weekly close confirmation</span>
               </div>
@@ -145,13 +146,13 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                 endpoint="payouts/approve"
                 payload={{ batchId: b.id, digest: fingerprint(parsed.data) }}
               >
-                <label className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-white p-3 text-[12px] leading-[1.45] text-[#334155]">
+                <label className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-[12px] leading-[1.45] text-[var(--text-2)]">
                   <input
                     type="checkbox"
                     required
                     name="confirmed"
                     value="yes"
-                    className="mt-0.5 accent-[#1D4ED8]"
+                    className="size-11 shrink-0 cursor-pointer text-base accent-[var(--btn-bg)]"
                   />
                   <span>
                     I verified recipients, payout emails, providers, and amounts. Post this batch
@@ -160,11 +161,13 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                 </label>
                 <button
                   type="submit"
-                  className="press-btn rounded-lg bg-[#1D4ED8] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
+                  className="cr-btn w-full border border-[var(--border-control)] text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Approve Batch &amp; Post Ledger Entries
+                  Approve batch
                 </button>
               </OperatorAction>
+              <button type="button" disabled className="cr-btn-secondary mt-3 w-full text-sm">Export CSV</button>
+              <p className="mt-2 text-xs">Approve the batch before exporting</p>
             </div>
           )}
         </details>
@@ -172,17 +175,17 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
 
       {/* Provider CSV Downloads (Approved Batches Only) */}
       {b.status === "approved" && rails.length > 0 && (
-        <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/60 p-3.5">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             {rails.map((rail) => (
               <a
-                className="press-btn inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E40AF]"
+                className="cr-btn-secondary text-xs"
                 key={rail}
                 download
                 href={"/api/payouts/" + b.id + "/export?rail=" + rail}
               >
                 <span>
-                  Download {rail === "wise" ? "Wise" : "Dots"} CSV ·{" "}
+                  Export CSV · {rail === "wise" ? "Wise" : "Dots"} ·{" "}
                   {money(
                     eligibleRows
                       .filter((r) => r.rail === rail)
@@ -193,12 +196,12 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
             ))}
             {rails.length === 2 && (
               <a
-                className="press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                className="cr-btn-secondary text-xs"
                 download
                 href={"/api/payouts/" + b.id + "/export"}
               >
                 <span>
-                  Download Combined CSV ·{" "}
+                  Export CSV · Combined ·{" "}
                   {money(
                     eligibleRows
                       .filter((r) => ["wise", "dots"].includes(r.rail))
@@ -208,7 +211,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
               </a>
             )}
           </div>
-          <p className="mt-2 text-[11px] leading-[1.5] text-[#334155]">
+          <p className="mt-2 text-[11px] leading-[1.5] text-[var(--text-2)]">
             USD · Any hold excludes the entire creator. Verify emails and names against your
             provider template.
             {rails.includes("dots") &&
@@ -219,13 +222,13 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
       )}
 
       {hasHeldPayee && (
-        <p className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11px] text-[#78350F]">
+        <p className="rounded-lg bg-[var(--warning-soft)] px-3 py-2 text-xs text-[var(--warning)]">
           Payees with any held line item are excluded from CSV exports until their hold is cleared.
         </p>
       )}
 
       {hasManualRails && (
-        <p className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[11px] text-[#78350F]">
+        <p className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-2)]">
           PayPal and Trolley amounts require manual handling and are excluded from CSV exports.
         </p>
       )}
