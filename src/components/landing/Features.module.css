@@ -50,7 +50,7 @@
   .visual { min-height: 320px; padding-inline: var(--space-20); }
   .grid article:first-child .visual { margin-top: 0; min-height: 380px; }
 }
-.files, .batch, .rows { width: min(100%, 440px); margin-inline: auto; }
+.files, .payout, .rows { width: min(100%, 440px); margin-inline: auto; }
 .file, .batch span {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -85,16 +85,42 @@
   .file { padding: var(--stack-sm); flex-wrap: wrap; gap: 4px var(--stack-sm); }
   .blocked { width: 100%; text-align: center; }
 }
-.batch { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
-.batch svg { width: 100%; height: 112px; color: var(--border-control); }
-.batch div { display: grid; gap: var(--space-40); }
+.payout { padding-block: var(--space-20); }
+.summary {
+  font: var(--weight-meta) var(--fs-mono)/var(--lh-meta) var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.totals {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--stack-sm);
+  padding-block: var(--stack-md);
+}
+.totals b { display: block; color: var(--text); font-size: var(--fs-h3); }
+.line {
+  display: grid;
+  grid-template-columns: 1fr 6ch 12ch;
+  gap: var(--stack-sm);
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--border);
+}
+.line span:last-child { color: var(--text-2); text-align: right; }
+.summary .approved { color: var(--success); }
+.summary .held { color: var(--warning); }
+@container (max-width: 265px) {
+  .line { grid-template-columns: 1fr auto; gap: var(--stack-xs); }
+  .line span:last-child { grid-column: 1 / -1; text-align: left; }
+}
+.batch { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-top: var(--stack-sm); }
+.batch svg { width: 100%; height: 96px; color: var(--border-control); }
+.batch div { display: grid; gap: var(--stack-md); }
 .batch span { font-family: var(--mono); font-size: var(--fs-mono); }
 @container (min-width: 400px) {
-  .batch span, .batch div span { padding: var(--space-20); font-size: var(--fs-proof); }
+  .batch span, .batch div span { padding: var(--space-12); font-size: var(--fs-proof); }
   .rows > div { min-height: var(--space-64); font-size: var(--fs-week); }
 }
 @container (max-width: 265px) {
-  .batch span, .batch div span { padding: var(--stack-sm); font-size: var(--fs-caption); }
+  .batch span, .batch div span { padding: var(--stack-sm); font-size: var(--fs-mono); }
   .rows > div { font-size: var(--fs-caption); }
   .rows span { gap: var(--stack-xs); }
 }

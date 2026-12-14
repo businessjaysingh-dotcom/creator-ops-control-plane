@@ -290,6 +290,7 @@
   flex-wrap: wrap;
 }
 .integrations { padding-bottom: var(--stack-xl); text-align: center; color: var(--text-muted); }
+.integrations p { text-wrap: balance; }
 .integrations svg { width: var(--space-20); height: var(--space-20); opacity: .6; }
 
 @media (prefers-reduced-motion: no-preference) {

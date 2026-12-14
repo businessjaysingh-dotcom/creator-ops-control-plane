@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import type { Decision } from "../SamplePlayer";
 import { buttonStyle } from "../Ui";
 import { EASE_OUT } from "./motion";
+import { BatchSummary } from "./diagrams/BatchToCsv";
 import s from "./HowItWorks.module.css";
 
 const SamplePlayer = dynamic(() => import("../SamplePlayer"), {
@@ -72,8 +73,7 @@ function CloseFriday() {
   return (
     <div className={s.batch}>
       <strong>Week of Dec 7</strong>
-      <div><span>Ready</span><b>$2,140</b></div>
-      <div><span>Held</span><b>$1,490</b></div>
+      <BatchSummary />
       <p>{["Wise.csv", "Dots.csv"].map(file => <span key={file}><FileSpreadsheet size={16} />{file}</span>)}</p>
     </div>
   );

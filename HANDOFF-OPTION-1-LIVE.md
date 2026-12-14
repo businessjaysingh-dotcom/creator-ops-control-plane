@@ -383,3 +383,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Faq and Reveal stagger the five questions at 20% visibility. Both browsers reported 600 ms durations and 0/70/140/210/280 ms delays. The Works with label uses one CSS timeline in landing.module.css. Forced unsupported feature detection exercised the observer fallback in both engines, and reduced motion left all rows visible.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T45/`.
 - Next step is T46 in this batch.
+
+## 2026-12-14 · T46 (`M5`). Richer Close-Friday Panels & Balanced Mobile `Works with` Strip
+
+- HowItWorks and BatchToCsv share four sample rows, reasons and totals. Preserved the export flow. Balanced the Works with label and verified all five icons on one line at 320/375/390/393. Both panels fit at every tested width.
+- Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T46/`.
+- Push the approved batch to origin/main. Continue with Pack 2 T13. Leave T47 through T49 untouched.
