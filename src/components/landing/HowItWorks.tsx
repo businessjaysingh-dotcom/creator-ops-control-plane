@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animateMini as animate, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { Check, CopyX, FileSpreadsheet, Link2 } from "lucide-react";
+import { animateMini as animate, spring, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { Check, CopyX, FileSpreadsheet, Link2, LockKeyhole } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { Decision } from "../SamplePlayer";
 import { buttonStyle } from "../Ui";
 import { EASE_OUT } from "./motion";
 import DeviceFrame from "../DeviceFrame";
+import { serumHash } from "./clipHashes";
 import ClipLoop from "./ClipLoop";
 import { BatchSummary } from "./diagrams/BatchToCsv";
 import s from "./HowItWorks.module.css";
@@ -35,21 +36,53 @@ const steps = [
   },
 ];
 
-function Collect({ active = true }: { active?: boolean }) {
+function Collect({ active = true, reduced }: { active?: boolean; reduced: boolean }) {
+  const intake = useRef<HTMLDivElement>(null);
+  const seen = useInView(intake, { once: true, amount: .4 });
+  const played = useRef(false);
+
+  useLayoutEffect(() => {
+    const root = intake.current;
+    if (!root || !seen || !active || played.current) return;
+    played.current = true;
+    if (reduced) return;
+
+    const target = (className: string) => root.querySelectorAll(`.${className}`);
+    const effects = [
+      animate(target(s.hash), { opacity: [0, 1], transform: ["scale(1)", "scale(1.04)", "scale(1)"] },
+        { duration: .4, ease: EASE_OUT }),
+      animate(target(s.lock), { opacity: [0, 1] }, { delay: .4, duration: .1 }),
+      animate(target(s.lock), { transform: ["scale(.6)", "scale(1)"] },
+        { delay: .4, type: spring, stiffness: 600, damping: 30 }),
+      animate(root.querySelectorAll(`.${s.duplicate} .${s.loop}`), { opacity: [1, .45] },
+        { delay: .6, duration: .28, ease: EASE_OUT }),
+      animate(target(s.strike), { transform: ["scaleX(0)", "scaleX(1)"] },
+        { delay: .6, duration: .28, ease: EASE_OUT }),
+      animate(root.querySelectorAll("p"), { opacity: [0, 1], transform: ["translateY(6px)", "none"] },
+        { delay: .9, duration: .3, ease: EASE_OUT }),
+    ];
+    return () => effects.forEach(effect => effect.cancel());
+  }, [active, reduced, seen]);
+
   return (
-    <div className={s.intake}>
+    <div ref={intake} className={s.intake} data-pending={!seen}>
       <div className={s.link}><Link2 size={18} />Agency intake link<span>/submit</span></div>
-      <div className={s.film} aria-hidden="true">
-        {["Serum", "Morning", "Routine", "Renamed"].map(name => (
-          <div key={name}>
-            <DeviceFrame size="mini">
-              <ClipLoop clip={name.toLowerCase()} active={active} />
-            </DeviceFrame>
-            <span>{name}.mp4</span>
-          </div>
-        ))}
+      <div className={s.film}>
+        {["Serum", "Morning", "Routine", "Renamed"].map(name => {
+          const duplicate = name === "Renamed";
+          return (
+            <div key={name} className={duplicate ? s.duplicate : undefined}>
+              <DeviceFrame size="mini">
+                <ClipLoop clip={name.toLowerCase()} active={active} />
+                {duplicate && <div className={s.lock}><LockKeyhole size={19} aria-hidden /></div>}
+              </DeviceFrame>
+              <span className={s.filename}>{name}.mp4{duplicate && <i className={s.strike} />}</span>
+              {(name === "Serum" || duplicate) && <code className={s.hash}>{serumHash}</code>}
+            </div>
+          );
+        })}
       </div>
-      <p><CopyX size={16} />Duplicate blocked <span>SHA-256</span></p>
+      <p><CopyX size={16} aria-hidden />Duplicate blocked <span>SHA-256</span></p>
     </div>
   );
 }
@@ -98,7 +131,7 @@ function DesktopFrames({ active, reduced, ready }: { active: number; reduced: bo
       {steps.map(({ title }, index) => (
         <div key={title} className={s.layer} role="group" aria-label={`Sample data: ${title}`}
           inert={active !== index}>
-          {index === 0 ? <Collect active={active === 0} />
+          {index === 0 ? <Collect active={active === 0} reduced={reduced} />
             : index === 1 ? <Review reduced={reduced} ready={ready} active={active === 1} />
             : <CloseFriday />}
         </div>
@@ -161,7 +194,7 @@ export default function HowItWorks({ className }: { className: string }) {
           opacity: [0, 1], transform: [from, "none"],
         }, { duration: .56, ease: EASE_OUT }));
 
-        const items = target.querySelectorAll(`.${s.film} > div, .${s.batch} > div, .${s.batch} p span, .${s.actions}`);
+        const items = target.querySelectorAll(`.${s.batch} > div, .${s.batch} p span, .${s.actions}`);
         items.forEach((item, i) => {
           animations.push(animate(item, {
             opacity: [0, 1], transform: ["translateY(22px)", "none"],
@@ -210,7 +243,7 @@ export default function HowItWorks({ className }: { className: string }) {
               </div>
               {stacked && <div className={s.frame} role="group" aria-label={`Sample data: ${title}`}>
                 <span className={s.label}>Sample data</span>
-                {i === 0 ? <Collect /> : i === 1 ? <Review ready={ready} reduced={!!reduced} /> : <CloseFriday />}
+                {i === 0 ? <Collect reduced={!!reduced} /> : i === 1 ? <Review ready={ready} reduced={!!reduced} /> : <CloseFriday />}
               </div>}
             </div>
           ))}

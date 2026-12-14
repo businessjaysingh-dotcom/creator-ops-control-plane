@@ -224,6 +224,7 @@ export default function ProofStage() {
   const panels = useRef<HTMLDivElement>(null);
   const previousView = useRef(view);
   const [current, ViewIcon] = sections[view];
+  const Tab = motion?.button ?? "button";
   const friday = current === "Friday close";
 
   useEffect(() => {
@@ -336,9 +337,10 @@ export default function ProofStage() {
           <div className={s.window}>
             <div className={s.sidebar} role="tablist" aria-orientation="vertical" aria-label="Workspace views">
               {sections.map(([title, Icon], index) => (
-                <button key={title} type="button" role="tab" id={`workspace-tab-${index}`}
+                <Tab key={title} type="button" role="tab" id={`workspace-tab-${index}`}
                   aria-controls="workspace-panel" aria-selected={view === index}
                   tabIndex={view === index ? 0 : -1} disabled={recording}
+                  {...(motion && !reduced ? { whileTap: { scale: .98 } } : {})}
                   onClick={() => choose(index)}
                   onKeyDown={event => {
                     const next = new Map([
@@ -353,10 +355,10 @@ export default function ProofStage() {
                   }}>
                   {view === index && (motion
                     ? <motion.span aria-hidden className={s.pill} layoutId={reduced ? undefined : "proofstage-nav"}
-                        transition={{ duration: reduced ? 0 : .26, ease: EASE_OUT }} />
+                        transition={reduced ? { duration: 0 } : { type: "spring", duration: .35, bounce: .15 }} />
                     : <span aria-hidden className={s.pill} />)}
                   <Icon size={17} aria-hidden />{title}
-                </button>
+                </Tab>
               ))}
             </div>
             <figure className={s.clip}>

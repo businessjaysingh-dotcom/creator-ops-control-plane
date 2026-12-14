@@ -604,3 +604,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Extracted DeviceFrame with two full frames and four compact Collect frames. Count held at six before and after scrolling. Rechecked cues, seeking, playback, decisions and all five ProofStage views with keyboard navigation. No overflow at 320px or 375px.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T52/`.
 - Continue with T53.
+
+## 2026-12-14 · T53
+
+- Collect compares the shared MP4 prefix in two chips, springs the lock into view, dims and strikes the duplicate and reveals the label once. The Features diagram uses the same prefix. Verified the reduced-motion final state, repeat visits, 0.98 tap scale, all five tabs, QA decisions and keyboard navigation. The bottom pipeline is unchanged.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T53/`.
+- Push T50 through T53 to main, verify Vercel and await review.
