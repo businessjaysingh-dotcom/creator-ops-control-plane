@@ -637,6 +637,11 @@ export default function CreatorSubmitForm({
             {mode === "file" && (
               <span className="hidden text-xs text-[var(--text-2)] pointer-coarse:block">On iPhone, keep Safari open and the screen on until it finishes.</span>
             )}
+            <p className="w-full text-[13px] text-[var(--text-2)]">
+              By submitting, you agree to the{" "}
+              <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline hover:text-[var(--text)]">Terms</Link> and{" "}
+              <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-[var(--text)]">Privacy policy</Link>.
+            </p>
             <button
               type="submit"
               disabled={submitting || !configured}

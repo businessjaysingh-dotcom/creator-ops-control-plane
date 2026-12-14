@@ -137,6 +137,13 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
               <span>{busy ? "Please wait…" : submitLabel}</span>
               {!busy && <ArrowRightIcon className="h-4 w-4" />}
             </button>
+            {signup && (
+              <p className="text-center text-[13px] text-[var(--text-2)]">
+                By creating an account you agree to the{" "}
+                <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline hover:text-[var(--text)]">Terms</Link> and{" "}
+                <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-[var(--text)]">Privacy policy</Link>.
+              </p>
+            )}
           </form>
 
           <div className="mt-6 border-t border-[var(--border)] pt-3 text-center text-[13px] text-[var(--text-2)]">

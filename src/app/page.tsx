@@ -138,7 +138,11 @@ export default function LandingPage() {
           <Link href="/login">Sign in</Link>
           <Link href="/signup">Create workspace</Link>
         </nav>
-        {/* Legal: Privacy (/privacy), Terms (/terms) follow in Pack 2 T24 once those pages exist. */}
+        <nav aria-label="Legal">
+          <strong>Legal</strong>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
       </footer>
     </Reveal>
   );

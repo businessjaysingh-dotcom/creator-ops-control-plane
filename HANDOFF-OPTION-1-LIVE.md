@@ -491,3 +491,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/app/{app/page.tsx,portal/page.tsx,login/page.tsx,signup/page.tsx,submit/page.tsx,layout.tsx,page.tsx,icon.svg,apple-icon.png,manifest.ts,robots.ts,sitemap.ts} src/components/landing/metadata.ts.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes on public UI, private tabs unverified. Passed 78/78 tests and production build. Local results in `screenshots-app/T23/`.
 - Next: T24 in Pack 2.
+
+## 2026-12-14 · T24 Privacy and terms page shells
+
+- Created /privacy and /terms with draft notices, seven and ten placeholder paragraphs, and linked signup, submit and Legal footer. Adjusted footer grid for four groups. Confirmed 200s, exact consent links, all 17 paragraphs marked JAY TO FILL, no legal text drafted or em dashes. No overflow. Landing gallery keyboard finding queued for T25.
+- Files: src/app/{privacy/page.tsx,terms/page.tsx,page.tsx,landing.module.css} src/components/{LegalPage,AuthForm,CreatorSubmitForm}.tsx.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T24/`.
+- Next: T25 in Pack 2.

@@ -324,7 +324,7 @@
 .page footer {
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
+  grid-template-columns: 2fr repeat(4, 1fr);
   align-items: start;
   gap: var(--stack-lg);
   padding-block: var(--space-64);
@@ -347,7 +347,7 @@
 @media (max-width: 767px) {
   .page footer {
     padding-block: var(--stack-xl);
-    grid-template-columns: repeat(3, max-content);
+    grid-template-columns: repeat(2, 1fr);
     justify-content: space-between;
     gap: var(--inset) var(--stack-sm);
   }
@@ -357,7 +357,6 @@
   .wrap { width: calc(100% - 32px); }
 }
 @media (max-width: 374px) {
-  .page footer { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Recording chrome and safe-area guides. */
