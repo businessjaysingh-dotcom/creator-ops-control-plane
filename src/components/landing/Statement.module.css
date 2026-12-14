@@ -3,7 +3,7 @@
   padding: var(--band-y) var(--stack-md);
   text-align: center;
 }
-.eyebrow { color: var(--text-muted); font-size: var(--fs-eyebrow); font-weight: 500; }
+.eyebrow { margin-inline: auto; color: var(--text-muted); font-size: var(--fs-eyebrow); font-weight: 500; }
 .band:global(#statement) h2 {
   margin: var(--stack-md) auto 0;
   max-width: var(--hero-width);

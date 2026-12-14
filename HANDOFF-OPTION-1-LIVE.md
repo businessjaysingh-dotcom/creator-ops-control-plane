@@ -353,3 +353,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated HowItWorks.tsx and CSS with 450ms overlapping panels, a persistent review layer and inactive playback guard. Verified forward, reverse and click swaps, reduced-motion instant changes, one video request, pause on exit and the same DOM video across swaps. Midpoints captured. Deferred the desktop motion import after an initial mobile Performance 99.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T40/`.
 - Next step is T41 in this batch.
+
+## 2026-12-14 · T41 (`P3`). Center `Statement` Eyebrow on Desktop
+
+- Centered the Statement eyebrow in Statement.module.css. Measured center differences under 0.04px at 1024, 1280 and 1440 and zero at 390. Initial mobile Performance 88, isolated repeat 100.
+- Acceptance 1 Yes, 2 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T41/`.
+- Next step is T42 in this batch.
