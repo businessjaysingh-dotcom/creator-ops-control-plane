@@ -47,3 +47,14 @@ Inspect all eight PNGs. If the player is blank, rerun the affected command with 
 1. Run `npm test` and `npm run build` and confirm both pass cleanly.
 2. Update `HANDOFF-OPTION-1-LIVE.md` with what changed, current test/build status, and the exact next milestone step.
 3. Commit and push cleanly to `main` (unless instructed otherwise).
+
+## App screenshots
+
+Run a production build on localhost port 3000. From the repository root, run the first command once and replace T13 in the second command with the ticket ID.
+
+```sh
+npx -y playwright@latest install webkit chromium
+npx -y -p playwright@latest node scripts/shoot-routes.mjs T13
+```
+
+Optionally append routes separated by spaces. Keep screenshots-app/ local. Set SHOOT_STORAGE_STATE only for a test account on a local or preview project. Never use production accounts. Without it, private routes are skipped.

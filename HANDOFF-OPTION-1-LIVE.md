@@ -389,3 +389,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - HowItWorks and BatchToCsv share four sample rows, reasons and totals. Preserved the export flow. Balanced the Works with label and verified all five icons on one line at 320/375/390/393. Both panels fit at every tested width.
 - Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T46/`.
 - Push the approved batch to origin/main. Continue with Pack 2 T13. Leave T47 through T49 untouched.
+
+## 2026-12-14 · T13 Screenshot every screen on iPhone (no app code changes)
+
+- Playwright resolves from npm exec without a local dependency. Baseline 35 route/profile checks, 70 captures. No overflow. Two inputs below 16px per auth route, eight on intake. Privacy and terms are expected 404s until T24. No test storage state. Mobile axe flagged gallery focus and a Today chip for T25.
+- Files: .gitignore AGENTS.md scripts/shoot-routes.mjs.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T13/`.
+- Next: T14 in Pack 2.
