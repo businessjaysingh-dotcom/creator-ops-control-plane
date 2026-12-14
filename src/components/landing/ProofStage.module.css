@@ -110,7 +110,7 @@
   /* Keep the phone anchored as fonts load in the adjacent payout rows. */
   padding-top: calc(var(--gutter) + var(--space-20));
 }
-.clip > div { width: min(100%, var(--device-compact)); }
+.clip > [data-device="full"] { width: min(100%, var(--device-compact)); }
 .clip figcaption, .week, .reason {
   font-size: var(--fs-mono);
   color: var(--text-muted);

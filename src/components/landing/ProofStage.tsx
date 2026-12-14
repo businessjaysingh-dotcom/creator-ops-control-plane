@@ -5,7 +5,7 @@ import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } 
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
 import { rows } from "./samplePayouts";
 import type { Decision } from "../SamplePlayer";
-import PhoneFrame from "../PhoneFrame";
+import DeviceFrame from "../DeviceFrame";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
@@ -360,9 +360,9 @@ export default function ProofStage() {
               ))}
             </div>
             <figure className={s.clip}>
-              <PhoneFrame>
+              <DeviceFrame size="full">
                 <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
-              </PhoneFrame>
+              </DeviceFrame>
               <figcaption>
                 <strong>Serum hook, take 2</strong>
                 @maya.ugc · Sample skincare campaign

@@ -598,3 +598,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced still tiles with four lazy video loops. Verified zero initial clip video requests, playback in view, paused clips offscreen and on hidden steps, and static posters for reduced motion. Desktop steps now crossfade using only opacity and transform. The two-column mobile grid preserves readable names.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T51/`.
 - Continue with T52.
+
+## 2026-12-14 · T52
+
+- Extracted DeviceFrame with two full frames and four compact Collect frames. Count held at six before and after scrolling. Rechecked cues, seeking, playback, decisions and all five ProofStage views with keyboard navigation. No overflow at 320px or 375px.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/T52/`.
+- Continue with T53.

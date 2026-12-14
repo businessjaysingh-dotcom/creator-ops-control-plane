@@ -1,9 +1,24 @@
 import type { ReactNode, Ref } from "react";
-import s from "./SamplePlayer.module.css";
+import s from "./DeviceFrame.module.css";
 
-export default function PhoneFrame({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+type DeviceProps = {
+  size: "full" | "mini";
+  children: ReactNode;
+  ref?: Ref<HTMLDivElement>;
+};
+
+export default function DeviceFrame({ children, size, ref }: DeviceProps) {
+  if (size === "mini") {
+    return (
+      <div className={s.bezel} data-device={size} ref={ref}>
+        {children}
+        <i aria-hidden className={s.island} />
+      </div>
+    );
+  }
+
   return (
-    <div className={s.bezel} ref={ref}>
+    <div className={s.bezel} data-device={size} ref={ref}>
       {children}
       <div aria-hidden="true" className={s.statusBar}>
         <span>9:41</span>

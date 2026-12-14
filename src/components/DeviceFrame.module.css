@@ -1,0 +1,88 @@
+.bezel {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  border-radius: var(--device-radius);
+  background: var(--device-black);
+  box-shadow: inset 0 0 0 1px var(--device-edge), inset 0 0 0 2px var(--border-strong), var(--device-shadow);
+  color: var(--btn-hover);
+  text-align: left;
+}
+.bezel::before, .bezel::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(var(--device-edge), var(--border-strong) 12% 88%, var(--device-edge));
+  pointer-events: none;
+}
+.bezel::before {
+  top: 25%;
+  left: -2px;
+  height: 7%;
+  box-shadow: 0 -44px var(--border-control), 0 44px var(--border-control);
+}
+.bezel::after {
+  top: 30%;
+  right: -2px;
+  height: 12%;
+}
+.bezel > :is(video, img) {
+  position: absolute;
+  inset: var(--device-rim);
+  width: calc(100% - 2 * var(--device-rim));
+  height: calc(100% - 2 * var(--device-rim));
+  border-radius: var(--device-screen);
+  object-fit: cover;
+}
+.statusBar {
+  position: absolute;
+  inset: var(--device-rim) var(--device-rim) auto;
+  display: grid;
+  grid-template-columns: 1fr 34% 1fr;
+  place-items: center;
+  padding: var(--stack-sm) var(--space-12) var(--stack-md);
+  border-radius: var(--device-screen) var(--device-screen) 0 0;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent), transparent);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.statusBar i {
+  width: 100%;
+  height: var(--space-20);
+  background: var(--device-black);
+  border-radius: var(--radius-pill);
+}
+.home {
+  position: absolute;
+  inset: auto 33% var(--stack-md);
+  height: var(--stack-xs);
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  pointer-events: none;
+}
+
+.bezel[data-device="mini"] {
+  aspect-ratio: auto;
+  padding: 4px;
+  border-radius: 18% / 10.5%;
+  box-shadow: inset 0 0 0 1px var(--device-edge), 0 6px 12px var(--shadow);
+}
+.bezel[data-device="mini"]::before,
+.bezel[data-device="mini"]::after { width: 2px; }
+.bezel[data-device="mini"]::before {
+  left: -1px;
+  box-shadow: 0 18px var(--border-control);
+}
+.bezel[data-device="mini"]::after { right: -1px; }
+.island {
+  position: absolute;
+  top: 8px;
+  left: 35%;
+  width: 30%;
+  height: 8px;
+  background: var(--device-black);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}

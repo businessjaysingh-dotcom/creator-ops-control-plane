@@ -3,7 +3,7 @@
 import { MessageCircle, Pause, Play } from "lucide-react";
 import { AnimatePresence, animateMini as animate, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import PhoneFrame from "./PhoneFrame";
+import DeviceFrame from "./DeviceFrame";
 import { Status } from "./Ui";
 import SampleVideo from "./landing/SampleVideo";
 import Swap from "./landing/Swap";
@@ -121,7 +121,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
   }
 
   return (
-    <PhoneFrame ref={card}>
+    <DeviceFrame size="full" ref={card}>
       <SampleVideo ref={video} failed={failed} onFailure={() => setFailed(true)}
         preload={recording && !reduced ? "auto" : "none"} loop={!recording}
         onEmptied={() => { setPlaying(false); setTime(0); progress.set(0); }}
@@ -170,6 +170,6 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
           <span>{timecode(time)} / {timecode(duration)}</span>
         </div>
       </div>}
-    </PhoneFrame>
+    </DeviceFrame>
   );
 }

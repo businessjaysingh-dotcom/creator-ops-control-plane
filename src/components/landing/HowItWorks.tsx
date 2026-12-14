@@ -7,12 +7,17 @@ import dynamic from "next/dynamic";
 import type { Decision } from "../SamplePlayer";
 import { buttonStyle } from "../Ui";
 import { EASE_OUT } from "./motion";
+import DeviceFrame from "../DeviceFrame";
 import ClipLoop from "./ClipLoop";
 import { BatchSummary } from "./diagrams/BatchToCsv";
 import s from "./HowItWorks.module.css";
 
+function ReviewPoster() {
+  return <DeviceFrame size="full"><div className={s.poster} /></DeviceFrame>;
+}
+
 const SamplePlayer = dynamic(() => import("../SamplePlayer"), {
-  loading: () => <div className={s.poster} />,
+  loading: () => <ReviewPoster />,
 });
 
 const steps = [
@@ -36,7 +41,12 @@ function Collect({ active = true }: { active?: boolean }) {
       <div className={s.link}><Link2 size={18} />Agency intake link<span>/submit</span></div>
       <div className={s.film} aria-hidden="true">
         {["Serum", "Morning", "Routine", "Renamed"].map(name => (
-          <div key={name}><ClipLoop clip={name.toLowerCase()} active={active} /><span>{name}.mp4</span></div>
+          <div key={name}>
+            <DeviceFrame size="mini">
+              <ClipLoop clip={name.toLowerCase()} active={active} />
+            </DeviceFrame>
+            <span>{name}.mp4</span>
+          </div>
         ))}
       </div>
       <p><CopyX size={16} />Duplicate blocked <span>SHA-256</span></p>
@@ -57,7 +67,7 @@ function Review({ reduced, ready, active = true }: { reduced: boolean; ready: bo
   return (
     <div className={s.review}>
       <figure>
-        {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced || !active} /> : <div className={s.poster} />}
+        {ready ? <SamplePlayer video={video} decision={decision} reduced={reduced || !active} /> : <ReviewPoster />}
         <figcaption>Sample clip</figcaption>
       </figure>
       <div className={s.actions}>
