@@ -207,3 +207,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Used Motion’s animateMini, AnimatePresence and motion values, with native intersection thresholds. Two CSV passes share 1.2s. The margin number uses animation frames alongside the Motion bar. The longest measured effect was 1.38s. Verified decisions, progress and static reduced-motion states. No remaining animations after settling. CLS was zero on both profiles.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T8/`.
 - Next step is T9 under Jay’s batch approval.
+
+## 2026-12-14 · T9 FAQ, JSON-LD and metadata
+
+- Added Faq and its CSS module, shared landing metadata and `opengraph-image.tsx`. Updated page.tsx and the root description in layout.tsx. All five native details toggled by keyboard. The single server-rendered JSON-LD block matches all five answers. Schema.org validated the source snippet with zero errors and zero warnings. The generated PNG is 1200×630.
+- Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 for performance, accessibility, best practices and SEO. Playwright MCP checked 1440 and 390. Reviewed all eight local PNGs in `screenshots-landing/T9/`.
+- Next step is T10 under Jay’s batch approval.

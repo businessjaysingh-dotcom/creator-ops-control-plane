@@ -1,0 +1,30 @@
+.section:global(#faq) { padding-top: 0; scroll-margin-top: 88px; }
+.eyebrow {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: var(--stack-md);
+  font-weight: 500;
+}
+.list { margin-top: var(--stack-xl); border-bottom: 1px solid var(--border); }
+.list details { border-top: 1px solid var(--border); }
+.list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stack-md);
+  padding-block: 24px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 550;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.list summary::-webkit-details-marker { display: none; }
+.list svg { flex: none; color: var(--text-2); }
+.list [open] svg { transform: rotate(180deg); }
+.list details p { padding-bottom: 24px; color: var(--text-2); text-wrap: pretty; }
+@media (hover: hover) {
+  .list summary:hover, .list summary:hover svg { color: var(--btn-hover); }
+}

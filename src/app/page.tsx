@@ -1,9 +1,12 @@
-import Reveal from "@/components/landing/Reveal";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
 import BeforeAfter from "@/components/landing/BeforeAfter";
+import Faq, { questions } from "@/components/landing/Faq";
+import Reveal from "@/components/landing/Reveal";
+import { description, headline, themeColor, title } from "@/components/landing/metadata";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
 import LandingHeroShowcase from "@/components/LandingHeroShowcase";
@@ -11,16 +14,30 @@ import LandingMenu, { LandingHeader } from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   icons: { icon: { url: "/cadence.svg", type: "image/svg+xml", sizes: "any" } },
-  title: "Cadence Ops | Creator review and Friday payouts by Jay Singh",
-  description: "Review UGC and TikTok Shop clips, check payout holds and export eligible creator payments for Wise or Dots.",
+  title,
+  description,
+  metadataBase: new URL("https://creator-ops-control-plane.vercel.app"),
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/", siteName: "Cadence Ops", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: questions.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
 };
 
 // TODO: Replace with a scheduling URL when Jay has one.
 const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%2015-Min%20Walkthrough";
 
-export const viewport = { themeColor: "#0B0D10", colorScheme: "dark" };
+export const viewport = { themeColor, colorScheme: "dark" };
 
 const integrations = [
   ["cloudflare", "Cloudflare R2"],
@@ -74,7 +91,7 @@ export default function LandingPage() {
         <div className={`${s.wrap} ${s.hero}`}>
           <div className={s.heroCopy}>
             <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
-            <h1>Review every clip. Pay the right creators on Friday.</h1>
+            <h1>{headline}</h1>
             <p className={s.intro}>
               One private place for creator uploads, clip review and the Friday payout close.
               Keep Discord and Airtable. Export a Wise or Dots CSV when you are ready to pay.
@@ -95,8 +112,10 @@ export default function LandingPage() {
         <BeforeAfter className={s.wrap} />
         <HowItWorks className={s.wrap} />
         <Features className={s.wrap} />
+        <Faq className={s.wrap} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
-          <h2 id="faq">Review your next clip in Cadence Ops</h2>
+          <h2>Review your next clip in Cadence Ops</h2>
           <Actions />
         </section>
       </main>
