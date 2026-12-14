@@ -1,6 +1,6 @@
 .features:global(#features) { padding-top: 0; scroll-margin-top: 88px; }
 .eyebrow, .proof, .trust, .visual { font-size: var(--fs-small); line-height: 1.5; color: var(--text-muted); }
-.eyebrow { margin-bottom: var(--stack-md); font-weight: 500; }
+.eyebrow { font-size: var(--fs-eyebrow); line-height: var(--lh-eyebrow); margin-bottom: var(--stack-md); font-weight: 500; }
 .grid {
   display: grid;
   gap: var(--stack-md);
@@ -51,7 +51,8 @@
 .file > div, .file .hash, .batch div span, .margin span {
   font-family: var(--mono);
   font-size: var(--fs-mono);
-  line-height: 1.4;
+  line-height: var(--lh-meta);
+  font-weight: var(--weight-meta);
   font-variant-numeric: tabular-nums;
 }
 .file small { display: block; color: var(--text-2); font: var(--fs-small)/1.5 var(--font-geist-sans), sans-serif; }

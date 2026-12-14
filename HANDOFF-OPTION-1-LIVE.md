@@ -241,3 +241,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - SyncTick.tsx uses the success stroke for both sync checks and circles. SparkRadar.tsx uses warning text on warning-soft for the three-day expiry chip. Playwright confirmed both at 1440 and 390, with the later dates still neutral. Reviewed the eight local captures in `screenshots-landing/T12-status/`.
 - Passed 78/78 tests and the production build. Mobile and desktop Lighthouse each scored 100 across performance, accessibility, best practices and SEO.
 - Jay approved release of T0 through T12. Next step is to push main to origin/main and verify both diagrams on the Vercel production URL.
+
+## 2026-12-14 · T26 Design Tokens v2 (Type Scale, Spacing, Contrast & Color Polish)
+
+- Copied CODEX_TICKETS_3.md with Jay’s T30 and T37 edits. Updated AGENTS.md, landing.module.css and section CSS modules with the new type scale, spacing and colors. Features.tsx labels the diagrams Sample data per the header. Muted text measures 5.92:1 on the panel. Geist 650 interpolates in both engines. Other routes were untouched.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T26/`.
+- Next step is T27 in this batch.

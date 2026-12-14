@@ -1,8 +1,8 @@
 .section:global(#faq) { padding-top: 0; scroll-margin-top: 88px; }
 .eyebrow {
-  font-size: var(--fs-small);
+  font-size: var(--fs-eyebrow);
+  line-height: var(--lh-eyebrow);
   color: var(--text-muted);
-  line-height: 1.5;
   margin-bottom: var(--stack-md);
   font-weight: 500;
 }
@@ -18,7 +18,8 @@
   cursor: pointer;
   font-weight: 550;
   font-size: var(--fs-lead);
-  line-height: 1.55;
+  line-height: var(--lh-meta);
+  letter-spacing: -.005em;
   text-wrap: pretty;
 }
 .list details summary:focus-visible { outline-offset: -2px; }

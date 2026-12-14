@@ -1,8 +1,8 @@
 .eyebrow {
+  font-size: var(--fs-eyebrow);
+  line-height: var(--lh-eyebrow);
   margin-bottom: var(--stack-md);
   color: var(--text-muted);
-  font-size: var(--fs-small);
-  line-height: 1.5;
   font-weight: 500;
 }
 .comparison {

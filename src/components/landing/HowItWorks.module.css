@@ -8,12 +8,13 @@
   line-height: 1.5;
   color: var(--text-muted);
 }
-.eyebrow { margin-bottom: var(--stack-md); font-weight: 500; }
+.eyebrow { font-size: var(--fs-eyebrow); line-height: var(--lh-eyebrow); margin-bottom: var(--stack-md); font-weight: 500; }
 .lead {
   margin-top: var(--stack-md);
   max-width: 56ch;
   font-size: var(--fs-lead);
-  line-height: 1.55;
+  line-height: var(--lh-meta);
+  letter-spacing: -.005em;
   color: var(--text-2);
   text-wrap: balance;
 }
@@ -30,9 +31,11 @@
   align-items: baseline;
 }
 .number {
+  font-variant-numeric: tabular-nums;
   font-family: var(--mono);
   font-size: var(--fs-mono);
-  line-height: 1.4;
+  line-height: var(--lh-meta);
+  font-weight: var(--weight-meta);
   color: var(--text-2);
 }
 .steps p { grid-column: 2; color: var(--text-2); text-wrap: pretty; }

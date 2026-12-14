@@ -68,7 +68,7 @@ export default function Features({ className }: { className: string }) {
         {features.map(({ title, benefit, proof, Diagram }) => (
           <article key={title}>
             <div className={s.visual} data-diagram aria-hidden="true">
-              <span className={s.sample}>Sample</span>
+              <span className={s.sample}>Sample data</span>
               <Diagram />
             </div>
             <h3>{title}</h3>

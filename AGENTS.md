@@ -8,7 +8,7 @@
 - Stay strictly inside the active milestone described in `HANDOFF-OPTION-1-LIVE.md`.
 - Do NOT install Phase 2 tools from `STACK_DECISIONS.md` or add unrequested features.
 - Never read, print, copy, or commit `.env` files, API keys, service role keys, or webhook secrets.
-- Use the dark design direction with a `#0B0D10` base, `#161B22` surfaces and white primary buttons. Reserve green for Approved and Eligible, and amber for Held. Keep WCAG AA contrast and a clear sans-serif heading hierarchy across `/`, `/submit`, `/app` and `/portal`.
+- Use the dark design direction with a `#0B0D10` base, `#161B22` surfaces, `#F5F5F7` primary text, `#8E98A6` muted text and white primary buttons. Reserve green for Approved and Eligible, and amber for Held. Keep WCAG AA contrast and a clear sans-serif heading hierarchy across `/`, `/submit`, `/app` and `/portal`.
 - Never send external outreach, emails, or DMs automatically.
 
 ## Landing screenshots
