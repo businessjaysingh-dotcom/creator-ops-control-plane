@@ -1,4 +1,6 @@
 .track {
+  position: relative;
+  scroll-margin-top: var(--header-height);
   width: min(var(--w-wide), 100% - var(--stack-xl));
   margin: 0 auto var(--hero-gap);
 }
@@ -61,6 +63,7 @@
 .week h2 { font-size: var(--fs-week); }
 .week svg { color: var(--text-2); }
 .summary {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr 1.65fr;
   margin: 0 var(--gutter) var(--space-12);
@@ -87,7 +90,7 @@
   min-height: 64px;
 }
 .row + .row { border-top: 1px solid var(--border); }
-.row[data-active=true] {
+.summary[data-active=true], .row[data-active=true] {
   background: var(--surface-2);
   border-radius: var(--radius-control);
   outline: 1px solid var(--border-strong);
@@ -138,4 +141,38 @@
   .stage { --gutter: var(--space-12); }
   .chip svg, .week svg { display: none; }
   .summary b { font-size: var(--fs-week); }
+}
+
+.inspector { min-height: calc(var(--stack-lg) + 3em + 1px); }
+.inspector[data-active=false] { visibility: hidden; }
+/* Keep adjacent hero copy out of the camera frame behind the glass header. */
+.track[data-recording] { margin-block: 50svh; }
+.inspect { display: none; }
+@media (max-width: 1023px) {
+  .inspect {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border-radius: var(--radius-control);
+  }
+  .stage .inspect:focus-visible { outline-offset: -2px; }
+}
+@media (max-width: 374px) {
+  .inspector { min-height: calc(var(--stack-lg) + 4.5em + 1px); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .track:not([data-recording]) { height: 180vh; }
+  .track:not([data-recording]) .sticky {
+    position: sticky;
+    top: 88px;
+    perspective: 1200px;
+  }
+  .track:not([data-recording]) .stage {
+    --flat: 0;
+    transform: translateY(calc((1 - var(--flat)) * 40px))
+      rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
+    opacity: calc(.6 + var(--flat) * .4);
+    will-change: transform, opacity;
+  }
 }

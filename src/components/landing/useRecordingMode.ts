@@ -1,7 +1,7 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState, type RefObject } from "react";
 
-const timeline = [
+const reviewTimeline = [
   [0, "poster"],
   [800, "play"],
   [1000, "hook"],
@@ -11,17 +11,26 @@ const timeline = [
   [6180, "approved"],
 ] as const;
 
-export type Phase = "loading" | typeof timeline[number][1];
+const proofTimeline = [
+  [0, "flat"],
+  [1500, "w9"],
+  [4000, "audit"],
+  [6200, "summary"],
+] as const;
 
-export default function useRecordingMode(video: RefObject<HTMLVideoElement | null>) {
+export type Phase = "loading" | typeof reviewTimeline[number][1] | typeof proofTimeline[number][1];
+
+export default function useRecordingMode(video: RefObject<HTMLVideoElement | null>, mode: "review" | "proof" = "review") {
   const [reduced, setReduced] = useState(useReducedMotion());
   const [phase, setPhase] = useState<Phase>();
   const [guides, setGuides] = useState(false);
 
   useEffect(() => {
+    const timeline = mode === "proof" ? proofTimeline : reviewTimeline;
     const query = new URLSearchParams(window.location.search);
     const record = query.get("record") === "1";
     const clip = video.current;
+    const desktop = matchMedia("(min-width: 1024px)");
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number;
 
@@ -32,6 +41,10 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
       const step = (index: number, cycle: number) => {
         const [, next] = timeline[index];
         setPhase(next);
+        if (next === "flat" && desktop.matches) {
+          clip.currentTime = 0;
+          clip.play().catch(() => {});
+        }
         if (next === "poster" && cycle > 0) clip.load();
         if (next === "play") clip.play().catch(() => {});
         if (next === "press") clip.pause();
@@ -52,7 +65,12 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
       clip.removeEventListener("canplaythrough", startTake);
       clip.pause();
       if (preference.matches) {
-        setPhase("approved");
+        setPhase(mode === "proof" ? "w9" : "approved");
+        return;
+      }
+
+      if (mode === "proof" && !desktop.matches) {
+        startTake();
         return;
       }
 
@@ -64,13 +82,15 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
     }
 
     sync();
+    if (mode === "proof") desktop.addEventListener("change", sync);
     preference.addEventListener("change", sync);
     return () => {
       clearTimeout(timer);
       clip?.removeEventListener("canplaythrough", startTake);
+      desktop.removeEventListener("change", sync);
       preference.removeEventListener("change", sync);
     };
-  }, [video]);
+  }, [video, mode]);
 
   return { phase, guides, reduced: !!reduced };
 }

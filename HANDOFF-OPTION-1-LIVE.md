@@ -271,3 +271,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Added ProofStage.tsx and its module, mounted in page.tsx with caption, week and shadow tokens in landing.module.css. Verified all six rows, revised summary, poster and unobstructed inspector. First phone row starts at 844px. Fixed the thumbnail’s intrinsic aspect ratio after desktop Best Practices scored 96. Mobile performance scored 96 once with 240ms blocking, then 100 with 10ms on the isolated rerun.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T30/`.
 - Next step is T31 in this batch.
+
+## 2026-12-14 · T31 Scroll-Linked `ProofStage` Motion & `?record=1` Mode Support
+
+- Updated ProofStage.tsx, ProofStage.module.css and useRecordingMode.ts. Verified scroll flattening, three inspector cues at 60 fps in Chromium, playback at 45% and pause at 35%, mobile taps and static reduced motion. The recording-only framing keeps the hero note out of view. Measured 7.992s and 8.003s loops without and with guides.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T31/`.
+- Push main and verify production. Await Jay before the next batch.

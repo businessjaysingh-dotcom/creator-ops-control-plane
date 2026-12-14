@@ -1,3 +1,9 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { DURATION_REVEAL, DURATION_UI, EASE_IN_OUT, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
+import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
 import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, Users, Wallet } from "lucide-react";
 import s from "./ProofStage.module.css";
@@ -17,62 +23,175 @@ const rows = [
 ] as const;
 const icons = { Ready: Check, Held: Clock3, Blocked: Layers };
 
+type Proof = "w9" | "audit" | "summary";
+const explanations = {
+  w9: <><strong>Why held?</strong> No verified W-9 on file. Approved clips wait until it is.</>,
+  audit: "View milestone bonuses wait for an audit.",
+  summary: "Ready lines export as one Wise or Dots CSV row per creator.",
+};
+
+function ScrollScene({ track, stage, onStep }: {
+  track: RefObject<HTMLDivElement | null>;
+  stage: RefObject<HTMLElement | null>;
+  onStep: (step: Proof | "intro") => void;
+}) {
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const flat = useTransform(scrollYProgress, [0, 0.3], [0, 1], { clamp: true });
+  const step = useTransform(scrollYProgress, progress =>
+    progress < 0.3 ? "intro" : progress < 0.55 ? "w9" : progress < 0.8 ? "audit" : "summary");
+
+  // Only change React state at a cue boundary. The tilt follows scroll directly.
+  useMotionValueEvent(flat, "change", value => stage.current?.style.setProperty("--flat", String(value)));
+  useMotionValueEvent(step, "change", onStep);
+  useEffect(() => {
+    const element = stage.current;
+    element?.style.setProperty("--flat", String(flat.get()));
+    onStep(step.get());
+    return () => { element?.style.removeProperty("--flat"); };
+  }, [stage, flat, step, onStep]);
+  return null;
+}
+
 export default function ProofStage() {
+  const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const inspector = useRef<HTMLDivElement>(null);
+  const { phase, reduced, guides } = useRecordingMode(video, "proof");
+  const recording = !!phase;
+  const [desktop, setDesktop] = useState(false);
+  const [step, setStep] = useState<Proof | "intro">("intro");
+  const [selected, setSelected] = useState<Proof>("w9");
+  const scrolling = desktop && !reduced && !recording;
+
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 1024px)");
+    const update = () => {
+      setDesktop(wide.matches);
+      setSelected("w9");
+    };
+    update();
+    wide.addEventListener("change", update);
+    return () => wide.removeEventListener("change", update);
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!recording) return;
+    track.current?.scrollIntoView({ block: "center" });
+  }, [recording]);
+
+  useEffect(() => {
+    const clip = video.current;
+    if (!clip || !scrolling) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.4) clip.play().catch(() => {});
+      else clip.pause();
+    }, { threshold: 0.4 });
+    observer.observe(clip);
+    return () => {
+      observer.disconnect();
+      clip.pause();
+      clip.load();
+    };
+  }, [scrolling]);
+
+  useEffect(() => {
+    const element = stage.current;
+    if (!element || desktop || reduced || recording || matchMedia("(min-width: 1024px)").matches) return;
+    let animation: ReturnType<typeof animate> | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.25) return;
+      observer.disconnect();
+      animation = animate(element, {
+        opacity: [0, 1], transform: [`translateY(${REVEAL_OFFSET_Y}px)`, "none"],
+      }, { duration: DURATION_REVEAL, ease: EASE_OUT });
+    }, { threshold: 0.25 });
+    observer.observe(element);
+    return () => { observer.disconnect(); animation?.cancel(); };
+  }, [desktop, reduced, recording]);
+
+  const scripted = phase === "w9" || phase === "audit" || phase === "summary" ? phase : null;
+  const active = recording ? scripted : scrolling ? (step === "intro" ? null : step) : selected;
+  useLayoutEffect(() => {
+    const text = inspector.current?.querySelector("p");
+    if (!text || reduced || !active) return;
+    const animation = animate(text, { opacity: [0, 1] }, { duration: DURATION_UI, ease: EASE_IN_OUT });
+    return () => animation.cancel();
+  }, [active, reduced]);
+
+  function control(proof: Proof, label: string) {
+    if (recording) return null;
+    return (
+      <button type="button" className={s.inspect} aria-label={label} aria-controls="proof-inspector"
+        aria-pressed={active === proof} onClick={() => {
+          setSelected(proof);
+          inspector.current?.scrollIntoView({ block: "nearest" });
+        }} />
+    );
+  }
+
   return (
-    <div className={s.track}>
-      <section className={s.stage} aria-labelledby="sample-label">
-        <p className={s.label} id="sample-label">Sample data</p>
-        <div className={s.window}>
-          <ul className={s.sidebar}>
-            {sections.map(([title, Icon]) => (
-              <li key={title} data-current={title === "Friday close"}>
-                <Icon size={17} aria-hidden />{title}
-              </li>
-            ))}
-          </ul>
-          <figure className={s.clip}>
-            <video poster="/demo/sample.jpg" muted playsInline loop preload="none"
-              aria-label="Silent sample clip of a creator showing a skincare product">
-              <source src="/demo/sample.webm" type="video/webm" />
-              <source src="/demo/sample.mp4" type="video/mp4" />
-            </video>
-            <figcaption>
-              <strong>Serum hook, take 2</strong>
-              @maya.ugc · Sample skincare campaign
-            </figcaption>
-          </figure>
-          <div className={s.close}>
-            <div className={s.week}>
-              <h2><CalendarDays size={17} aria-hidden />Week of Dec 7</h2>
-              <span>Draft batch</span>
-            </div>
-            <div className={s.summary}>
-              <span><b>$2,140</b>Ready</span>
-              <span><b>$1,490</b>Held</span>
-              <span><b>1</b>Duplicate blocked this week</span>
-            </div>
-            <ul className={s.rows}>
-              {rows.map(([handle, item, status, reason], index) => {
-                const Icon = icons[status];
-                return (
-                  <li key={handle} className={s.row} data-active={index === 1}>
-                    {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={720} height={1280} unoptimized />}
-                    <span className={s.detail}>
-                      <span><strong>{handle}</strong> · {item}</span>
-                      <span className={s.reason}>{reason}</span>
-                    </span>
-                    <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
-                  </li>
-                );
-              })}
+    <div className={s.track} ref={track} data-recording={phase}>
+      {scrolling && <ScrollScene track={track} stage={stage} onStep={setStep} />}
+      {guides && <div aria-hidden="true" data-safe-guides />}
+      <div className={s.sticky}>
+        <section ref={stage} className={s.stage} aria-labelledby="sample-label">
+          <p className={s.label} id="sample-label">Sample data</p>
+          <div className={s.window}>
+            <ul className={s.sidebar}>
+              {sections.map(([title, Icon]) => (
+                <li key={title} data-current={title === "Friday close"}>
+                  <Icon size={17} aria-hidden />{title}
+                </li>
+              ))}
             </ul>
-            <div className={s.inspector}>
-              <Info size={16} aria-hidden />
-              <p><strong>Why held?</strong> No verified W-9 on file. Approved clips wait until it is.</p>
+            <figure className={s.clip}>
+              <video ref={video} poster="/demo/sample.jpg" muted playsInline loop preload="none"
+                aria-label="Silent sample clip of a creator showing a skincare product">
+                <source src="/demo/sample.webm" type="video/webm" />
+                <source src="/demo/sample.mp4" type="video/mp4" />
+              </video>
+              <figcaption>
+                <strong>Serum hook, take 2</strong>
+                @maya.ugc · Sample skincare campaign
+              </figcaption>
+            </figure>
+            <div className={s.close}>
+              <div className={s.week}>
+                <h2><CalendarDays size={17} aria-hidden />Week of Dec 7</h2>
+                <span>Draft batch</span>
+              </div>
+              <div className={s.summary} data-active={active === "summary"}>
+                <span><b>$2,140</b>Ready</span>
+                <span><b>$1,490</b>Held</span>
+                <span><b>1</b>Duplicate blocked this week</span>
+                {control("summary", "Inspect payout summary")}
+              </div>
+              <ul className={s.rows}>
+                {rows.map(([handle, item, status, reason], index) => {
+                  const Icon = icons[status];
+                  const proof = index === 1 ? "w9" : index === 2 ? "audit" : null;
+                  return (
+                    <li key={handle} className={s.row} data-active={!!proof && active === proof}>
+                      {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={720} height={1280} unoptimized />}
+                      <span className={s.detail}>
+                        <span><strong>{handle}</strong> · {item}</span>
+                        <span className={s.reason}>{reason}</span>
+                      </span>
+                      <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
+                      {proof && control(proof, `Why is ${handle} held?`)}
+                    </li>
+                  );
+                })}
+              </ul>
+              <div id="proof-inspector" ref={inspector} className={s.inspector} role="status" data-active={!!active}>
+                <Info size={16} aria-hidden />
+                <p>{active && explanations[active]}</p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
