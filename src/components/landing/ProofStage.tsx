@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { DURATION_REVEAL, DURATION_UI, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
+import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
@@ -36,20 +36,21 @@ function ScrollScene({ track, stage, onStep }: {
   stage: RefObject<HTMLElement | null>;
   onStep: (step: Proof | "intro") => void;
 }) {
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-  const flat = useTransform(scrollYProgress, [0, 0.3], [0, 1], { clamp: true });
-  const step = useTransform(scrollYProgress, progress =>
-    progress < 0.3 ? "intro" : progress < 0.55 ? "w9" : progress < 0.8 ? "audit" : "summary");
+  // Measure the untransformed track. The tilt opens during entry, before any pin.
+  const { scrollYProgress: entry } = useScroll({ target: track, offset: ["start 80%", "start 18%"] });
+  const { scrollYProgress: story } = useScroll({ target: track, offset: ["start 30%", "end 83%"] });
+  const step = useTransform(story, progress =>
+    progress <= 0 ? "intro" : progress < 0.35 ? "w9" : progress < 0.68 ? "audit" : "summary");
 
   // Only change React state at a cue boundary. The tilt follows scroll directly.
-  useMotionValueEvent(flat, "change", value => stage.current?.style.setProperty("--flat", String(value)));
+  useMotionValueEvent(entry, "change", value => stage.current?.style.setProperty("--flat", String(value)));
   useMotionValueEvent(step, "change", onStep);
   useEffect(() => {
     const element = stage.current;
-    element?.style.setProperty("--flat", String(flat.get()));
+    element?.style.setProperty("--flat", String(entry.get()));
     onStep(step.get());
     return () => { element?.style.removeProperty("--flat"); };
-  }, [stage, flat, step, onStep]);
+  }, [stage, entry, step, onStep]);
   return null;
 }
 
@@ -83,26 +84,46 @@ export default function ProofStage() {
   const [failed, setFailed] = useState(false);
   const { phase, reduced, guides } = useRecordingMode(video, "proof", failed);
   const recording = !!phase;
-  const [desktop, setDesktop] = useState(false);
   const [step, setStep] = useState<Proof | "intro">("intro");
-  const [selected, setSelected] = useState<Proof>("w9");
-  const scrolling = desktop && !reduced && !recording;
+  const [selected, setSelected] = useState<Proof | null>(null);
+  // Keep the first render identical on the server and client, then apply the device preference.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const scrolling = mounted && !reduced && !recording;
 
+  // A tap takes priority over auto-selection while the inspector scrolls into view.
   useEffect(() => {
-    const wide = matchMedia("(min-width: 960px)");
-    const update = () => {
-      setDesktop(wide.matches);
-      setSelected("w9");
+    if (!selected || !scrolling) return;
+    const resume = () => setSelected(null);
+    window.addEventListener("wheel", resume, { passive: true });
+    window.addEventListener("touchmove", resume, { passive: true });
+    window.addEventListener("resize", resume);
+    return () => {
+      window.removeEventListener("wheel", resume);
+      window.removeEventListener("touchmove", resume);
+      window.removeEventListener("resize", resume);
     };
-    update();
-    wide.addEventListener("change", update);
-    return () => wide.removeEventListener("change", update);
-  }, [reduced]);
+  }, [selected, scrolling]);
 
   useEffect(() => {
     if (!recording) return;
     track.current?.scrollIntoView({ block: "center" });
   }, [recording]);
+
+  useEffect(() => {
+    const panel = stage.current?.querySelector(`.${s.window}`);
+    if (!panel || !scrolling) return;
+    let entrance: ReturnType<typeof animate> | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      entrance = animate(panel, {
+        transform: ["translateY(36px) scale(.96)", "none"], opacity: [.45, 1],
+      }, { duration: DURATION_REVEAL, ease: EASE_OUT });
+    });
+    observer.observe(panel);
+    return () => { observer.disconnect(); entrance?.cancel(); };
+  }, [scrolling]);
 
   useEffect(() => {
     const clip = video.current;
@@ -119,31 +140,17 @@ export default function ProofStage() {
     };
   }, [scrolling, failed]);
 
-  useEffect(() => {
-    const element = stage.current;
-    if (!element || desktop || reduced || recording || matchMedia("(min-width: 960px)").matches) return;
-    let animation: ReturnType<typeof animate> | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.25) return;
-      observer.disconnect();
-      animation = animate(element, {
-        opacity: [0, 1], transform: [`translateY(${REVEAL_OFFSET_Y}px)`, "none"],
-      }, { duration: DURATION_REVEAL, ease: EASE_OUT });
-    }, { threshold: 0.25 });
-    observer.observe(element);
-    return () => { observer.disconnect(); animation?.cancel(); };
-  }, [desktop, reduced, recording]);
-
   const scripted = phase === "w9" || phase === "audit" || phase === "summary" ? phase : null;
-  const active = recording ? scripted : scrolling ? (step === "intro" ? null : step) : selected;
+  const automatic = mounted && reduced ? "w9" : step === "intro" ? null : step;
+  const active = recording ? scripted : selected ?? automatic;
   useLayoutEffect(() => {
     const text = inspector.current?.querySelector("p");
     if (!text || reduced || !active) return;
     const timing = { duration: DURATION_UI, ease: EASE_OUT };
-    const copy = animate(text, { opacity: [0, 1], transform: ["translateY(8px)", "none"] }, timing);
+    const copy = animate(text, { opacity: [0, 1], transform: ["translateY(14px)", "none"] }, timing);
     const highlight = stage.current?.querySelector<HTMLElement>(`[data-active=true] > .${s.highlight}`);
     const cue = highlight && animate(highlight, {
-      opacity: [0, 1], transform: ["scaleX(.94)", "none"],
+      opacity: [0, 1], transform: ["scaleX(.7)", "none"],
     }, timing);
     return () => {
       copy.cancel();

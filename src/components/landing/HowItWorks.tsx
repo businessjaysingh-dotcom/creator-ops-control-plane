@@ -83,7 +83,7 @@ export default function HowItWorks({ className }: { className: string }) {
   const { scrollYProgress } = useScroll({ target: track, offset: ["start 120px", "end end"] });
 
   useEffect(() => {
-    const desktop = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const desktop = matchMedia("(min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)");
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       setStacked(!desktop.matches);
@@ -106,22 +106,49 @@ export default function HowItWorks({ className }: { className: string }) {
   }, []);
 
   useMotionValueEvent(scrollYProgress, "change", progress => {
+    if (stacked) return;
     if (fill.current) fill.current.style.transform = `scaleY(${progress})`;
     setActive(Math.min(2, Math.floor(progress * 3)));
   });
 
   useLayoutEffect(() => {
-    if (stacked || !ready) return;
-    const frame = track.current?.querySelector<HTMLElement>(`[data-current=true] .${s.frame}`);
-    if (!frame) return;
-    const animation = animate(frame, {
-      transform: ["translateY(14px)", "none"], opacity: [0, 1],
-    }, { duration: 0.28, ease: EASE_OUT });
-    const clips = Array.from(frame.querySelectorAll(`.${s.film} > div`), (clip, i) =>
-      animate(clip, { opacity: [0, 1], transform: ["translateY(14px)", "none"] },
-        { duration: 0.28, delay: i * 0.07, ease: EASE_OUT }));
-    return () => { animation.cancel(); clips.forEach(clip => clip.cancel()); };
-  }, [active, stacked, ready]);
+    const root = track.current;
+    if (!root || !ready || reduced) return;
+    const animations: ReturnType<typeof animate>[] = [];
+
+    // Each stacked frame gets its own entrance, including the tall review player.
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const copy = target.classList.contains(s.copy);
+        const from = copy ? "translateX(-16px)" : stacked
+          ? "translateY(44px) scale(.94)" : "translateY(24px) scale(.97)";
+        animations.push(animate(target, {
+          opacity: [0, 1], transform: [from, "none"],
+        }, { duration: stacked ? .56 : .36, ease: EASE_OUT }));
+
+        const items = target.querySelectorAll(`.${s.film} > div, .${s.batch} > div, .${s.batch} p span, .${s.actions}`);
+        items.forEach((item, i) => {
+          animations.push(animate(item, {
+            opacity: [0, 1], transform: ["translateY(22px)", "none"],
+          }, { duration: .4, delay: .08 + i * .07, ease: EASE_OUT }));
+        });
+      }
+    }, { rootMargin: "0px 0px -6% 0px" });
+
+    const targets = stacked ? `.${s.copy}, .${s.frame}` : `[data-current=true] .${s.frame}`;
+    root.querySelectorAll(targets).forEach(el => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      animations.forEach(animation => animation.cancel());
+      // Remove committed styles when switching between the stacked and pinned layouts.
+      root.querySelectorAll<HTMLElement>(`.${s.copy}`).forEach(copy => {
+        copy.style.removeProperty("opacity");
+        copy.style.removeProperty("transform");
+      });
+    };
+  }, [active, stacked, ready, reduced]);
 
   function select(index: number) {
     const el = track.current;

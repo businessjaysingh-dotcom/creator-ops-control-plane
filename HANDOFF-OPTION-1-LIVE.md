@@ -334,3 +334,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Playwright MCP verified the stage at y=663 and its frame at y=688 at 1440x900. On WebKit iPhone SE at 375x667 the payout heading spans y=617 to 641. Checked WebKit 390x844, mobile selection, reduced motion, keyboard focus, all three scroll cues and no page overflow at the tested widths from 320 to 1440. Screenshots and audit reports are local in `screenshots-landing/T38-polish/`.
 - Final npm test passed 78/78 and npm run build succeeded. Both Lighthouse profiles scored 100/100/100/100 with CLS 0. The same headline remained the LCP element at 0.29s desktop and 1.06s mobile.
 - Release authorized for the eight commits through T38 plus this polish commit. Push main to origin/main, verify the Vercel production page, then wait for Jay.
+
+## 2026-12-14 · Responsive landing motion
+
+- Updated ProofStage.tsx, HowItWorks.tsx and their CSS modules. ProofStage now opens on entry and tilts to flat as it comes into view across widths. All three scroll cues have a stronger highlight and inspector movement. Taps take priority until scrolling resumes. Short viewports scroll freely. Stacked How it works frames now have individual 560ms entrances and staggered details. Large screens use stronger 360ms frame swaps. Reduced motion and recording mode retain their flat stage.
+- Playwright verified the tilt and all three cues at 320x568, 375x667, 390x844, 430x932, 667x375, 768x1024, 844x390, 960x700, 1024x768, 1280x720, 1440x900 and 1920x1080. No horizontal overflow. Verified review decisions, mobile selection, reduced motion and recording guides. Chromium preview videos and Playwright screenshots are local under `screenshots-landing/T38-motion/`.
+- Fixed a reduced-motion hydration mismatch found by Lighthouse. Final npm test passed 78/78 and production build succeeded. Desktop and mobile Lighthouse 100/100/100/100, CLS 0, headline LCP 0.29s and 1.06s. Mobile Performance improved from 96 to 100 on the isolated repeat.
+- Next step is Jay's preview review before publishing this motion follow-up. Production remains at 3717c07.

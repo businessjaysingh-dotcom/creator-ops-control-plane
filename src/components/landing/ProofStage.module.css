@@ -103,6 +103,14 @@
   border-radius: var(--radius-control);
   outline: 1px solid var(--border-strong);
 }
+.highlight::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-12) auto var(--space-12) 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--text-2);
+}
 [data-active=true] > .highlight { opacity: 1; }
 @media (min-width: 960px) and (max-width: 1023px) {
   .window { grid-template-columns: 180px 320px minmax(0, 1fr); }
@@ -184,7 +192,7 @@
 /* Keep adjacent hero copy out of the camera frame behind the glass header. */
 .track[data-recording] { margin-block: 50svh; }
 .inspect { display: none; }
-@media (max-width: 959px) {
+@media (max-width: 959px), (max-height: 759px) {
   .inspect {
     display: block;
     position: absolute;
@@ -197,18 +205,17 @@
 @media (max-width: 374px) {
   .inspector { min-height: calc(var(--stack-lg) + 4.5em + 1px); }
 }
-@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .track:not([data-recording]) { height: 145vh; }
-  .track:not([data-recording]) .sticky {
-    position: sticky;
-    top: 88px;
-    perspective: 2000px;
-  }
+/* Short screens follow the same cues in normal flow, with no pinned controls. */
+@media (prefers-reduced-motion: no-preference) {
+  .track:not([data-recording]) .sticky { perspective: 1800px; }
   .track:not([data-recording]) .stage {
     --flat: 0;
     transform-origin: center top;
-    transform: rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
-    opacity: calc(.6 + var(--flat) * .4);
-    will-change: transform, opacity;
+    transform: rotateX(calc((1 - var(--flat)) * 18deg)) scale(calc(.86 + var(--flat) * .14));
+    opacity: calc(.72 + var(--flat) * .28);
+  }
+  @media (min-width: 375px) and (min-height: 820px), (min-width: 640px) and (min-height: 760px) {
+    .track:not([data-recording]) { height: 145svh; }
+    .track:not([data-recording]) .sticky { position: sticky; top: 88px; }
   }
 }
