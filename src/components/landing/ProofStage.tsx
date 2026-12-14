@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
+import { rows } from "./samplePayouts";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
@@ -55,14 +56,6 @@ function SampleView({ name }: { name: keyof typeof samples }) {
   );
 }
 
-const rows = [
-  ["@maya.ugc", "base video", "Ready", "QA approved · W-9 verified"],
-  ["@devon.ugc", "2 videos", "Held", "Missing W-9. Stays out of the CSV"],
-  ["@tessa.ugc", "view milestone", "Held", "Hold for audit before bonus pays"],
-  ["@kai.creates", "post", "Held", "On watchlist · No live post link yet"],
-  ["@lena.films", "renamed.mp4", "Blocked", "Blocked at upload · Same SHA-256"],
-  ["@ari.ugc", "base video", "Ready", "QA approved · W-9 verified"],
-] as const;
 const icons = { Ready: Check, Held: Clock3, Blocked: Layers };
 
 type Proof = "w9" | "audit" | "summary";
@@ -93,28 +86,6 @@ function ScrollScene({ track, stage, onStep }: {
     return () => { element?.style.removeProperty("--flat"); };
   }, [stage, entry, step, onStep]);
   return null;
-}
-
-export function ProofReprise() {
-  return (
-    <div className={s.stage}>
-      <div className={s.week}>
-        <strong>Week of Dec 7</strong>
-        <span>Sample data</span>
-      </div>
-      <ul className={s.rows}>
-        {rows.slice(0, 2).map(([handle, item, status]) => {
-          const Icon = icons[status];
-          return (
-            <li className={s.row} key={handle}>
-              <span><strong>{handle}</strong> · {item}</span>
-              <span className={s.chip} data-status={status}><Icon size={13} />{status}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 export default function ProofStage() {

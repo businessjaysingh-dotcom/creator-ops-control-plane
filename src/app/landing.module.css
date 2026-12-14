@@ -70,9 +70,9 @@
   --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
   --fs-brand: 17px;
   --fs-question: 19px;
-  --cta-bottom: 160px;
+  --cta-bottom: 112px;
   --w-cta-lead: 600px;
-  --reprise-height: 160px;
+  --preview-height: 304px;
   --fs-menu: 28px;
   --header-height: 64px;
   --tap: 44px;
@@ -259,7 +259,7 @@
 @media (max-width: 639px) {
   .page {
     --band-y: 120px;
-    --cta-bottom: 96px;
+    --cta-bottom: var(--space-64);
     --hero-top: 56px;
     --hero-gap: var(--stack-xl);
     --cta-height: 52px;
@@ -306,20 +306,6 @@
   margin-inline: auto;
 }
 .end .intro { max-width: var(--w-cta-lead); margin-inline: auto; }
-.reprise {
-  margin: var(--space-64) auto 0;
-  max-width: var(--w-prose);
-  height: var(--reprise-height);
-  text-align: left;
-  overflow: clip;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg-raised);
-  -webkit-mask-image: linear-gradient(to bottom, var(--bg) 15%, transparent 100%);
-  mask-image: linear-gradient(to bottom, var(--bg) 15%, transparent 100%);
-}
-.reprise li { min-height: var(--stack-xl); padding-block: var(--stack-sm); }
-
 .page footer {
   border-top: 1px solid var(--border);
   display: grid;

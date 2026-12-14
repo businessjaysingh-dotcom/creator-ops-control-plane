@@ -371,3 +371,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated ProofStage and its module. Verified all five 44px tabs, roving focus, arrow/Home/End, overlapping layers, stable video, scroll pause, reduced motion, hidden mobile tabs and recording guides. Daily QA checks transcript claims but does not check disclosures, so the disclosure line is omitted. Mobile Performance 95 then 100 on isolated repeat.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T43/`.
 - Next step is T44 in this batch.
+
+## 2026-12-14 · T44 (`J3`). Browsable `Final CTA` Payout Preview (Auto-Scroll + Pause + Mobile Swipe)
+
+- Shared the six sample payout lines across ProofStage and the new FinalBatchPreview. Verified desktop hover, focus, pause and resume, swipe snap through CSV at 390/375/320 and static totals with reduced motion.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T44/`.
+- Next step is T45 in this batch.
