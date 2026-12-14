@@ -442,3 +442,10 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Files: src/components/CreatorSubmitForm.tsx src/app/submit/page.tsx.
 - Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes, 5 Yes, 6 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T16/`.
 - Next: T17 in Pack 2.
+
+## 2026-12-14 · T17 Error, not found and loading screens
+
+- Unknown path returned HTTP 404 on all five profiles. Temporary production error route showed only the digest and friendly copy at 1440 and 390, then removed and rebuilt. Reviewed both shared skeletons in isolation. Pulse measured 1200 ms, zero animations under reduced motion.
+- Files: src/app/{error.tsx,global-error.tsx,not-found.tsx,app/loading.tsx,portal/loading.tsx}.
+- Acceptance in ticket order: 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Local results in `screenshots-app/T17/`.
+- Next: T18 in Pack 2.
