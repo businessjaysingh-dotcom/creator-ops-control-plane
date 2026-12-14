@@ -319,3 +319,11 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated page.tsx and landing.module.css with a shared brand and three footer groups. Omitted attribution and unbuilt legal links. All three anchors resolved once and all routes returned 200 after redirects, including the signed-out portal to login. Verified 44px targets, 140ms hover color and alignment down to 320px.
 - Acceptance 1 Yes, 2 Yes, 3 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T37/`.
 - Next step is T38 in this batch.
+
+## 2026-12-14 · T38 Mobile, WebKit Safari & Real-Video Final QA Pass
+
+- Updated landing.module.css, ProofStage and SamplePlayer with their modules, the shared SampleVideo.tsx and useRecordingMode.ts. Verified 84% mobile header, full-height menu, 44px touch targets, 52px mobile CTAs and the payout heading at y=705 on 390x844. Chromium and emulated iPhone WebKit passed every integer width from 320 to 1440. The header CTA retained 24px clearance throughout 1024 to 1120.
+- ffprobe confirmed H.264 High, yuv420p, 720x1280. MP4 moov at byte 32 precedes mdat at 4459 (fast start). Both browsers played the MP4 with WebM blocked, then displayed sample.jpg without alerts on forced media errors. Both review actions still worked with both formats blocked. Verified the recording timeline advances on the poster.
+- T26 through T38 delivered landing tokens, navigation, hero and scroll-linked proof, statement, product story, feature gallery, comparison, FAQ, CTA and grouped footer. The final production build scored 100/100/100/100 on both Lighthouse profiles, CLS 0. Desktop LCP was 0.29s. The first mobile run scored 96 Performance at 2.9s LCP and the isolated rerun scored 100 at 1.06s. Both reports are local.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T38/`.
+- Hold the eight commits locally for Jay’s review. Do not push.

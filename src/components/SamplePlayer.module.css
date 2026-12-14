@@ -10,7 +10,7 @@
 }
 .bezel[data-tone=success] { outline-color: var(--success); }
 .bezel[data-tone=warning] { outline-color: var(--warning); }
-.bezel video {
+.bezel :is(video, img) {
   position: absolute;
   inset: 6px;
   width: calc(100% - 12px);

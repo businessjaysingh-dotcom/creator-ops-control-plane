@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT, REVEAL_OFFSET_Y } from "./motion";
+import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
 import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, Users, Wallet } from "lucide-react";
@@ -79,7 +80,8 @@ export default function ProofStage() {
   const stage = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const inspector = useRef<HTMLDivElement>(null);
-  const { phase, reduced, guides } = useRecordingMode(video, "proof");
+  const [failed, setFailed] = useState(false);
+  const { phase, reduced, guides } = useRecordingMode(video, "proof", failed);
   const recording = !!phase;
   const [desktop, setDesktop] = useState(false);
   const [step, setStep] = useState<Proof | "intro">("intro");
@@ -113,9 +115,9 @@ export default function ProofStage() {
     return () => {
       observer.disconnect();
       clip.pause();
-      clip.load();
+      if (clip.isConnected) clip.load();
     };
-  }, [scrolling]);
+  }, [scrolling, failed]);
 
   useEffect(() => {
     const element = stage.current;
@@ -173,11 +175,7 @@ export default function ProofStage() {
               ))}
             </ul>
             <figure className={s.clip}>
-              <video ref={video} poster="/demo/sample.jpg" muted playsInline loop preload="none"
-                aria-label="Silent sample clip of a creator showing a skincare product">
-                <source src="/demo/sample.webm" type="video/webm" />
-                <source src="/demo/sample.mp4" type="video/mp4" />
-              </video>
+              <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
               <figcaption>
                 <strong>Serum hook, take 2</strong>
                 @maya.ugc · Sample skincare campaign

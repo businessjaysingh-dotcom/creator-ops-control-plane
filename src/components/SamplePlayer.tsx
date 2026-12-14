@@ -4,6 +4,7 @@ import { MessageCircle, Pause, Play } from "lucide-react";
 import { AnimatePresence, animateMini as animate, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Status } from "./Ui";
+import SampleVideo from "./landing/SampleVideo";
 import Swap from "./landing/Swap";
 import { EASE_OUT } from "./landing/motion";
 import type { Phase } from "./landing/useRecordingMode";
@@ -54,7 +55,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
   const tone = decision === "Approved" ? "success" : decision === "Fix requested" ? "warning" : "neutral";
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || failed) return;
     let frame: number;
     function tick() {
       if (!video.current) return;
@@ -63,7 +64,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
     }
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [playing, progress, video]);
+  }, [playing, progress, video, failed]);
 
   useEffect(() => {
     setMounted(true);
@@ -94,7 +95,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
     }, { threshold: 0.5 });
     observer.observe(card.current);
     return () => observer.disconnect();
-  }, [video, reduced, decision, mounted, recording]);
+  }, [video, reduced, decision, mounted, recording, failed]);
 
   function seek(seconds: number) {
     const clip = video.current;
@@ -110,32 +111,25 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
   function toggle() {
     const clip = video.current;
     if (!clip) return;
-    if (failed) {
-      setFailed(false);
-      clip.load();
-    }
     pausedByUser.current = !clip.paused;
     if (clip.paused) {
       clip.play().catch(error => {
-        if (error.name !== "AbortError") setFailed(true);
+        if (error.name !== "AbortError" && error.name !== "NotAllowedError") setFailed(true);
       });
     } else clip.pause();
   }
 
   return (
     <div className={s.bezel} data-tone={tone} ref={card}>
-      <video ref={video} poster="/demo/sample.jpg" preload={recording && !reduced ? "auto" : "none"} playsInline muted loop={!recording}
+      <SampleVideo ref={video} failed={failed} onFailure={() => setFailed(true)}
+        preload={recording && !reduced ? "auto" : "none"} loop={!recording}
         onEmptied={() => { setPlaying(false); setTime(0); progress.set(0); }}
-        aria-label="Silent sample clip of a creator showing a skincare product"
         onTimeUpdate={({ currentTarget }) => {
           setTime(currentTarget.currentTime);
           if (currentTarget.paused) progress.set(currentTarget.currentTime / duration);
         }}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)}>
-        <source src="/demo/sample.webm" type="video/webm" />
-        <source src="/demo/sample.mp4" type="video/mp4" />
-      </video>
+      />
       <div className={s.badges}>
         <span role="status" className="sr-only">{decision}</span>
         <div className={s.swap} aria-hidden="true">
@@ -147,19 +141,17 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
         </div>
         <span className={s.sample}>Sample</span>
       </div>
-      <div className={s.controls}>
-        {failed ? <p role="alert">Playback unavailable. Try again.</p> : (
-          <div className={s.swap}>
-            <AnimatePresence key={showComment ? "active" : "intro"} mode="popLayout" initial={false}>
-              {showComment && <Swap key={cue.at + decision} comment reduced={reduced} initial={mounted}>
-                <div className={s.comment}>
-                  <MessageCircle aria-hidden size={16} />
-                  <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
-                </div>
-              </Swap>}
-            </AnimatePresence>
-          </div>
-        )}
+      {!failed && <div className={s.controls}>
+        <div className={s.swap}>
+          <AnimatePresence key={showComment ? "active" : "intro"} mode="popLayout" initial={false}>
+            {showComment && <Swap key={cue.at + decision} comment reduced={reduced} initial={mounted}>
+              <div className={s.comment}>
+                <MessageCircle aria-hidden size={16} />
+                <div><b>{timecode(cue.at)}</b> {cue.label}<br />{cue.comments[decision]}</div>
+              </div>
+            </Swap>}
+          </AnimatePresence>
+        </div>
         <div className={s.timeline}>
           {cues.map(({ at, label }) => (
             <button key={at} style={{left: `${at / duration * 100}%`}}
@@ -172,12 +164,12 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
             onChange={(event) => seek(event.target.valueAsNumber)} />
         </div>
         <div className={s.playback}>
-          <button onClick={toggle} aria-label={failed ? "Retry playback" : playing ? "Pause" : "Play"}>
+          <button onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
             {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
           </button>
           <span>{timecode(time)} / {timecode(duration)}</span>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

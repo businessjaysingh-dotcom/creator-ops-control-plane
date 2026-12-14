@@ -20,7 +20,7 @@ const proofTimeline = [
 
 export type Phase = "loading" | typeof reviewTimeline[number][1] | typeof proofTimeline[number][1];
 
-export default function useRecordingMode(video: RefObject<HTMLVideoElement | null>, mode: "review" | "proof" = "review") {
+export default function useRecordingMode(video: RefObject<HTMLVideoElement | null>, mode: "review" | "proof" = "review", posterOnly = false) {
   const [reduced, setReduced] = useState(useReducedMotion());
   const [phase, setPhase] = useState<Phase>();
   const [guides, setGuides] = useState(false);
@@ -35,19 +35,18 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
     let timer: number;
 
     function startTake() {
-      if (!clip) return;
       // Anchor every cue and every loop to the same clock to avoid accumulating drift.
       const start = performance.now();
       const step = (index: number, cycle: number) => {
         const [, next] = timeline[index];
         setPhase(next);
-        if (next === "flat" && desktop.matches) {
+        if (clip && next === "flat" && desktop.matches) {
           clip.currentTime = 0;
           clip.play().catch(() => {});
         }
-        if (next === "poster" && cycle > 0) clip.load();
-        if (next === "play") clip.play().catch(() => {});
-        if (next === "press") clip.pause();
+        if (next === "poster" && cycle > 0) clip?.load();
+        if (next === "play") clip?.play().catch(() => {});
+        if (next === "press") clip?.pause();
 
         const upcoming = (index + 1) % timeline.length;
         const offset = upcoming === 0 ? cycle + 8000 : cycle;
@@ -59,17 +58,17 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
 
     function sync() {
       setReduced(preference.matches);
-      if (!record || !clip) return;
+      if (!record) return;
       setGuides(query.get("safe") === "1");
       clearTimeout(timer);
-      clip.removeEventListener("canplaythrough", startTake);
-      clip.pause();
+      clip?.removeEventListener("canplaythrough", startTake);
+      clip?.pause();
       if (preference.matches) {
         setPhase(mode === "proof" ? "w9" : "approved");
         return;
       }
 
-      if (mode === "proof" && !desktop.matches) {
+      if (!clip || posterOnly || (mode === "proof" && !desktop.matches)) {
         startTake();
         return;
       }
@@ -90,7 +89,7 @@ export default function useRecordingMode(video: RefObject<HTMLVideoElement | nul
       desktop.removeEventListener("change", sync);
       preference.removeEventListener("change", sync);
     };
-  }, [video, mode]);
+  }, [video, mode, posterOnly]);
 
   return { phase, guides, reduced: !!reduced };
 }

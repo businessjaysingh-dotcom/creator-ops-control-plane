@@ -40,7 +40,8 @@
   color: var(--text);
 }
 .clip { padding: var(--inset); align-self: stretch; }
-.clip video {
+.clip :is(video, img) {
+  height: auto;
   width: 100%;
   aspect-ratio: 9 / 16;
   border-radius: var(--space-12);
