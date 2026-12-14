@@ -8,10 +8,11 @@ type Props = {
   comment?: boolean;
   reduced: boolean;
   initial: boolean;
+  duration?: number;
 };
 
 // Separate the positioning element used by popLayout from the animated content.
-export default function Swap({ children, ref, comment, reduced, initial }: Props) {
+export default function Swap({ children, ref, comment, reduced, initial, duration }: Props) {
   const [enter] = useState(initial);
   const content = useRef<HTMLDivElement>(null);
   const [present, remove] = usePresence();
@@ -22,11 +23,11 @@ export default function Swap({ children, ref, comment, reduced, initial }: Props
       opacity: present ? [0, 1] : [1, 0],
       ...(comment && !reduced ? { transform } : {}),
     }, {
-      duration: reduced ? 0.12 : !comment ? 0.16 : present ? 0.2 : 0.14,
+      duration: reduced ? 0 : duration ?? (!comment ? 0.16 : present ? 0.2 : 0.14),
       ease: present ? EASE_OUT : EASE_EXIT,
     });
     if (!present) animation.finished.then(() => remove?.());
     return () => animation.cancel();
-  }, [present, remove, reduced, comment, enter]);
+  }, [present, remove, reduced, comment, enter, duration]);
   return <div ref={ref}><div ref={content}>{children}</div></div>;
 }

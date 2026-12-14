@@ -102,9 +102,9 @@ export default function LandingPage() {
           </ul>
         </div>
         <Statement />
-        <BeforeAfter className={s.wrap} />
         <HowItWorks className={s.wrap} />
         <Features className={s.wrap} />
+        <BeforeAfter className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
         <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>

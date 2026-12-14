@@ -1,5 +1,5 @@
-/* The preceding section already supplies the space above this anchor. */
 .section:global(#how) {
+  margin-top: var(--section-y);
   padding-top: 0;
   scroll-margin-top: 88px;
 }

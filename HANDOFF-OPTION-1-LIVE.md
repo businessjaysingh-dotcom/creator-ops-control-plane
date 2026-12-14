@@ -301,3 +301,9 @@ All three milestones verified live end-to-end on `https://creator-ops-control-pl
 - Updated Features.tsx and its module, added FeatureGallery.tsx, a proof text token in landing.module.css and shared workspace copy in metadata.ts. Verified eight features in three tiers, animated diagrams, 380px flagship, 4px lift, 85% phone cards and five 44px pagination buttons. The gallery scroll stays inside its container.
 - Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T34/`.
 - Next step is T35 in this batch.
+
+## 2026-12-14 · T35 Visual Before vs. After (Chaos Cluster vs. Clean Ledger)
+
+- Moved BeforeAfter below Features in page.tsx. Updated its component and module, Swap.tsx and HowItWorks spacing. All five pairs retained. Verified 16px chip arrivals 70ms apart, sequential check draws, a 240ms WebKit phone crossfade and unrotated static reduced motion.
+- Acceptance 1 Yes, 2 Yes, 3 Yes, 4 Yes. Passed 78/78 tests and production build. Lighthouse mobile and desktop each 100/100/100/100, CLS 0. Playwright MCP Chromium 1440 and iPhone 15 Pro WebKit 390 checked, no overflow at 1440/1024/768/390/320. Local captures in `screenshots-landing/T35/`.
+- Next step is T36 in this batch.
