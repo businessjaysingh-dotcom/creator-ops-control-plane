@@ -640,3 +640,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced the text strip with three labeled sample cards and the supporting line. Confirmed the portal labels, 21 streak segments, $2,000 less $1,200 equals $800, neutral Spark expiry chips and single-column layout down to 320px. D5 mobile performance measured 99 on first run and 100 on the same build on retest.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D5/`.
 - Push D1 through D5 to main, verify Vercel and await review.
+
+## 2026-12-15 · M1
+
+- Defined scoped accent and type tokens and a stage composed with the existing AmbientLayer scope. Only opacity and transform animate, with no motion under reduced preferences. Captures are the pre-integration baseline. M2 mounts the stage for visual verification.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M1/`.
+- Continue with M2.

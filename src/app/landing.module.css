@@ -193,6 +193,15 @@
   .page { --header-height: 56px; }
 }
 
+.page :global(#motion-story) {
+  --story-indigo: #7B8CFF;
+  --story-ice: #B8C4FF;
+  --story-violet: #A78BFA;
+  --story-depth: #6D5BE8;
+  --story-label: max(13px, var(--fs-mono));
+  --story-chip: 11px;
+}
+
 .page :where(p) { max-width: 64ch; }
 .page :is(h1, h2, h3) { max-width: 20ch; font-weight: 600; color: var(--text); }
 .page h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -.015em; }
