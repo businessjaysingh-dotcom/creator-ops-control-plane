@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useInView, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowRight, FileSpreadsheet, Files, FolderLock, Link2, MessagesSquare, UserRound } from "lucide-react";
-import { BatchSummary } from "./diagrams/BatchToCsv";
+import { ArrowLeft, ArrowRight, Check, FileSpreadsheet, Files, Fingerprint, FolderLock, LockKeyhole, Link2, MessagesSquare, UserRound } from "lucide-react";
+import Image from "next/image";
+import { hookHash } from "./clipHashes";
 import PortalStreak from "./diagrams/PortalStreak";
 import AmbientLayer from "./AmbientLayer";
 import s from "./MotionStory.module.css";
@@ -49,7 +50,116 @@ function Intake() {
   );
 }
 
-function Stage({ index, active }: { index: number; active: boolean }) {
+const sequence = [
+  ["Upload", "Hook.mp4 arrives. Cadence Ops fingerprints the video with SHA-256."],
+  ["Upload", "Renamed.mp4 has the same fingerprint. The repeat is blocked before review."],
+  ["Daily QA", "Watch the hook and approve the clip or request a fix."],
+  ["Daily QA", "The creator sees the new status in their portal."],
+  ["W-9 check", "Missing paperwork and audit holds keep those lines out of the file."],
+  ["Friday CSV", "Only ready lines go into the payout file. Held lines stay out."],
+  ["Friday CSV", "Export one row per ready creator for Wise or Dots."],
+] as const;
+
+const payoutRows = [
+  ["@maya.ugc", "$1,240", "Ready"],
+  ["@devon.ugc", "Missing W-9", "Held"],
+  ["@tessa.ugc", "Audit hold", "Held"],
+  ["@ari.ugc", "$900", "Ready"],
+] as const;
+
+function PayoutRows({ onlyReady = false }: { onlyReady?: boolean }) {
+  return (
+    <ul className={s.payoutRows}>
+      {payoutRows.map(([creator, detail, status]) => onlyReady && status === "Held" ? null : (
+        <li key={creator}>
+          <strong>{creator}</strong>
+          <span>{detail}</span>
+          <span className={status === "Ready" ? s.ready : s.held}>{status}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Totals() {
+  return (
+    <dl className={s.totals}>
+      <div><dt className={s.ready}>Ready</dt><dd>$2,140</dd></div>
+      <div><dt className={s.held}>Held</dt><dd>$1,490</dd></div>
+    </dl>
+  );
+}
+
+function Formats() {
+  return (
+    <div className={s.formats}>
+      {["Wise.csv", "Dots.csv"].map(name => <span key={name}><FileSpreadsheet size={15} aria-hidden />{name}</span>)}
+    </div>
+  );
+}
+
+function StepDetail({ step, next }: { step: number; next: () => void }) {
+  const [fix, setFix] = useState(false);
+  if (step < 2) return (
+    <div className={s.detail}>
+      <strong className={s.title}>{step === 0 ? "Upload received" : "Duplicate blocked"}</strong>
+      {["Hook.mp4", "Renamed.mp4"].slice(0, step + 1).map((file, index) => (
+        <div className={s.fingerprint} key={file}>
+          <Image src="/demo/clips/hook.jpg" unoptimized loading="lazy" alt="" width={360} height={640} />
+          <div><strong>{file}</strong><code>SHA-256 <b>{hookHash}</b></code></div>
+          {index === 1 ? <LockKeyhole size={20} aria-hidden /> : <Fingerprint size={22} aria-hidden />}
+        </div>
+      ))}
+      <span>{step === 0 ? "@maya.ugc · Q4 Launch" : "Same file. No second payout line."}</span>
+    </div>
+  );
+  if (step < 4) return (
+    <div className={s.review}>
+      <Image src="/demo/clips/hook.jpg" loading="lazy" unoptimized alt="Creator recording the hook" width={360} height={640} />
+      <div>
+        <span>@maya.ugc</span>
+        <strong className={s.title}>Hook.mp4</strong>
+        {step === 3 ? <strong className={s.ready}><Check size={16} aria-hidden />Approved</strong>
+          : fix ? <><span role="status">Fix requested</span><button onClick={() => setFix(false)}>Review again</button></>
+          : <><button onClick={next}>Approve</button><button onClick={() => setFix(true)}>Request a fix</button></>}
+      </div>
+    </div>
+  );
+  return (
+    <div className={s.detail}>
+      <strong className={s.title}>{["Friday checks", "Friday payout file", "Export ready"][step - 4]}</strong>
+      {step > 4 && <Totals />}
+      <PayoutRows onlyReady={step > 4} />
+      {step === 5 && <span>2 ready lines · Held lines excluded</span>}
+      {step === 6 && <Formats />}
+    </div>
+  );
+}
+
+type Controls = { step: number; select: (step: number) => void };
+
+function Workflow({ step, select }: Controls) {
+  return (
+    <div className={s.workflow}>
+      <nav aria-label="Payout steps" className={s.nodes}>
+        {[0, 2, 4, 5].map((start, index) => (
+          <button type="button" key={start} aria-current={sequence[start][0] === sequence[step][0] ? "step" : undefined}
+            onClick={() => select(start)}><span>{index + 1}</span>{sequence[start][0]}</button>
+        ))}
+      </nav>
+      <div key={step} className={s.stepDetail}>
+        <StepDetail step={step} next={() => select(3)} />
+      </div>
+      <div className={s.paging}>
+        <button aria-label="Previous step" disabled={step === 0} onClick={() => select(step - 1)}><ArrowLeft size={17} /></button>
+        <span>Step {step + 1} of 7</span>
+        <button aria-label="Next step" disabled={step === 6} onClick={() => select(step + 1)}><ArrowRight size={17} /></button>
+      </div>
+    </div>
+  );
+}
+
+function Stage({ index, active, step, select }: Controls & { index: number; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { margin: "96px 0px" });
   const visible = active && near;
@@ -63,14 +173,19 @@ function Stage({ index, active }: { index: number; active: boolean }) {
       </div>
       {index === 0 && <Scramble />}
       {index === 1 && <Intake />}
-      {index === 2 && <div><BatchSummary /></div>}
+      {index === 2 && <Workflow step={step} select={select} />}
       {index === 3 && <PortalStreak />}
     </div>
   );
 }
 
 const desktop = "(min-width: 861px) and (prefers-reduced-motion: no-preference)";
-const stops = [0, .2, .36, .8];
+const stops = [0, .15, .28, .84];
+const interval = (stops[3] - stops[2]) / sequence.length;
+
+function stepAt(value: number) {
+  return Math.min(sequence.length - 1, Math.max(0, Math.floor((value - stops[2]) / interval)));
+}
 
 function beatAt(progress: number) {
   return stops.reduce((current, start, i) => progress >= start ? i : current, 0);
@@ -79,26 +194,37 @@ function beatAt(progress: number) {
 export default function MotionStory() {
   const track = useRef<HTMLElement>(null);
   const [pinned, setPinned] = useState(false);
+  const [step, setStep] = useState(0);
   const [beat, setBeat] = useState(0);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start 64px", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", value => setBeat(beatAt(value)));
+  useMotionValueEvent(scrollYProgress, "change", value => {
+    if (!pinned) return;
+    setBeat(beatAt(value));
+    setStep(stepAt(value));
+  });
 
   useEffect(() => {
     const media = matchMedia(desktop);
     const sync = () => {
       setPinned(media.matches);
       setBeat(beatAt(scrollYProgress.get()));
+      setStep(media.matches ? stepAt(scrollYProgress.get()) : 0);
     };
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, [scrollYProgress]);
 
-  function goTo(index: number) {
+  function goTo(index: number, offset = 0) {
     const el = track.current;
     if (!el) return;
     const top = scrollY + el.getBoundingClientRect().top - 64;
-    scrollTo(0, top + (el.offsetHeight - innerHeight + 64) * (stops[index] + .02));
+    scrollTo(0, top + (el.offsetHeight - innerHeight + 64) * (stops[index] + offset + .02));
+  }
+
+  function select(next: number) {
+    if (pinned) goTo(2, next * interval);
+    else setStep(next);
   }
 
   return (
@@ -115,11 +241,11 @@ export default function MotionStory() {
           {beats.map(([name, title, body], index) => (
             <article key={name} className={s.beat} data-active={beat === index} inert={pinned && beat !== index}>
               <div className={s.copy}>
-                <span className={s.kicker}>0{index + 1} / {name}</span>
+                <span className={s.kicker}>{index === 2 ? `Step ${step + 1} of 7` : `0${index + 1} / ${name}`}</span>
                 <h2>{title}</h2>
-                <p>{body}</p>
+                <p key={index === 2 ? step : null}>{index === 2 ? sequence[step][1] : body}</p>
               </div>
-              <Stage index={index} active={!pinned || beat === index} />
+              <Stage index={index} step={step} select={select} active={!pinned || beat === index} />
             </article>
           ))}
         </div>
