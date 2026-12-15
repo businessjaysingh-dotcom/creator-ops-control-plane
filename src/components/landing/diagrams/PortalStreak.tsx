@@ -6,8 +6,8 @@ export default function PortalStreak() {
   return (
     <div className={s.portal}>
       <dl>
-        <div><dt>Pending</dt><dd>{portal.pending}</dd></div>
-        <div><dt>{status.paid}</dt><dd>{portal.paid}</dd></div>
+        <div><dt>Pending pay</dt><dd>{portal.pending}</dd></div>
+        <div><dt>Creator</dt><dd>{hook.handle}</dd></div>
       </dl>
       <div>
         <div className={s.metric}>Posting streak <span>Day {streak.day} of {streak.length}</span></div>

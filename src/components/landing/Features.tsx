@@ -19,7 +19,7 @@ const primary = [
     Diagram: DuplicateBlock,
   },
   {
-    title: "W-9 gate",
+    title: "Payout holds",
     benefit: "No W-9, no payout line.",
     proof: "A creator without a verified W-9 stays out of the CSV for the whole batch, even with approved clips.",
     Diagram: W9Hold,

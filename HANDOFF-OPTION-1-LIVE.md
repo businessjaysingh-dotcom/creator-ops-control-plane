@@ -694,3 +694,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Kai leads on load, the first scroll cue and reduced motion. Blocked uploads remain in the summary outside the payout list. Avoided animating the inspector during hydration after variable mobile scores. Desktop performance went from 99 to 100 on retest.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P4/`.
 - Continue with P5.
+
+## 2026-12-15 · P5
+
+- Verified the portal, 60/40 retainer split and three 21-day expiry timelines. Expiry stays neutral with indigo indicators.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P5/`.
+- Continue with P6.

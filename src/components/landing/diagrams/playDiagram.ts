@@ -11,7 +11,7 @@ export function playDiagram(root: Element) {
   const duplicate = root.querySelector(`.${s.file}:last-child`);
   if (duplicate) {
     play(duplicate, { transform: ["translateX(16px)", "none"] }, 0.28);
-    play(duplicate, { opacity: [0, 1, 1, 0.55] }, 0.88);
+    play(duplicate, { opacity: [0, 1] }, 0.88);
     duplicate.querySelectorAll("small span").forEach((group, i) => play(group, fade, 0.12, 0.28 + 0.04 * i));
     play(duplicate.querySelector(`.${s.blocked}`)!, { ...fade, transform: ["scale(.96)", "none"] }, 0.18, 0.52);
   }
@@ -33,8 +33,8 @@ export function playDiagram(root: Element) {
   root.querySelectorAll(`.${s.expiry}`).forEach((badge, i) => play(badge, fade, .2, i * .1));
   root.querySelectorAll("[data-filled=true]").forEach((square, i) => play(square, fade, 0.16, i * 0.02));
 
-  const bar = root.querySelector(`.${s.bar} span`);
-  if (bar) play(bar, { transform: ["scaleX(0)", "scaleX(.6)"] }, .6);
+  const bar = root.querySelector(`.${s.bar}`);
+  if (bar) play(bar, { transform: ["scaleX(0)", "scaleX(1)"] }, .6);
 
   const batch = root.querySelector(`.${s.batch}`);
   const visibility = batch && new IntersectionObserver(([entry]) => {

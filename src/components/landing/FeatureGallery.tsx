@@ -5,7 +5,7 @@ import SparkRadar from "./diagrams/SparkRadar";
 import s from "./Features.module.css";
 
 const previews = [
-  ["Realtime creator portal", CircleUserRound, PortalStreak],
+  ["Creator portal", CircleUserRound, PortalStreak],
   ["Client retainer margin", ChartNoAxesCombined, Margin],
   ["Spark code expiry radar", Radar, SparkRadar],
 ] as const;
