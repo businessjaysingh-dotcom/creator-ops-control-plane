@@ -183,6 +183,7 @@
   .menuButton:hover { background: var(--surface-2); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page :global(#how):target) { scroll-behavior: smooth; }
   .header { transition: border-color 140ms ease-out; }
   .desktopLinks a, .account > a, .page footer a { transition: color 140ms ease-out; }
 }
@@ -193,7 +194,7 @@
   .page { --header-height: 56px; }
 }
 
-.page :global(#motion-story) {
+.page :global(#how) {
   --story-indigo: #7B8CFF;
   --story-ice: #B8C4FF;
   --story-violet: #A78BFA;

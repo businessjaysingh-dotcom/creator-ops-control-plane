@@ -670,3 +670,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Deferred Hook poster rendering until viewport approach and subscribed to scroll changes only for the desktop story. No early video requests, console errors or scroll shifts. Only beats 1 and 4 played video, and reduced motion showed static cards. First mobile performance score was 71, followed by two isolated 100s on the identical build. BeforeAfter is unchanged.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M5/`.
 - Push M1 through M5 to main, verify Vercel and await review.
+
+## 2026-12-15 · P1
+
+- Removed Statement and HowItWorks from the page. Desktop, menu and footer links land on the single #how section at an 88px offset.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P1/`.
+- Continue with P2.

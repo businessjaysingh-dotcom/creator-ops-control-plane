@@ -9,12 +9,10 @@ import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
-import Statement from "@/components/landing/Statement";
 import FinalBatchPreview from "@/components/landing/FinalBatchPreview";
 import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
-import HowItWorks from "@/components/landing/HowItWorks";
 import LandingNav from "@/components/landing/LandingNav";
 import LandingMenu from "@/components/LandingMenu";
 import { buttonStyle } from "@/components/Ui";
@@ -111,8 +109,6 @@ export default function LandingPage() {
             ))}
           </ul>
         </div>
-        <Statement />
-        <HowItWorks className={s.wrap} />
         <Features className={s.wrap} />
         <BeforeAfter className={s.wrap} />
         <Faq className={s.wrap} />

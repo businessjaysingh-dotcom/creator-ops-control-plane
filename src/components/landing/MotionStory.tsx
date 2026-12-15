@@ -316,7 +316,7 @@ export default function MotionStory() {
   }
 
   return (
-    <section ref={track} id="motion-story" className={s.story} data-current={beat + 1} aria-label="From upload to Friday close">
+    <section ref={track} id="how" className={s.story} data-current={beat + 1} aria-label="From upload to Friday close">
       <div className={s.pin} data-skip-reveal>
         <div className={s.layout}>
           <nav className={s.rail} aria-label="Friday workflow">
