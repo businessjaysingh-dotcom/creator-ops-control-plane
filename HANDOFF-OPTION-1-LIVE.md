@@ -700,3 +700,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Verified the portal, 60/40 retainer split and three 21-day expiry timelines. Expiry stays neutral with indigo indicators.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P5/`.
 - Continue with P6.
+
+## 2026-12-15 · P6
+
+- Replaced the toggle and tilted cards with a two-column comparison and five paired mobile rows. Checked copy, all five pill colors and no toggle buttons.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P6/`.
+- Continue with P7.
