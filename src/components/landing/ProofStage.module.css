@@ -4,6 +4,16 @@
   width: min(var(--w-wide), 100% - var(--stack-xl));
   margin: 0 auto var(--stack-xl);
 }
+.sticky { position: relative; isolation: isolate; }
+.sticky::before {
+  content: "";
+  position: absolute;
+  inset: -112px 0 auto;
+  height: 280px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(116 131 204 / 14%), transparent);
+}
 .stage {
   --gutter: var(--inset);
   font-size: var(--fs-small);
@@ -21,7 +31,7 @@
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--space-20);
-  box-shadow: var(--stage-shadow);
+  box-shadow: 0 10px 32px var(--shadow), var(--stage-shadow);
   overflow: clip;
 }
 .sidebar, .clip { border-right: 1px solid var(--border); }
@@ -274,7 +284,7 @@
   .track:not([data-recording]) .stage {
     --flat: 0;
     transform-origin: center top;
-    transform: rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
+    transform: translateY(calc((1 - var(--flat)) * 10px)) rotateX(calc((1 - var(--flat)) * 14deg)) scale(calc(.92 + var(--flat) * .08));
     opacity: calc(.90 + .10 * var(--flat, 0));
   }
   @media (min-width: 375px) and (min-height: 820px), (min-width: 640px) and (min-height: 760px) {

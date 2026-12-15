@@ -1,3 +1,5 @@
+import AmbientLayer from "./AmbientLayer";
+import ambient from "./AmbientLayer.module.css";
 import s from "./Statement.module.css";
 
 const facts = [
@@ -8,7 +10,8 @@ const facts = [
 
 export default function Statement() {
   return (
-    <section id="statement" className={s.band} aria-labelledby="statement-title">
+    <section id="statement" className={`${s.band} ${ambient.scope}`} aria-labelledby="statement-title">
+      <AmbientLayer scene="edit" />
       <p className={s.eyebrow}>Why agencies switch</p>
       <h2 id="statement-title">Every line has a reason.</h2>
       <p className={s.lead}>Before anyone is paid, Cadence Ops checks the clip, the post and the paperwork. You see the result on every line.</p>

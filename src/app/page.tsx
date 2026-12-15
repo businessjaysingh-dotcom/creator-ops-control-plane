@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
+import AmbientLayer from "@/components/landing/AmbientLayer";
+import ambient from "@/components/landing/AmbientLayer.module.css";
 import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
@@ -88,7 +90,8 @@ export default function LandingPage() {
         </div>
       </LandingNav>
       <main id="main">
-        <div className={`${s.wrap} ${s.hero}`}>
+        <div className={`${s.wrap} ${s.hero} ${ambient.scope}`}>
+          <AmbientLayer scene="studio" />
           <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
           <h1>Every Friday payout, backed by proof.</h1>
           <p className={s.intro}>
@@ -112,11 +115,12 @@ export default function LandingPage() {
         <BeforeAfter className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-        <section id="book-walkthrough" className={`${s.wrap} ${s.end}`}>
+        <section id="book-walkthrough" className={`${s.wrap} ${s.end} ${ambient.scope}`}>
+          <AmbientLayer scene="studio" />
           <h2>Run your next Friday close in Cadence Ops</h2>
           <p className={s.intro}>Set up your workspace, load the sample data and walk one clip from upload to CSV.</p>
           <Actions />
-          <FinalBatchPreview />
+          <div className={ambient.foreground} data-skip-reveal><FinalBatchPreview /></div>
         </section>
       </main>
       <footer className={s.wrap}>

@@ -616,3 +616,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced sample media with Mixkit 41290 (six seconds, poster at 3.45s), 34487 and 42137. Hook and Renamed share the real SHA-256 prefix cc9b9c89587b. The largest loop is 251,478 bytes. Checked 1s and 4s cues, seeking and both review actions. Neutralized non-status accents and removed outdated labels.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D1/`.
 - Continue with D2.
+
+## 2026-12-15 · D2
+
+- Added five-second ambient clips from Mixkit 41272 and 41273 to the hero, Statement and final CTA only. Verified the offscreen videos stayed unloaded and reduced motion fetched only posters. The initial mobile audit identified a late poster as LCP. Small HTML posters restored a 1.1s mobile LCP.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D2/`.
+- Continue with D3.
