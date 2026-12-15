@@ -1,14 +1,14 @@
 .band:global(#statement) {
   background: var(--bg-raised);
-  padding: var(--band-y) var(--stack-md);
+  padding: var(--section-y) var(--stack-md);
   text-align: center;
 }
 .eyebrow { margin-inline: auto; color: var(--text-muted); font-size: var(--fs-eyebrow); font-weight: 500; }
 .band:global(#statement) h2 {
   margin: var(--stack-md) auto 0;
   max-width: var(--hero-width);
-  font-size: var(--fs-statement);
-  line-height: var(--lh-statement);
+  font-size: var(--fs-h2);
+  line-height: 1.06;
   letter-spacing: -.035em;
   text-wrap: balance;
 }

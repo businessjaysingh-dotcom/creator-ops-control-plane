@@ -173,13 +173,13 @@
 .stage strong { color: var(--text); font-weight: 600; }
 .clip strong { display: block; margin-bottom: var(--stack-xs); font-size: var(--fs-small); }
 .close { display: flex; flex-direction: column; }
-.week, .week h2, .row, .chip, .inspector {
+.week, .panelTitle, .row, .chip, .inspector {
   display: flex;
   align-items: center;
   gap: var(--stack-sm);
 }
 .week { justify-content: space-between; padding: var(--gutter) var(--gutter) var(--stack-md); }
-.week h2 { font-size: var(--fs-week); }
+.panelTitle { font-size: var(--fs-week); }
 .week svg { color: var(--text-2); }
 .summary {
   position: relative;

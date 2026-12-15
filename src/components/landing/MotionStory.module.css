@@ -66,14 +66,15 @@
   margin-inline: auto;
 }
 .copy h2 {
-  font-size: clamp(36px, 3.65vw, 56px);
+  font-size: var(--fs-h2);
   line-height: 1.06;
   letter-spacing: -.04em;
   text-wrap: balance;
 }
 .copy p {
   margin-top: var(--stack-md);
-  color: var(--text-2);
+  color: var(--lead);
+  font-size: var(--fs-lead);
   max-width: 40ch;
   text-wrap: pretty;
 }
@@ -151,7 +152,7 @@
   .pile li:nth-child(5) { --x: -5cqw; --y: 158px; }
 }
 @media (max-width: 860px), (prefers-reduced-motion: reduce) {
-  .layout { width: min(680px, 100% - 32px); padding-block: var(--space-64); }
+  .layout { width: min(680px, 100% - 32px); padding-block: var(--section-y); }
   .stage[data-beat="2"] { min-height: 292px; }
 }
 @media (prefers-reduced-motion: no-preference) {

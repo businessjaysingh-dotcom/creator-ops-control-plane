@@ -14,6 +14,7 @@
   --border-control: #5E6875;
   --text: #F5F5F7;
   --text-2: #A8B1BD;
+  --lead: #C4CBD3;
   --text-muted: #8E98A6;
   --btn-bg: #F2F4F7;
   --btn-text: #0B0D10;
@@ -27,24 +28,21 @@
   --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
   --shadow: rgb(0 0 0 / 28%);
   --mono: var(--font-jetbrains-mono), monospace;
-  --fs-display: clamp(44px, 6.1vw, 88px);
-  --fs-statement: clamp(40px, 5vw, 72px);
-  --fs-h2: clamp(32px, 3.9vw, 56px);
+  --fs-display: clamp(40px, 5vw, 72px);
+  --fs-h2: clamp(32px, 3.4vw, 48px);
   --fs-h3: clamp(20px, 1.8vw, 24px);
-  --fs-lead: clamp(18px, 1.5vw, 21px);
+  --fs-lead: clamp(17px, 1.3vw, 19px);
   --fs-body: clamp(16px, 1.2vw, 17px);
-  --fs-small: 14px;
-  --fs-eyebrow: clamp(13px, 1vw, 14px);
+  --fs-small: 13px;
+  --fs-eyebrow: 13px;
   --fs-mono: 13px;
-  --lh-display: 1.02;
-  --lh-statement: 1.04;
+  --lh-display: 1.04;
   --lh-meta: 1.5;
   --lh-eyebrow: 1.4;
   --weight-meta: 450;
 
   --space-64: 64px;
-  --band-y: 200px;
-  --section-y: clamp(96px, 11vw, 160px);
+  --section-y: clamp(80px, 8vw, 120px);
   --w-wide: 1200px;
   --w-content: 1120px;
   --w-text: 760px;
@@ -71,7 +69,6 @@
   --stage-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
   --fs-brand: 17px;
   --fs-question: 19px;
-  --cta-bottom: 112px;
   --w-cta-lead: 600px;
   --fs-menu: 28px;
   --header-height: 64px;
@@ -200,7 +197,7 @@
   --story-violet: #A78BFA;
   --story-depth: #6D5BE8;
   --story-label: max(13px, var(--fs-mono));
-  --story-chip: 11px;
+  --story-chip: var(--fs-caption);
 }
 
 .page :where(p) { max-width: 64ch; }
@@ -219,7 +216,7 @@
   line-height: var(--lh-meta);
   letter-spacing: -.005em;
   font-weight: 400;
-  color: var(--text-2);
+  color: var(--lead);
   text-wrap: balance;
 }
 .hero {
@@ -235,14 +232,12 @@
 }
 @media (min-width: 960px) and (max-height: 810px) {
   .hero { --hero-top: var(--stack-lg); --hero-gap: var(--inset); }
-  .page .hero h1 { font-size: min(var(--fs-display), 68px); }
 }
 .hero p { margin-inline: auto; }
 .hero h1 {
   max-width: none;
   margin-top: var(--space-20);
   font-size: var(--fs-display);
-  font-size: round(nearest, var(--fs-display), 1px);
   font-weight: 650;
   letter-spacing: -.04em;
   line-height: var(--lh-display);
@@ -269,8 +264,6 @@
 .actions a + a { border-color: var(--border-strong); }
 @media (max-width: 639px) {
   .page {
-    --band-y: 120px;
-    --cta-bottom: var(--space-64);
     --hero-top: 56px;
     --hero-gap: var(--stack-xl);
     --cta-height: 52px;
@@ -300,7 +293,7 @@
   gap: var(--inset);
   flex-wrap: wrap;
 }
-.integrations { padding-bottom: var(--stack-xl); text-align: center; color: var(--text-muted); }
+.integrations { padding-bottom: var(--section-y); text-align: center; color: var(--text-muted); }
 .integrations p { text-wrap: balance; }
 .integrations svg { width: var(--space-20); height: var(--space-20); opacity: .6; }
 
@@ -320,12 +313,12 @@
 
 .page main > section.end {
   border-top: 1px solid var(--border);
-  padding-block: var(--band-y) var(--cta-bottom);
+  padding-block: var(--section-y);
   text-align: center;
 }
 .page main > section.end > h2 {
-  font-size: var(--fs-statement);
-  line-height: var(--lh-statement);
+  font-size: var(--fs-h2);
+  line-height: 1.06;
   letter-spacing: -.035em;
   text-wrap: balance;
   max-width: var(--hero-width);

@@ -92,7 +92,7 @@ function SampleView({ name, icon: Icon, decision, onDecision }: {
   return (
     <div className={s.sampleView}>
       <div className={s.week}>
-        <h2><Icon size={17} aria-hidden />{name}</h2>
+        <strong className={s.panelTitle}><Icon size={17} aria-hidden />{name}</strong>
         <span className={s.chip}>{badge}</span>
       </div>
       <div className={s.summary}>
@@ -295,7 +295,7 @@ export default function ProofStage() {
   const payout = (
     <div className={s.close}>
       <div className={s.week}>
-        <h2><CalendarDays size={17} aria-hidden />Week of Dec 7</h2>
+        <strong className={s.panelTitle}><CalendarDays size={17} aria-hidden />Week of Dec 7</strong>
         <span>Draft batch</span>
       </div>
       <div className={s.summary} data-active={active === "summary"}>
