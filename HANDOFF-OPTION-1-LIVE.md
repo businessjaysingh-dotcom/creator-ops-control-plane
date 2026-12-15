@@ -658,3 +658,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added seven interactive upload, duplicate, QA, paperwork and export steps using hookHash and the Hook poster. Both held creators are excluded from the two-line export.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M3/`.
 - Continue with M4.
+
+## 2026-12-15 · M4
+
+- Built the sample Friday batch and shared DeviceFrame portal view. Verified Pending QA to Approved in Chromium and WebKit, 21 streak segments and no page overflow from 320px through 1440px.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M4/`.
+- Continue with M5.

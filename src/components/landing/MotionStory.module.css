@@ -347,3 +347,106 @@
   .stepDetail { animation: enter .28s var(--ease-landing); }
 }
 @keyframes enter { from { transform: translateY(10px); opacity: 0; } }
+
+.result {
+  display: grid;
+  width: min(100%, 600px);
+  grid-template-columns: minmax(0, 1fr) clamp(184px, 36cqw, 215px);
+  align-items: center;
+  gap: var(--inset);
+}
+.agency {
+  min-width: 0;
+  padding: var(--space-20);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 16px 32px var(--shadow);
+  border-radius: var(--radius-card);
+}
+.agency > .ready, .connections, .connections span {
+  display: flex;
+  gap: var(--stack-xs);
+  align-items: center;
+  font-weight: 500;
+}
+.agency .totals { margin-block: var(--inset) var(--stack-md); }
+.agency .payoutRows { margin-bottom: var(--stack-sm); }
+.agency .payoutRows li { padding-block: 10px; }
+.agency .payoutRows li span:nth-child(2) { color: var(--text-2); }
+.connections { gap: var(--stack-sm); margin-top: var(--space-12); flex-wrap: wrap; }
+.connections span, .phoneLabel, .clips span {
+  padding: var(--stack-xs) var(--stack-sm);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+}
+.result > p {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-inline: auto;
+  font-size: var(--fs-body);
+  color: var(--text);
+  font-weight: 550;
+}
+.screen {
+  position: absolute;
+  inset: var(--device-rim);
+  border-radius: var(--device-screen);
+  padding: 42px 13px 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--text-2);
+  background: linear-gradient(165deg, #202838, var(--bg) 52%);
+  font-size: var(--story-label);
+}
+.phoneLabel, .clips span { font-size: var(--story-chip); white-space: nowrap; }
+.phoneLabel { border: 1px solid var(--border-control); }
+.screen strong { display: block; color: var(--text); }
+.screen > div:first-child strong { margin-top: var(--stack-sm); font-size: 18px; letter-spacing: -.03em; }
+.earnings { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--stack-xs); }
+.earnings dd { font: 500 16px/1.5 var(--mono); color: var(--text); }
+.clips > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.clips { border-bottom: 1px solid var(--border-strong); }
+.clips .ready { color: var(--success); background: var(--success-soft); }
+.streak { background: var(--surface); padding: var(--space-12); border-radius: var(--radius-control); }
+.streak > div { display: grid; grid-template-columns: repeat(21, 1fr); gap: 2px; margin-top: var(--stack-sm); }
+.streak i { height: 7px; background: var(--border-control); }
+.streak i[data-filled=true] { background: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .clips .ready { animation: enter .32s var(--ease-landing); }
+}
+@container (max-width: 575px) {
+  .result { column-gap: var(--space-12); }
+  .agency { padding: var(--space-12); }
+  .agency .payoutRows li { grid-template-columns: 1fr auto; }
+  .agency .payoutRows li span:nth-child(2), .agency .formats svg { display: none; }
+  .agency .payoutRows li span:last-child { grid-area: auto; }
+  .agency .totals dd { font-size: var(--fs-brand); }
+  .agency .totals div + div { padding-left: var(--stack-sm); }
+  .connections span { padding-inline: 5px; }
+  .screen { padding-inline: 10px; }
+  .clips span { padding-inline: 5px; }
+}
+@media (max-width: 860px), (prefers-reduced-motion: reduce) {
+  @container (max-width: 500px) {
+    .result { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .agency { width: min(100%, 360px); padding: var(--stack-md); }
+    .result > [data-device] { width: min(100%, 226px); }
+    .screen { padding-inline: var(--stack-md); }
+  }
+}
+.clips [role="status"] { min-width: 76px; text-align: center; }
+@media (min-width: 861px) and (max-height: 880px) and (prefers-reduced-motion: no-preference) {
+  .stage[data-beat="4"] { padding-block: 56px 14px; }
+  .result { grid-template-columns: minmax(0, 1fr) 184px; row-gap: 12px; }
+  .screen { padding-inline: 10px; }
+  .clips span { padding-inline: 5px; }
+}

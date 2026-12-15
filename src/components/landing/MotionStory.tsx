@@ -5,7 +5,7 @@ import { useInView, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, FileSpreadsheet, Files, Fingerprint, FolderLock, LockKeyhole, Link2, MessagesSquare, UserRound } from "lucide-react";
 import Image from "next/image";
 import { hookHash } from "./clipHashes";
-import PortalStreak from "./diagrams/PortalStreak";
+import DeviceFrame from "../DeviceFrame";
 import AmbientLayer from "./AmbientLayer";
 import s from "./MotionStory.module.css";
 
@@ -159,6 +159,68 @@ function Workflow({ step, select }: Controls) {
   );
 }
 
+function CreatorPhone({ active }: { active: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: .45 });
+  const [approved, setApproved] = useState(false);
+
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const finish = () => { if (media.matches) setApproved(true); };
+    finish();
+    media.addEventListener("change", finish);
+    const timer = active && visible ? window.setTimeout(() => setApproved(true), 1000) : undefined;
+    return () => {
+      media.removeEventListener("change", finish);
+      window.clearTimeout(timer);
+    };
+  }, [active, visible]);
+
+  return (
+    <DeviceFrame size="full" ref={ref}>
+      <div className={s.screen}>
+        <div>
+          <span className={s.phoneLabel}>Sample data</span>
+          <strong>Creator portal</strong>
+          <span>@maya.ugc</span>
+        </div>
+        <dl className={s.earnings}>
+          <div><dt>Pending</dt><dd>$1,240</dd></div>
+          <div><dt>Paid</dt><dd>$1,500</dd></div>
+        </dl>
+        <div className={s.clips}>
+          <div>Hook.mp4
+            <span role="status" className={approved ? s.ready : undefined}>{approved ? "Approved" : "Pending QA"}</span>
+          </div>
+          <div>Intro.mp4 <span>Paid</span></div>
+        </div>
+        <div className={s.streak}>
+          <strong>Posting streak</strong>
+          <span>Day 14 of 21</span>
+          <div aria-hidden>{Array.from({ length: 21 }, (_, i) => <i key={i} data-filled={i < 14} />)}</div>
+        </div>
+      </div>
+    </DeviceFrame>
+  );
+}
+
+function Result({ active }: { active: boolean }) {
+  return (
+    <div className={s.result}>
+      <div className={s.agency}>
+        <strong className={s.title}>Agency view</strong>
+        <span className={s.ready}><Check size={14} aria-hidden />Batch ready</span>
+        <Totals />
+        <PayoutRows />
+        <Formats />
+        <div className={s.connections}><span>Discord on</span><span>Airtable on</span></div>
+      </div>
+      <CreatorPhone active={active} />
+      <p>No &quot;where&apos;s my money?&quot; DMs.</p>
+    </div>
+  );
+}
+
 function Stage({ index, active, step, select }: Controls & { index: number; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { margin: "96px 0px" });
@@ -174,7 +236,7 @@ function Stage({ index, active, step, select }: Controls & { index: number; acti
       {index === 0 && <Scramble />}
       {index === 1 && <Intake />}
       {index === 2 && <Workflow step={step} select={select} />}
-      {index === 3 && <PortalStreak />}
+      {index === 3 && <Result active={active} />}
     </div>
   );
 }
