@@ -628,3 +628,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added workspace chrome, current route, Sample data and Export CSV badges, and a three-step desktop flow. Tightened desktop hero spacing so two complete payout rows fit at 1440x900. Checked all five tabs, both sample decisions and keyboard navigation. The compact layout retains the agency and sample labels below 960px.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D3/`.
 - Continue with D4.
+
+## 2026-12-15 · D4
+
+- Added the queue count, creator-to-CSV badge and payout file strip above the inspector. Queue and file summary are visible at scroll zero at 1440x900 and 1024x768. Checked all five tabs, both decisions and the compact phone layout.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D4/`.
+- Continue with D5.

@@ -9,7 +9,7 @@ import DeviceFrame from "../DeviceFrame";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
-import { ArrowRight, Building2, CalendarDays, Check, ChevronRight, Clock3, Download, Eye, Film, Info, Layers, Sparkles, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, Check, ChevronRight, Clock3, Download, Eye, FileSpreadsheet, Film, Info, Layers, Sparkles, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import s from "./ProofStage.module.css";
 
 const sections = [
@@ -224,6 +224,7 @@ export default function ProofStage() {
   const panels = useRef<HTMLDivElement>(null);
   const previousView = useRef(view);
   const [current, ViewIcon] = sections[view];
+  const pending = decision === "Needs review" ? 2 : 1;
   const Tab = motion?.button ?? "button";
   const friday = current === "Friday close";
 
@@ -320,6 +321,10 @@ export default function ProofStage() {
           );
         })}
       </ul>
+      <div className={s.fileStrip}>
+        <FileSpreadsheet size={15} aria-hidden />
+        <span>Wise.csv / Dots.csv · 2 ready ($2,140) · 3 held</span>
+      </div>
       <div id="proof-inspector" ref={inspector} className={s.inspector} role="status">
         <Info size={16} aria-hidden />
         <p>{active ? explanations[active] : "Scroll to see why each line is ready or held."}</p>
@@ -372,12 +377,17 @@ export default function ProofStage() {
               ))}
             </div>
             <figure className={s.clip}>
+              <div className={s.queue}><Film size={15} aria-hidden />Daily QA · {pending} pending</div>
               <DeviceFrame size="full">
                 <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
               </DeviceFrame>
               <figcaption>
                 <strong>Creator hook, take 2</strong>
-                @maya.ugc · Q4 Launch
+                <span className={s.linkBadge}>
+                  @maya.ugc · {current === "Daily QA" && decision !== "Approved"
+                    ? decision
+                    : <><span>Approved</span><ArrowRight size={13} aria-hidden />Friday CSV</>}
+                </span>
               </figcaption>
             </figure>
             <div ref={panels} className={s.panels} role="tabpanel" id="workspace-panel" aria-labelledby={`workspace-tab-${view}`}>
