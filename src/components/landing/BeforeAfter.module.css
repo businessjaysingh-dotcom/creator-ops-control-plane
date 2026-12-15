@@ -31,7 +31,7 @@
   position: absolute;
   inset: 0 var(--stack-md) auto;
   height: 1px;
-  background: linear-gradient(90deg, #7B8CFF, #A78BFA);
+  background: var(--rim);
 }
 .head, .pair { display: grid; grid-template-columns: 42% 1fr; }
 .head strong, .pair dt, .pair dd { padding: var(--space-20) var(--pad); }

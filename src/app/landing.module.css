@@ -14,6 +14,9 @@
   --border-control: #5E6875;
   --text: #F5F5F7;
   --text-2: #A8B1BD;
+  --indigo: #7B8CFF;
+  --violet: #A78BFA;
+  --rim: linear-gradient(90deg, var(--indigo), var(--violet));
   --lead: #C4CBD3;
   --text-muted: #8E98A6;
   --btn-bg: #F2F4F7;
@@ -192,9 +195,7 @@
 }
 
 .page :global(#how) {
-  --story-indigo: #7B8CFF;
   --story-ice: #B8C4FF;
-  --story-violet: #A78BFA;
   --story-depth: #6D5BE8;
   --story-label: max(13px, var(--fs-mono));
   --story-chip: var(--fs-caption);

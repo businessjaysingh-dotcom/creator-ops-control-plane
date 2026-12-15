@@ -706,3 +706,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced the toggle and tilted cards with a two-column comparison and five paired mobile rows. Checked copy, all five pill colors and no toggle buttons.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P6/`.
 - Continue with P7.
+
+## 2026-12-15 · P7
+
+- Joined all four stages using horizontal and vertical gradient connectors. Confirmed zero violet text, an active pulse in normal mode and a static line under reduced motion. Mobile performance was 72 then 100 on the same build.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P7/`.
+- Continue with P8.

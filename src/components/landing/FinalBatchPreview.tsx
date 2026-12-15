@@ -14,12 +14,19 @@ const stages = [
 ] as const;
 
 function Connector({ vertical = false }: { vertical?: boolean }) {
+  const id = vertical ? "pipeline-down" : "pipeline-across";
   const path = vertical ? "M2 0V100" : "M0 2H100";
   return (
     <svg aria-hidden className={vertical ? s.vertical : s.horizontal}
       viewBox={vertical ? "0 0 4 100" : "0 0 100 4"} preserveAspectRatio="none">
-      <path d={path} pathLength="1" strokeDasharray="1" className={s.line} />
-      <path d={path} pathLength="1" strokeDasharray=".075 1" className={s.pulse} />
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x2={vertical ? 0 : 100} y2={vertical ? 100 : 0}>
+          <stop stopColor="var(--indigo)" />
+          <stop offset="1" stopColor="var(--violet)" />
+        </linearGradient>
+      </defs>
+      <path d={path} stroke={`url(#${id})`} />
+      <path d={vertical ? "M2 0V7" : "M0 2H7"} className={s.pulse} />
     </svg>
   );
 }
@@ -33,13 +40,14 @@ export default function FinalBatchPreview() {
   useEffect(() => {
     const el = frame.current;
     if (!el || !entered || reduced) return;
-    const draw = animate(el.querySelectorAll(`.${s.line}`), { strokeDashoffset: ["1px", "0px"] },
-      { duration: .9, ease: EASE_OUT });
+    const lines = [s.horizontal, s.vertical].map((axis, index) =>
+      animate(el.querySelectorAll(`.${axis}`), { transform: [index ? "scaleY(0)" : "scaleX(0)", "none"] },
+        { duration: .9, ease: EASE_OUT }));
     const nodes = Array.from(el.querySelectorAll("li"), (node, index) =>
       animate(node.querySelectorAll(":scope > *"), { opacity: [.38, 1], transform: ["translateY(6px)", "none"] },
         { duration: .46, delay: index * .14, ease: EASE_OUT }));
     return () => {
-      draw.cancel();
+      lines.forEach(line => line.cancel());
       nodes.forEach(animation => animation.cancel());
     };
   }, [entered, reduced]);

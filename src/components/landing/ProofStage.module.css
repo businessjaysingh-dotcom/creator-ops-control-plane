@@ -1,6 +1,4 @@
 .track {
-  --indigo: #7B8CFF;
-  --rim: linear-gradient(90deg, var(--indigo), #A78BFA);
   position: relative;
   scroll-margin-top: var(--header-height);
   width: min(var(--w-wide), 100% - var(--stack-xl));
