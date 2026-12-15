@@ -118,8 +118,9 @@ function SampleView({ name, icon: Icon, decision, onDecision }: {
 
 const icons = { Ready: Check, Held: Clock3, Blocked: Layers };
 
-type Proof = "w9" | "audit" | "summary";
+type Proof = "ready" | "w9" | "audit" | "summary";
 const explanations = {
+  ready: <><strong>Why ready?</strong> Approved clip, W-9 on file and no repeat upload.</>,
   w9: <><strong>Why held?</strong> No verified W-9 on file. Approved clips wait until it is.</>,
   audit: "View milestone bonuses wait for an audit.",
   summary: "Ready lines export as one Wise or Dots CSV row per creator.",
@@ -134,7 +135,7 @@ function ScrollScene({ track, stage, onStep }: {
   const { scrollYProgress: entry } = useScroll({ target: track, offset: ["start 80%", "start 18%"] });
   const { scrollYProgress: story } = useScroll({ target: track, offset: ["start 30%", "end 83%"] });
   const step = useTransform(story, progress =>
-    progress <= 0 ? "intro" : progress < 0.35 ? "w9" : progress < 0.68 ? "audit" : "summary");
+    progress <= 0 ? "intro" : progress < .27 ? "ready" : progress < .52 ? "w9" : progress < .76 ? "audit" : "summary");
 
   // Only change React state at a cue boundary. The tilt follows scroll directly.
   useMotionValueEvent(entry, "change", value => stage.current?.style.setProperty("--flat", String(value)));
@@ -239,7 +240,7 @@ export default function ProofStage() {
   }, []);
 
   function choose(next: number) {
-    setFrozen(next === 1 && !friday ? null : frozen ?? (step === "intro" ? "w9" : step));
+    setFrozen(next === 1 && !friday ? null : frozen ?? (step === "intro" ? "ready" : step));
     setView(next);
   }
 
@@ -256,11 +257,12 @@ export default function ProofStage() {
 
   const scripted = phase === "w9" || phase === "audit" || phase === "summary" ? phase : null;
   const scrollStep = frozen ?? step;
-  const automatic = mounted && reduced ? "w9" : scrollStep === "intro" ? null : scrollStep;
+  const automatic = reduced || scrollStep === "intro" ? "ready" : scrollStep;
   const active = recording ? scripted : selected ?? automatic;
+  const atRest = !selected && !recording && scrollStep === "intro";
   useLayoutEffect(() => {
     const text = inspector.current?.querySelector("p");
-    if (!text || !friday || reduced || !active) return;
+    if (!text || !friday || reduced || !active || atRest) return;
     const timing = { duration: DURATION_UI, ease: EASE_OUT };
     const copy = animate(text, { opacity: [0, 1], transform: ["translateY(14px)", "none"] }, timing);
     const highlight = stage.current?.querySelector<HTMLElement>(`[data-active=true] > .${s.highlight}`);
@@ -274,7 +276,7 @@ export default function ProofStage() {
       highlight?.style.removeProperty("opacity");
       highlight?.style.removeProperty("transform");
     };
-  }, [active, reduced, friday]);
+  }, [active, reduced, friday, atRest]);
 
   function control(proof: Proof, label: string) {
     if (recording) return null;
@@ -284,6 +286,26 @@ export default function ProofStage() {
           setSelected(proof);
           inspector.current?.scrollIntoView({ block: "nearest" });
         }} />
+    );
+  }
+
+  function payoutRow({ handle, item, status, reason }: typeof rows[number]) {
+    const Icon = icons[status];
+    const ready = status === labels.ready;
+    const proof = handle === hook.handle ? "ready" : handle === creator.devon ? "w9" : handle === creator.tessa ? "audit" : null;
+    return (
+      <li key={handle} className={s.row} data-active={!!proof && active === proof}>
+        {proof && <i aria-hidden className={s.highlight} />}
+        {handle === hook.handle && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={360} height={640} unoptimized />}
+        <span><strong>{handle}</strong> · {item}</span>
+        <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
+        <span className={s.reason}>
+          {ready ? [labels.approved, "W-9 on file", "No repeat"].map(check => (
+            <span key={check}><Check size={12} aria-hidden />{check}</span>
+          )) : handle === creator.devon ? "Paperwork pending" : reason}
+        </span>
+        {proof && control(proof, `Why is ${handle} ${ready ? "ready" : "held"}?`)}
+      </li>
     );
   }
 
@@ -300,22 +322,11 @@ export default function ProofStage() {
         <span><b>1</b>Duplicate blocked this week</span>
         {control("summary", "Inspect payout summary")}
       </div>
-      <ul className={s.rows}>
-        {rows.map(({ handle, item, status, reason }, index) => {
-          const Icon = icons[status];
-          const proof = index === 1 ? "w9" : index === 2 ? "audit" : null;
-          return (
-            <li key={handle} className={s.row} data-active={!!proof && active === proof}>
-              {proof && <i aria-hidden className={s.highlight} />}
-              {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={360} height={640} unoptimized />}
-              <span><strong>{handle}</strong> · {item}</span>
-              <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
-              <span className={s.reason}>{reason}</span>
-              {proof && control(proof, `Why is ${handle} held?`)}
-            </li>
-          );
-        })}
-      </ul>
+      <div className={s.rows}>
+        <ul aria-label="Ready">{rows.filter(row => row.status === labels.ready).map(payoutRow)}</ul>
+        <p className={s.divider}>Held · stays out of this CSV</p>
+        <ul aria-label="Held">{rows.filter(row => row.status === labels.held).map(payoutRow)}</ul>
+      </div>
       <div className={s.fileStrip}>
         <FileSpreadsheet size={15} aria-hidden />
         <span>Wise.csv / Dots.csv · {readyCount} ready ({totals.ready}) · {heldCount} held</span>

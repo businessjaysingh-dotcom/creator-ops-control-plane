@@ -688,3 +688,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Centralized sample payouts, clip titles, statuses and creator identities. Confirmed Kai on Hook and Maya on Phone shoot in the workspace, story and connected previews.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P3/`.
 - Continue with P4.
+
+## 2026-12-15 · P4
+
+- Kai leads on load, the first scroll cue and reduced motion. Blocked uploads remain in the summary outside the payout list. Avoided animating the inspector during hydration after variable mobile scores. Desktop performance went from 99 to 100 on retest.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P4/`.
+- Continue with P5.
