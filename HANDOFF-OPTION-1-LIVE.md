@@ -724,3 +724,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added a neutral reset request confirmation, an authenticated password update form and an expired-link state. Only the exact recovery destination is allowed in addition to the normal workspace fallback.
 - 96/96 Vitest tests and the production build passed. Isolated Chromium 1440 and iPhone WebKit 390 runs checked PKCE, provider failures, validation, expired sessions, successful navigation to /app, 16px fields, scale 1 and 44px targets. Captures in screenshots-app/L1/.
 - No live reset messages sent. Verify the production /auth/callback?next=/auth/update-password redirect is allowed in Supabase before live recovery testing. Continue to L2.
+
+## 2026-12-15 · L2
+
+- Added only the optional note field to cadence_portal. SQL and UI both accept FIX_REQUESTED and the actual 003/API status revision_requested. Other statuses return null. Compared the function body and portal permissions with 003 and exercised the migration twice in isolated PostgreSQL.
+- 109/109 tests and production build passed. Confirmed matching email, anonymous access denial, private notes, safe text rendering and pre-migration behavior. Isolated portal screenshots in screenshots-app/L2/ at 1440 and 390 with 16px inputs and 44px or larger targets.
+- Apply supabase/migrations/006_portal_review_note.sql to live Supabase separately. Verify a controlled creator fix request after migration and check the password recovery redirect allowlist. No live database changes, email sends, landing page or walkthrough edits in this batch.

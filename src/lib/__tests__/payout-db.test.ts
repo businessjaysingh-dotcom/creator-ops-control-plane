@@ -48,6 +48,7 @@ beforeAll(async () => {
     ...files,
     "004_payout_close.sql",
     "005_portal_earnings_refresh.sql",
+    "006_portal_review_note.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -202,4 +203,22 @@ it("detects legacy manually posted earnings with a different key", async () => {
     values('${org}','${owner}','${creator}','${video}','base_video',1000,'paid','manual-key');
     set role service_role;`);
   await expect(post()).rejects.toThrow(/duplicate key for submission earnings/);
+});
+
+it("keeps reviewer notes private outside confirmed creator fix requests", async () => {
+  const portal = () => db.query<{ note: string | null }>(
+    "select p->'clips'->0->>'note' as note from public.cadence_portal() p",
+  );
+  for (const status of ["approved", "rejected_duplicate", "pending_qa", "revision_requested"]) {
+    await db.query("update video_submissions set qa_status=$1, review_note='Review message' where id=$2", [status, video]);
+    expect((await portal()).rows).toEqual([
+      { note: status === "revision_requested" ? "Review message" : null },
+    ]);
+  }
+  await db.exec("reset role; update auth.users set email_confirmed_at=null; set role authenticated");
+  expect((await portal()).rows).toEqual([]);
+  await db.exec("reset role; update auth.users set email_confirmed_at=now(), email='another@example.org'; set role authenticated");
+  expect((await portal()).rows).toEqual([]);
+  await db.exec("set role anon");
+  await expect(portal()).rejects.toThrow(/permission denied/);
 });

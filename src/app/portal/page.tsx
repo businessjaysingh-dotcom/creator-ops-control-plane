@@ -17,7 +17,7 @@ interface Profile {
   days: number;
   target: number;
   tax: string;
-  clips: { id: string; title: string; status: string; proof: string | null }[];
+  clips: { id: string; title: string; status: string; proof: string | null; note?: string | null }[];
   entries: {
     id: string;
     clip: string | null;
@@ -63,17 +63,18 @@ function taxPill(tax: string): { label: string; cls: string } {
   };
 }
 
-function clipStatusPill(status: string): { label: string; cls: string } {
+function clipStatusPill(status: string): { label: string; cls: string; showNote?: boolean } {
   if (status === "approved") {
     return {
       label: "Approved",
       cls: "cr-pill-ok",
     };
   }
-  if (status === "revision_requested") {
+  if (status === "revision_requested" || status === "FIX_REQUESTED") {
     return {
       label: "Fix requested",
-      cls: "cr-pill-held",
+      showNote: true,
+      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text)]",
     };
   }
   if (status === "rejected_duplicate") {
@@ -113,7 +114,7 @@ export default async function PortalPage() {
   const profiles: Profile[] = data ?? [];
 
   return (
-    <div className="cr">
+    <div className="cr [&_header_button]:min-h-11">
       <EarningsRefresh userId={user.id} />
       <WorkspaceHeader name={user.email ?? ""} />
 
@@ -280,6 +281,7 @@ export default async function PortalPage() {
                     <div className="space-y-3">
                       {profile.clips.map((clip) => {
                         const pill = clipStatusPill(clip.status);
+                        const note = pill.showNote ? clip.note?.trim() : null;
                         return (
                           <div key={clip.id} className="cr-card p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -304,6 +306,17 @@ export default async function PortalPage() {
                                 </a>
                               )}
                             </div>
+
+                            {note && (
+                              <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
+                                <h3 className="text-[13px] font-semibold text-[var(--text)]">
+                                  Fix requested note
+                                </h3>
+                                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-2)]">
+                                  {note}
+                                </p>
+                              </div>
+                            )}
 
                             <form
                               className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end"
