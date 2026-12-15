@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView, useMotionValueEvent, useScroll } from "motion/react";
+import { useInView, useScroll } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, FileSpreadsheet, Files, Fingerprint, FolderLock, LockKeyhole, Link2, MessagesSquare, UserRound } from "lucide-react";
 import Image from "next/image";
 import { hookHash } from "./clipHashes";
@@ -98,6 +98,16 @@ function Formats() {
   );
 }
 
+function HookPoster({ alt = "" }: { alt?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const near = useInView(ref, { once: true, margin: "96px 0px" });
+  return (
+    <span ref={ref} className={s.poster}>
+      {near && <Image src="/demo/clips/hook.jpg" loading="lazy" unoptimized alt={alt} width={360} height={640} />}
+    </span>
+  );
+}
+
 function StepDetail({ step, next }: { step: number; next: () => void }) {
   const [fix, setFix] = useState(false);
   if (step < 2) return (
@@ -105,7 +115,7 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
       <strong className={s.title}>{step === 0 ? "Upload received" : "Duplicate blocked"}</strong>
       {["Hook.mp4", "Renamed.mp4"].slice(0, step + 1).map((file, index) => (
         <div className={s.fingerprint} key={file}>
-          <Image src="/demo/clips/hook.jpg" unoptimized loading="lazy" alt="" width={360} height={640} />
+          <HookPoster />
           <div><strong>{file}</strong><code>SHA-256 <b>{hookHash}</b></code></div>
           {index === 1 ? <LockKeyhole size={20} aria-hidden /> : <Fingerprint size={22} aria-hidden />}
         </div>
@@ -115,7 +125,7 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
   );
   if (step < 4) return (
     <div className={s.review}>
-      <Image src="/demo/clips/hook.jpg" loading="lazy" unoptimized alt="Creator recording the hook" width={360} height={640} />
+      <HookPoster alt="Creator recording the hook" />
       <div>
         <span>@maya.ugc</span>
         <strong className={s.title}>Hook.mp4</strong>
@@ -259,22 +269,38 @@ export default function MotionStory() {
   const [step, setStep] = useState(0);
   const [beat, setBeat] = useState(0);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start 64px", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", value => {
-    if (!pinned) return;
-    setBeat(beatAt(value));
-    setStep(stepAt(value));
-  });
 
   useEffect(() => {
     const media = matchMedia(desktop);
-    const sync = () => {
+    let unsubscribe: (() => void) | undefined;
+    let currentBeat = -1;
+    let currentStep = -1;
+    function update(progress: number) {
+      const nextBeat = beatAt(progress);
+      const nextStep = stepAt(progress);
+      if (nextBeat !== currentBeat) setBeat(nextBeat);
+      if (nextStep !== currentStep) setStep(nextStep);
+      currentBeat = nextBeat;
+      currentStep = nextStep;
+    }
+    function sync() {
+      unsubscribe?.();
       setPinned(media.matches);
-      setBeat(beatAt(scrollYProgress.get()));
-      setStep(media.matches ? stepAt(scrollYProgress.get()) : 0);
-    };
+      if (media.matches) {
+        update(scrollYProgress.get());
+        unsubscribe = scrollYProgress.on("change", update);
+      } else {
+        currentBeat = currentStep = -1;
+        setBeat(0);
+        setStep(0);
+      }
+    }
     sync();
     media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    return () => {
+      unsubscribe?.();
+      media.removeEventListener("change", sync);
+    };
   }, [scrollYProgress]);
 
   function goTo(index: number, offset = 0) {

@@ -664,3 +664,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Built the sample Friday batch and shared DeviceFrame portal view. Verified Pending QA to Approved in Chromium and WebKit, 21 streak segments and no page overflow from 320px through 1440px.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M4/`.
 - Continue with M5.
+
+## 2026-12-15 · M5
+
+- Deferred Hook poster rendering until viewport approach and subscribed to scroll changes only for the desktop story. No early video requests, console errors or scroll shifts. Only beats 1 and 4 played video, and reduced motion showed static cards. First mobile performance score was 71, followed by two isolated 100s on the identical build. BeforeAfter is unchanged.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/M5/`.
+- Push M1 through M5 to main, verify Vercel and await review.
