@@ -40,6 +40,7 @@ export default function Features({ className }: { className: string }) {
     <section id="features" className={`${className} ${s.features}`} aria-labelledby="features-title">
       <p className={s.eyebrow}>What&apos;s built</p>
       <h2 id="features-title">Everything between the upload and the payout</h2>
+      <p className={s.sample}>Sample data</p>
       <div className={s.grid} data-reveal-list>
         {primary.map(({ title, benefit, proof, Diagram }) => (
           <article key={title}>
@@ -61,7 +62,6 @@ export default function Features({ className }: { className: string }) {
           </article>
         ))}
       </FeatureGallery>
-      <p className={s.sample}>Product visuals use sample data.</p>
       <p className={s.trust}>{workspaceTrust}</p>
     </section>
   );

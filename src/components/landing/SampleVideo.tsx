@@ -7,7 +7,7 @@ type Props = ComponentPropsWithRef<"video"> & {
 };
 
 const poster = "/demo/sample.jpg";
-const description = "Silent sample clip of a creator showing a skincare product";
+const description = "Silent sample clip of a creator recording a hook";
 
 export default function SampleVideo({ failed, onFailure, ...props }: Props) {
   if (failed) {

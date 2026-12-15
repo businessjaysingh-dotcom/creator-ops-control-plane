@@ -46,7 +46,7 @@
   content: "";
   width: 10px;
   height: 10px;
-  background: var(--warning);
+  background: var(--text);
   border-radius: var(--radius-control);
   outline: 2px solid var(--bg);
 }

@@ -120,7 +120,7 @@
   color: var(--text-muted);
 }
 .actions { display: grid; align-content: center; gap: var(--space-12); }
-.actions span { color: var(--success); min-height: var(--inset); }
+.actions span { color: var(--text-2); min-height: var(--inset); }
 .actions button { font-size: var(--fs-small); }
 .batch strong { font-size: var(--fs-h3); }
 .batch { container-type: inline-size; }

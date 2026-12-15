@@ -24,8 +24,8 @@ export default function LandingHeroShowcase() {
   return (
     <section id="demo" aria-labelledby="sample-title" className={s.demo} data-recording={phase}>
       <SamplePlayer video={video} decision={status} phase={phase} reduced={reduced} />
-      <h2 id="sample-title">Serum hook, take 2</h2>
-      <p>Sample skincare campaign</p>
+      <h2 id="sample-title">Creator hook, take 2</h2>
+      <p>Q4 Launch</p>
       <div className={s.buttons}>
         <button data-pressed={phase === "press" || undefined} className={buttonStyle()} onClick={() => review("Approved")}>Approve</button>
         <button className={buttonStyle("secondary")} onClick={() => review("Fix requested")}>Request fix</button>

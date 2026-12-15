@@ -19,14 +19,14 @@ const cues = [
     "Approved": "Hook cleared",
     "Fix requested": "Show the product sooner",
   } },
-  { at: 6, label: "Disclosure", comments: {
+  { at: 4, label: "Disclosure", comments: {
     "Needs review": "Check the #ad timing",
     "Approved": "Disclosure reviewed",
     "Fix requested": "Add a clear #ad disclosure",
   } },
 ];
 
-const duration = 10;
+const duration = 6;
 const timecode = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 
 type PlayerProps = {
@@ -53,7 +53,7 @@ export default function SamplePlayer({ video, decision, phase, reduced }: Player
   const disclosure = recording ? phase === "disclosure" || decision === "Approved" : time >= cues[1].at;
   const cue = disclosure ? cues[1] : cues[0];
   const activeMarker = phase === "marker" ? cues[1].at : cue.at;
-  const tone = decision === "Approved" ? "success" : decision === "Fix requested" ? "warning" : "neutral";
+  const tone = decision === "Approved" ? "success" : "neutral";
 
   useEffect(() => {
     if (!playing || failed) return;

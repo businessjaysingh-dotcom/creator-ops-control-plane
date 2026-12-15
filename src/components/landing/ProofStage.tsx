@@ -34,11 +34,11 @@ function sampleView(name: Alternate, decision: Decision): {
         badge: "Review queue",
         metrics: [["Needs review", pending ? 2 : 1], ["Approved", approved ? 2 : 1], ["Fix requested", decision === "Fix requested" ? 1 : 0]],
         items: [
-          ["Serum hook, take 2", "@maya.ugc · Skincare Q4", decision, Film, pending ? undefined : approved ? "success" : "warning"],
-          ["Cleanser routine", "@kai.creates · Skincare Q4", "Needs review", Film],
-          ["Moisturizer demo", "@ari.ugc · Skincare Q4", "Approved", Film, "success"],
+          ["Creator hook, take 2", "@maya.ugc · Q4 Launch", decision, Film, approved ? "success" : undefined],
+          ["Phone shoot", "@kai.creates · Q4 Launch", "Needs review", Film],
+          ["Packing demo", "@ari.ugc · Q4 Launch", "Approved", Film, "success"],
         ],
-        note: pending ? "Review the serum clip to preview Discord and Airtable updates."
+        note: pending ? "Review the hook to preview Discord and Airtable updates."
           : decision + " · Posted to Discord · Synced to Airtable",
       };
     }
@@ -47,10 +47,10 @@ function sampleView(name: Alternate, decision: Decision): {
         badge: "Live posts",
         metrics: [["Awaiting post", 2], ["Missing", 1], ["Held for audit", 1]],
         items: [
-          ["@kai.creates", "Skincare Q4 · Waiting for a link", "Approved to post", Clock3],
-          ["@devon.ugc", "Skincare Q4 · Post unavailable", "Missing or private", Eye],
-          ["@tessa.ugc", "Skincare Q4 · View milestone", "Held for audit", Layers, "warning"],
-          ["@ari.ugc", "Skincare Q4 · Waiting for a link", "Approved to post", Clock3],
+          ["@kai.creates", "Q4 Launch · Waiting for a link", "Approved to post", Clock3],
+          ["@devon.ugc", "Q4 Launch · Post unavailable", "Missing or private", Eye],
+          ["@tessa.ugc", "Q4 Launch · View milestone", "Held for audit", Layers, "warning"],
+          ["@ari.ugc", "Q4 Launch · Waiting for a link", "Approved to post", Clock3],
         ],
         note: "View milestone bonuses stay on hold until the audit is complete.",
       };
@@ -59,10 +59,10 @@ function sampleView(name: Alternate, decision: Decision): {
         badge: "Spark Ads",
         metrics: [["Tracked", 4], ["Due in 7 days", 1], ["Expired", 0]],
         items: [
-          ["Serum", "@maya.ugc · Skincare Q4", "Expires in 3 days", Clock3, "warning"],
-          ["Cleanser", "@kai.creates · Skincare Q4", "Expires in 9 days", CalendarDays],
-          ["Moisturizer", "@ari.ugc · Skincare Q4", "Expires in 14 days", CalendarDays],
-          ["Toner", "@tessa.ugc · Skincare Q4", "Expires in 21 days", CalendarDays],
+          ["Hook", "@maya.ugc · Q4 Launch", "Expires in 3 days", Clock3],
+          ["Phone shoot", "@kai.creates · Q4 Launch", "Expires in 9 days", CalendarDays],
+          ["Packing", "@ari.ugc · Q4 Launch", "Expires in 14 days", CalendarDays],
+          ["Launch teaser", "@tessa.ugc · Q4 Launch", "Expires in 21 days", CalendarDays],
         ],
         note: "Spark codes expiring within 7 days are flagged for review.",
       };
@@ -71,10 +71,10 @@ function sampleView(name: Alternate, decision: Decision): {
         badge: "Creators",
         metrics: [["Creators", 4], ["W-9 verified", 3], ["Missing W-9", 1]],
         items: [
-          ["@maya.ugc", "Skincare Q4 · Wise", "W-9 verified", UserRound, "success"],
-          ["@devon.ugc", "Skincare Q4 · Wise", "W-9 missing", UserRound, "warning"],
-          ["@tessa.ugc", "Skincare Q4 · Dots", "W-9 verified", UserRound, "success"],
-          ["@ari.ugc", "Skincare Q4 · Dots", "W-9 verified", UserRound, "success"],
+          ["@maya.ugc", "Q4 Launch · Wise", "W-9 verified", UserRound],
+          ["@devon.ugc", "Q4 Launch · Wise", "W-9 missing", UserRound],
+          ["@tessa.ugc", "Q4 Launch · Dots", "W-9 verified", UserRound],
+          ["@ari.ugc", "Q4 Launch · Dots", "W-9 verified", UserRound],
         ],
         note: "Payouts wait for a verified W-9, even when clips are approved.",
       };
@@ -366,8 +366,8 @@ export default function ProofStage() {
                 <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
               </DeviceFrame>
               <figcaption>
-                <strong>Serum hook, take 2</strong>
-                @maya.ugc · Sample skincare campaign
+                <strong>Creator hook, take 2</strong>
+                @maya.ugc · Q4 Launch
               </figcaption>
             </figure>
             <div ref={panels} className={s.panels} role="tabpanel" id="workspace-panel" aria-labelledby={`workspace-tab-${view}`}>

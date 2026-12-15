@@ -8,7 +8,7 @@ import type { Decision } from "../SamplePlayer";
 import { buttonStyle } from "../Ui";
 import { EASE_OUT } from "./motion";
 import DeviceFrame from "../DeviceFrame";
-import { serumHash } from "./clipHashes";
+import { hookHash } from "./clipHashes";
 import ClipLoop from "./ClipLoop";
 import { BatchSummary } from "./diagrams/BatchToCsv";
 import s from "./HowItWorks.module.css";
@@ -68,7 +68,7 @@ function Collect({ active = true, reduced }: { active?: boolean; reduced: boolea
     <div ref={intake} className={s.intake} data-pending={!seen}>
       <div className={s.link}><Link2 size={18} />Agency intake link<span>/submit</span></div>
       <div className={s.film}>
-        {["Serum", "Morning", "Routine", "Renamed"].map(name => {
+        {["Hook", "PhoneShoot", "Packing", "Renamed"].map(name => {
           const duplicate = name === "Renamed";
           return (
             <div key={name} className={duplicate ? s.duplicate : undefined}>
@@ -77,7 +77,7 @@ function Collect({ active = true, reduced }: { active?: boolean; reduced: boolea
                 {duplicate && <div className={s.lock}><LockKeyhole size={19} aria-hidden /></div>}
               </DeviceFrame>
               <span className={s.filename}>{name}.mp4{duplicate && <i className={s.strike} />}</span>
-              {(name === "Serum" || duplicate) && <code className={s.hash}>{serumHash}</code>}
+              {(name === "Hook" || duplicate) && <code className={s.hash}>{hookHash}</code>}
             </div>
           );
         })}
@@ -104,7 +104,7 @@ function Review({ reduced, ready, active = true }: { reduced: boolean; ready: bo
         <figcaption>Sample clip</figcaption>
       </figure>
       <div className={s.actions}>
-        <strong>Serum hook, take 2</strong>
+        <strong>Creator hook, take 2</strong>
         <button className={buttonStyle()} onClick={() => decide("Approved")}>Approve</button>
         <button className={buttonStyle("secondary")} onClick={() => decide("Fix requested")}>Request fix</button>
         <span role="status">{decision === "Approved" && <><Check size={16} />Posted to Discord</>}</span>

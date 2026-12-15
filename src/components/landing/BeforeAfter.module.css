@@ -35,7 +35,7 @@
 .cadence ul { display: grid; grid-template-rows: repeat(5, 1fr); flex: 1; }
 .cadence li { display: flex; align-items: center; padding-block: var(--space-12); gap: var(--space-12); }
 .cadence li + li { border-top: 1px solid var(--border-strong); }
-.cadence svg { flex: none; color: var(--success); }
+.cadence svg { flex: none; color: var(--text-2); }
 .toggle { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .today li { rotate: -2deg; }
