@@ -634,3 +634,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added the queue count, creator-to-CSV badge and payout file strip above the inspector. Queue and file summary are visible at scroll zero at 1440x900 and 1024x768. Checked all five tabs, both decisions and the compact phone layout.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D4/`.
 - Continue with D5.
+
+## 2026-12-15 · D5
+
+- Replaced the text strip with three labeled sample cards and the supporting line. Confirmed the portal labels, 21 streak segments, $2,000 less $1,200 equals $800, neutral Spark expiry chips and single-column layout down to 320px. D5 mobile performance measured 99 on first run and 100 on the same build on retest.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D5/`.
+- Push D1 through D5 to main, verify Vercel and await review.

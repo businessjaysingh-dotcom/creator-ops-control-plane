@@ -30,27 +30,11 @@ export function playDiagram(root: Element) {
   root.querySelectorAll(`.${s.batch} div span`).forEach(chip =>
     play(chip, { transform: ["scale(1)", "scale(1.03)", "scale(1)"] }, 0.2, 1.18));
 
-  root.querySelectorAll(`.${s.rows} circle`).forEach((circle, i) => {
-    play(circle, { strokeDashoffset: [1, 0] }, 0.26, i * 0.15);
-    play(circle.nextElementSibling!, { strokeDashoffset: [1, 0] }, 0.2, 0.26 + i * 0.15);
-  });
-  const expiry = root.querySelector(`.${s.expiry}`);
-  if (expiry) play(expiry, fade, 0.2, 0.36);
+  root.querySelectorAll(`.${s.expiry}`).forEach((badge, i) => play(badge, fade, .2, i * .1));
   root.querySelectorAll("[data-filled=true]").forEach((square, i) => play(square, fade, 0.16, i * 0.02));
 
-  const amount = root.querySelector<HTMLElement>("[data-amount]");
-  let frame: number;
-  if (amount) {
-    play(root.querySelector(`.${s.bar} span`)!, { transform: ["scaleX(0)", "scaleX(.6)"] }, 0.6);
-    const end = Number(amount.dataset.amount);
-    const start = performance.now();
-    const count = (now: number) => {
-      const progress = Math.min(1, Math.max(0, (now - start) / 700));
-      amount.textContent = "$" + Math.round(progress * end).toLocaleString("en-US");
-      if (progress < 1) frame = requestAnimationFrame(count);
-    };
-    frame = requestAnimationFrame(count);
-  }
+  const bar = root.querySelector(`.${s.bar} span`);
+  if (bar) play(bar, { transform: ["scaleX(0)", "scaleX(.6)"] }, .6);
 
   const batch = root.querySelector(`.${s.batch}`);
   const visibility = batch && new IntersectionObserver(([entry]) => {
@@ -63,9 +47,5 @@ export function playDiagram(root: Element) {
   return () => {
     visibility?.disconnect();
     animations.forEach(a => a.cancel());
-    if (amount) {
-      cancelAnimationFrame(frame);
-      amount.textContent = "$" + Number(amount.dataset.amount).toLocaleString("en-US");
-    }
   };
 }

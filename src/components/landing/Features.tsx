@@ -1,4 +1,3 @@
-import { ChartNoAxesCombined, CircleUserRound, Clock3, MessageCircle, ScanEye } from "lucide-react";
 import { workspaceTrust } from "./metadata";
 import FeatureGallery from "./FeatureGallery";
 import DuplicateBlock from "./diagrams/DuplicateBlock";
@@ -27,14 +26,6 @@ const primary = [
   },
 ];
 
-const compact = [
-  [MessageCircle, "Daily QA with Discord and Airtable sync", "Review where the video is, not in a chat thread."],
-  [Clock3, "Spark code expiry radar", "See Spark Ads codes before they expire."],
-  [ScanEye, "Watchlist and view milestone holds", "Bonuses wait until the proof is in."],
-  [ChartNoAxesCombined, "Client retainer margin", "See what each client retainer leaves after creator costs."],
-  [CircleUserRound, "Realtime creator portal", "Creators check their own status instead of messaging you."],
-] as const;
-
 export default function Features({ className }: { className: string }) {
   return (
     <section id="features" className={`${className} ${s.features}`} aria-labelledby="features-title">
@@ -53,15 +44,8 @@ export default function Features({ className }: { className: string }) {
           </article>
         ))}
       </div>
-      <FeatureGallery titles={compact.map(([, title]) => title)}>
-        {compact.map(([Icon, title, description]) => (
-          <article key={title}>
-            <Icon size={20} aria-hidden />
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </article>
-        ))}
-      </FeatureGallery>
+      <FeatureGallery />
+      <p className={s.support}><strong>Also built in:</strong> Daily QA with Discord and Airtable sync, plus Watchlist and view milestone holds.</p>
       <p className={s.trust}>{workspaceTrust}</p>
     </section>
   );
