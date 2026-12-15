@@ -682,3 +682,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Unified H2 sizes, including the final CTA. Changed the product panel titles to strong labels so they retain compact sizing. Lead contrast measures 11.89 to 1 on the base and 10.57 to 1 on the surface.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P2/`.
 - Continue with P3.
+
+## 2026-12-15 · P3
+
+- Centralized sample payouts, clip titles, statuses and creator identities. Confirmed Kai on Hook and Maya on Phone shoot in the workspace, story and connected previews.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/P3/`.
+- Continue with P4.

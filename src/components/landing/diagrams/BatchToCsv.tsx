@@ -1,25 +1,18 @@
-import { rows } from "../samplePayouts";
+import { payoutRows, status as labels, totals } from "../samplePayouts";
 import s from "../Features.module.css";
-
-const reasons = {
-  "@maya.ugc": "W-9 verified",
-  "@devon.ugc": "Missing W-9",
-  "@tessa.ugc": "Audit hold",
-  "@ari.ugc": "W-9 verified",
-} as const;
 
 export function BatchSummary() {
   return (
     <div className={s.summary}>
       <div className={s.totals}>
-        <span className={s.approved}>Ready <b>$2,140</b></span>
-        <span className={s.held}>Held <b>$1,490</b></span>
+        <span className={s.approved}>{labels.ready} <b>{totals.ready}</b></span>
+        <span className={s.held}>{labels.held} <b>{totals.held}</b></span>
       </div>
-      {rows.map(([creator, , status]) => creator in reasons && (
-        <div key={creator} className={s.line}>
-          <span>{creator}</span>
-          <span className={status === "Ready" ? s.approved : s.held}>{status}</span>
-          <span>{reasons[creator as keyof typeof reasons]}</span>
+      {payoutRows.map(({ handle, status, detail }) => (
+        <div key={handle} className={s.line}>
+          <span>{handle}</span>
+          <span className={status === labels.ready ? s.approved : s.held}>{status}</span>
+          <span>{status === labels.ready ? labels.verified : detail}</span>
         </div>
       ))}
     </div>

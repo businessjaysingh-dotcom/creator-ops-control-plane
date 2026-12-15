@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInView, useScroll } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, FileSpreadsheet, Files, Fingerprint, FolderLock, LockKeyhole, Link2, MessagesSquare, UserRound } from "lucide-react";
 import Image from "next/image";
+import { campaign, creator, hook, intro, payoutRows, portal, readyCount, renamed, status as labels, streak, totals } from "./samplePayouts";
 import { hookHash } from "./clipHashes";
 import DeviceFrame from "../DeviceFrame";
 import AmbientLayer from "./AmbientLayer";
@@ -20,8 +21,8 @@ const clutter = [
   [MessagesSquare, "Discord DMs", "where's my money?"],
   [FolderLock, "Drive", "Access requested"],
   [FileSpreadsheet, "Spreadsheet", "payouts_FINAL_v2"],
-  [UserRound, "@devon.ugc", "W-9 missing"],
-  [Files, "Duplicate files", "Hook.mp4 · Renamed.mp4"],
+  [UserRound, creator.devon, labels.missing],
+  [Files, "Duplicate files", hook.file + " · " + renamed],
 ] as const;
 
 function Scramble() {
@@ -51,8 +52,8 @@ function Intake() {
 }
 
 const sequence = [
-  ["Upload", "Hook.mp4 arrives. Cadence Ops fingerprints the video with SHA-256."],
-  ["Upload", "Renamed.mp4 has the same fingerprint. The repeat is blocked before review."],
+  ["Upload", hook.file + " arrives. Cadence Ops fingerprints the video with SHA-256."],
+  ["Upload", renamed + " has the same fingerprint. The repeat is blocked before review."],
   ["Daily QA", "Watch the hook and approve the clip or request a fix."],
   ["Daily QA", "The creator sees the new status in their portal."],
   ["W-9 check", "Missing paperwork and audit holds keep those lines out of the file."],
@@ -60,21 +61,14 @@ const sequence = [
   ["Friday CSV", "Export one row per ready creator for Wise or Dots."],
 ] as const;
 
-const payoutRows = [
-  ["@maya.ugc", "$1,240", "Ready"],
-  ["@devon.ugc", "Missing W-9", "Held"],
-  ["@tessa.ugc", "Audit hold", "Held"],
-  ["@ari.ugc", "$900", "Ready"],
-] as const;
-
 function PayoutRows({ onlyReady = false }: { onlyReady?: boolean }) {
   return (
     <ul className={s.payoutRows}>
-      {payoutRows.map(([creator, detail, status]) => onlyReady && status === "Held" ? null : (
-        <li key={creator}>
-          <strong>{creator}</strong>
+      {payoutRows.map(({ handle, detail, status }) => onlyReady && status === labels.held ? null : (
+        <li key={handle}>
+          <strong>{handle}</strong>
           <span>{detail}</span>
-          <span className={status === "Ready" ? s.ready : s.held}>{status}</span>
+          <span className={status === labels.ready ? s.ready : s.held}>{status}</span>
         </li>
       ))}
     </ul>
@@ -84,8 +78,8 @@ function PayoutRows({ onlyReady = false }: { onlyReady?: boolean }) {
 function Totals() {
   return (
     <dl className={s.totals}>
-      <div><dt className={s.ready}>Ready</dt><dd>$2,140</dd></div>
-      <div><dt className={s.held}>Held</dt><dd>$1,490</dd></div>
+      <div><dt className={s.ready}>{labels.ready}</dt><dd>{totals.ready}</dd></div>
+      <div><dt className={s.held}>{labels.held}</dt><dd>{totals.held}</dd></div>
     </dl>
   );
 }
@@ -103,7 +97,7 @@ function HookPoster({ alt = "" }: { alt?: string }) {
   const near = useInView(ref, { once: true, margin: "96px 0px" });
   return (
     <span ref={ref} className={s.poster}>
-      {near && <Image src="/demo/clips/hook.jpg" loading="lazy" unoptimized alt={alt} width={360} height={640} />}
+      {near && <Image src={hook.poster} loading="lazy" unoptimized alt={alt} width={360} height={640} />}
     </span>
   );
 }
@@ -113,24 +107,24 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
   if (step < 2) return (
     <div className={s.detail}>
       <strong className={s.title}>{step === 0 ? "Upload received" : "Duplicate blocked"}</strong>
-      {["Hook.mp4", "Renamed.mp4"].slice(0, step + 1).map((file, index) => (
+      {[hook.file, renamed].slice(0, step + 1).map((file, index) => (
         <div className={s.fingerprint} key={file}>
           <HookPoster />
           <div><strong>{file}</strong><code>SHA-256 <b>{hookHash}</b></code></div>
           {index === 1 ? <LockKeyhole size={20} aria-hidden /> : <Fingerprint size={22} aria-hidden />}
         </div>
       ))}
-      <span>{step === 0 ? "@maya.ugc · Q4 Launch" : "Same file. No second payout line."}</span>
+      <span>{step === 0 ? hook.handle + " · " + campaign : "Same file. No second payout line."}</span>
     </div>
   );
   if (step < 4) return (
     <div className={s.review}>
       <HookPoster alt="Creator recording the hook" />
       <div>
-        <span>@maya.ugc</span>
-        <strong className={s.title}>Hook.mp4</strong>
-        {step === 3 ? <strong className={s.ready}><Check size={16} aria-hidden />Approved</strong>
-          : fix ? <><span role="status">Fix requested</span><button onClick={() => setFix(false)}>Review again</button></>
+        <span>{hook.handle}</span>
+        <strong className={s.title}>{hook.file}</strong>
+        {step === 3 ? <strong className={s.ready}><Check size={16} aria-hidden />{labels.approved}</strong>
+          : fix ? <><span role="status">{labels.fix}</span><button onClick={() => setFix(false)}>Review again</button></>
           : <><button onClick={next}>Approve</button><button onClick={() => setFix(true)}>Request a fix</button></>}
       </div>
     </div>
@@ -140,7 +134,7 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
       <strong className={s.title}>{["Friday checks", "Friday payout file", "Export ready"][step - 4]}</strong>
       {step > 4 && <Totals />}
       <PayoutRows onlyReady={step > 4} />
-      {step === 5 && <span>2 ready lines · Held lines excluded</span>}
+      {step === 5 && <span>{readyCount} ready lines · Held lines excluded</span>}
       {step === 6 && <Formats />}
     </div>
   );
@@ -192,22 +186,22 @@ function CreatorPhone({ active }: { active: boolean }) {
         <div>
           <span className={s.phoneLabel}>Sample data</span>
           <strong>Creator portal</strong>
-          <span>@maya.ugc</span>
+          <span>{hook.handle}</span>
         </div>
         <dl className={s.earnings}>
-          <div><dt>Pending</dt><dd>$1,240</dd></div>
-          <div><dt>Paid</dt><dd>$1,500</dd></div>
+          <div><dt>Pending</dt><dd>{portal.pending}</dd></div>
+          <div><dt>{labels.paid}</dt><dd>{portal.paid}</dd></div>
         </dl>
         <div className={s.clips}>
-          <div>Hook.mp4
-            <span role="status" className={approved ? s.ready : undefined}>{approved ? "Approved" : "Pending QA"}</span>
+          <div>{hook.file}
+            <span role="status" className={approved ? s.ready : undefined}>{approved ? labels.approved : labels.pending}</span>
           </div>
-          <div>Intro.mp4 <span>Paid</span></div>
+          <div>{intro} <span>{labels.paid}</span></div>
         </div>
         <div className={s.streak}>
           <strong>Posting streak</strong>
-          <span>Day 14 of 21</span>
-          <div aria-hidden>{Array.from({ length: 21 }, (_, i) => <i key={i} data-filled={i < 14} />)}</div>
+          <span>Day {streak.day} of {streak.length}</span>
+          <div aria-hidden>{Array.from({ length: streak.length }, (_, i) => <i key={i} data-filled={i < streak.day} />)}</div>
         </div>
       </div>
     </DeviceFrame>

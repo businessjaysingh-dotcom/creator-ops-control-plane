@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animateMini as animate, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { DURATION_REVEAL, DURATION_UI, EASE_OUT } from "./motion";
-import { rows } from "./samplePayouts";
+import { campaign, codes, creator, heldCount, hook, packing, phone, readyCount, rows, status as labels, totals } from "./samplePayouts";
 import type { Decision } from "../SamplePlayer";
 import DeviceFrame from "../DeviceFrame";
 import SampleVideo from "./SampleVideo";
@@ -28,15 +28,15 @@ function sampleView(name: Alternate, decision: Decision): {
 } {
   switch (name) {
     case "Daily QA": {
-      const approved = decision === "Approved";
-      const pending = decision === "Needs review";
+      const approved = decision === labels.approved;
+      const pending = decision === labels.review;
       return {
         badge: "Review queue",
-        metrics: [["Needs review", pending ? 2 : 1], ["Approved", approved ? 2 : 1], ["Fix requested", decision === "Fix requested" ? 1 : 0]],
+        metrics: [[labels.review, pending ? 2 : 1], [labels.approved, approved ? 2 : 1], [labels.fix, decision === labels.fix ? 1 : 0]],
         items: [
-          ["Creator hook, take 2", "@maya.ugc · Q4 Launch", decision, Film, approved ? "success" : undefined],
-          ["Phone shoot", "@kai.creates · Q4 Launch", "Needs review", Film],
-          ["Packing demo", "@ari.ugc · Q4 Launch", "Approved", Film, "success"],
+          [hook.title, hook.handle + " · " + campaign, decision, Film, approved ? "success" : undefined],
+          [phone.title, phone.handle + " · " + campaign, labels.review, Film],
+          [packing.title, packing.handle + " · " + campaign, labels.approved, Film, "success"],
         ],
         note: pending ? "Review the hook to preview Discord and Airtable updates."
           : decision + " · Posted to Discord · Synced to Airtable",
@@ -45,12 +45,12 @@ function sampleView(name: Alternate, decision: Decision): {
     case "Watchlist":
       return {
         badge: "Live posts",
-        metrics: [["Awaiting post", 2], ["Missing", 1], ["Held for audit", 1]],
+        metrics: [["Awaiting post", 2], ["Missing", 1], [labels.auditHeld, 1]],
         items: [
-          ["@kai.creates", "Q4 Launch · Waiting for a link", "Approved to post", Clock3],
-          ["@devon.ugc", "Q4 Launch · Post unavailable", "Missing or private", Eye],
-          ["@tessa.ugc", "Q4 Launch · View milestone", "Held for audit", Layers, "warning"],
-          ["@ari.ugc", "Q4 Launch · Waiting for a link", "Approved to post", Clock3],
+          [phone.handle, campaign + " · Waiting for a link", labels.awaiting, Clock3],
+          [creator.devon, campaign + " · Post unavailable", labels.unavailable, Eye],
+          [creator.tessa, campaign + " · View milestone", labels.auditHeld, Layers, "warning"],
+          [creator.ari, campaign + " · Waiting for a link", labels.awaiting, Clock3],
         ],
         note: "View milestone bonuses stay on hold until the audit is complete.",
       };
@@ -58,23 +58,18 @@ function sampleView(name: Alternate, decision: Decision): {
       return {
         badge: "Spark Ads",
         metrics: [["Tracked", 4], ["Due in 7 days", 1], ["Expired", 0]],
-        items: [
-          ["Hook", "@maya.ugc · Q4 Launch", "Expires in 3 days", Clock3],
-          ["Phone shoot", "@kai.creates · Q4 Launch", "Expires in 9 days", CalendarDays],
-          ["Packing", "@ari.ugc · Q4 Launch", "Expires in 14 days", CalendarDays],
-          ["Launch teaser", "@tessa.ugc · Q4 Launch", "Expires in 21 days", CalendarDays],
-        ],
+        items: codes.map(({ title, handle, days }) => [title, handle + " · " + campaign, `Expires in ${days} days`, days <= 7 ? Clock3 : CalendarDays]),
         note: "Spark codes expiring within 7 days are flagged for review.",
       };
     case "Roster":
       return {
         badge: "Creators",
-        metrics: [["Creators", 4], ["W-9 verified", 3], ["Missing W-9", 1]],
+        metrics: [["Creators", 4], [labels.verified, 3], [labels.missing, 1]],
         items: [
-          ["@maya.ugc", "Q4 Launch · Wise", "W-9 verified", UserRound],
-          ["@devon.ugc", "Q4 Launch · Wise", "W-9 missing", UserRound],
-          ["@tessa.ugc", "Q4 Launch · Dots", "W-9 verified", UserRound],
-          ["@ari.ugc", "Q4 Launch · Dots", "W-9 verified", UserRound],
+          [hook.handle, campaign + " · Wise", labels.verified, UserRound],
+          [creator.devon, campaign + " · Wise", labels.missing, UserRound],
+          [creator.tessa, campaign + " · Dots", labels.verified, UserRound],
+          [creator.ari, campaign + " · Dots", labels.verified, UserRound],
         ],
         note: "Payouts wait for a verified W-9, even when clips are approved.",
       };
@@ -88,7 +83,7 @@ function SampleView({ name, icon: Icon, decision, onDecision }: {
   onDecision: (decision: Decision) => void;
 }) {
   const { badge, metrics, items, note } = sampleView(name, decision);
-  const synced = name === "Daily QA" && decision !== "Needs review";
+  const synced = name === "Daily QA" && decision !== labels.review;
   return (
     <div className={s.sampleView}>
       <div className={s.week}>
@@ -106,8 +101,8 @@ function SampleView({ name, icon: Icon, decision, onDecision }: {
             <span className={s.chip} data-tone={tone}>{status}</span>
             {name === "Daily QA" && index === 0 && (
               <div className={s.decisions} role="group" aria-label={title}>
-                <button type="button" aria-pressed={decision === "Approved"} onClick={() => onDecision("Approved")}>Approve</button>
-                <button type="button" aria-pressed={decision === "Fix requested"} onClick={() => onDecision("Fix requested")}>Request fix</button>
+                <button type="button" aria-pressed={decision === labels.approved} onClick={() => onDecision(labels.approved)}>Approve</button>
+                <button type="button" aria-pressed={decision === labels.fix} onClick={() => onDecision(labels.fix)}>Request fix</button>
               </div>
             )}
           </li>
@@ -220,11 +215,11 @@ export default function ProofStage() {
   const [view, setView] = useState(1);
   const [frozen, setFrozen] = useState<typeof step | null>(null);
   const [motion, setMotion] = useState<typeof import("motion/react").motion>();
-  const [decision, setDecision] = useState<Decision>("Needs review");
+  const [decision, setDecision] = useState<Decision>(labels.review);
   const panels = useRef<HTMLDivElement>(null);
   const previousView = useRef(view);
   const [current, ViewIcon] = sections[view];
-  const pending = decision === "Needs review" ? 2 : 1;
+  const pending = decision === labels.review ? 2 : 1;
   const Tab = motion?.button ?? "button";
   const friday = current === "Friday close";
 
@@ -300,13 +295,13 @@ export default function ProofStage() {
       </div>
       <div className={s.summary} data-active={active === "summary"}>
         <i aria-hidden className={s.highlight} />
-        <span><b>$2,140</b>Ready</span>
-        <span><b>$1,490</b>Held</span>
+        <span><b>{totals.ready}</b>{labels.ready}</span>
+        <span><b>{totals.held}</b>{labels.held}</span>
         <span><b>1</b>Duplicate blocked this week</span>
         {control("summary", "Inspect payout summary")}
       </div>
       <ul className={s.rows}>
-        {rows.map(([handle, item, status, reason], index) => {
+        {rows.map(({ handle, item, status, reason }, index) => {
           const Icon = icons[status];
           const proof = index === 1 ? "w9" : index === 2 ? "audit" : null;
           return (
@@ -323,7 +318,7 @@ export default function ProofStage() {
       </ul>
       <div className={s.fileStrip}>
         <FileSpreadsheet size={15} aria-hidden />
-        <span>Wise.csv / Dots.csv · 2 ready ($2,140) · 3 held</span>
+        <span>Wise.csv / Dots.csv · {readyCount} ready ({totals.ready}) · {heldCount} held</span>
       </div>
       <div id="proof-inspector" ref={inspector} className={s.inspector} role="status">
         <Info size={16} aria-hidden />
@@ -382,11 +377,11 @@ export default function ProofStage() {
                 <SampleVideo ref={video} loop preload="none" failed={failed} onFailure={() => setFailed(true)} />
               </DeviceFrame>
               <figcaption>
-                <strong>Creator hook, take 2</strong>
+                <strong>{hook.title}</strong>
                 <span className={s.linkBadge}>
-                  @maya.ugc · {current === "Daily QA" && decision !== "Approved"
+                  {hook.handle} · {current === "Daily QA" && decision !== labels.approved
                     ? decision
-                    : <><span>Approved</span><ArrowRight size={13} aria-hidden />Friday CSV</>}
+                    : <><span>{labels.approved}</span><ArrowRight size={13} aria-hidden />Friday CSV</>}
                 </span>
               </figcaption>
             </figure>
