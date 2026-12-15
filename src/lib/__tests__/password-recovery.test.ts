@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from "vitest";
+import { callbackDestination, passwordError } from "../password-recovery";
+import { GET } from "@/app/auth/callback/route";
+
+const exchange = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/session", () => ({
+  serverClient: async () => ({ auth: { exchangeCodeForSession: exchange } }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (target: string) => { throw new Error(target); },
+}));
+
+describe("recovery redirect", () => {
+  it("allows the exact recovery path", () => {
+    expect(callbackDestination("/auth/update-password")).toBe("/auth/update-password");
+  });
+
+  it.each([null, "", "//evil.com", "https://evil.com", "/portal", "/auth/update-password/",
+    "/auth/update-password?next=//evil.com", "/auth/update-password#fragment", "/AUTH/update-password",
+  ])("defaults to the workspace for %s", (target) => {
+    expect(callbackDestination(target)).toBe("/app");
+  });
+
+  const callback = (query: string) => GET(new Request("https://example.org/auth/callback?" + query));
+  it.each([
+    ["code=ok&next=%2Fauth%2Fupdate-password", "/auth/update-password"],
+    ["code=ok&next=%2F%2Fevil.com", "/app"],
+    ["code=ok&next=/auth/update-password&next=/portal", "/app"],
+    ["code=ok", "/app"],
+  ])("exchanges the code before redirecting for %s", async (query, target) => {
+    exchange.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    await expect(callback(query)).rejects.toThrow(new Error(target));
+    expect(exchange).toHaveBeenCalledWith("ok");
+  });
+
+  it("returns to login for missing, expired or failed codes", async () => {
+    exchange.mockClear();
+    await expect(callback("next=/auth/update-password")).rejects.toThrow(new Error("/login"));
+    expect(exchange).not.toHaveBeenCalled();
+    exchange.mockResolvedValueOnce({ data: { session: null }, error: { message: "expired" } });
+    await expect(callback("code=expired&next=/auth/update-password")).rejects.toThrow(new Error("/login"));
+    exchange.mockRejectedValueOnce(new Error("offline"));
+    await expect(callback("code=offline")).rejects.toThrow(new Error("/login"));
+  });
+});
+
+describe("new password", () => {
+  it("requires at least eight characters", () => {
+    expect(passwordError("short", "short")).toMatch(/8 characters/);
+    expect(passwordError("abcdefgh", "abcdefgh")).toBeNull();
+  });
+  it("requires an exact match, including whitespace", () => {
+    expect(passwordError("abcdefgh", "abcdefgh ")).toMatch(/match/);
+    expect(passwordError("abcdefgh", "")).toMatch(/match/);
+  });
+});
