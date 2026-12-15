@@ -9,7 +9,7 @@ import DeviceFrame from "../DeviceFrame";
 import SampleVideo from "./SampleVideo";
 import useRecordingMode from "./useRecordingMode";
 import Image from "next/image";
-import { CalendarDays, Check, Clock3, Eye, Film, Info, Layers, Sparkles, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, Check, ChevronRight, Clock3, Download, Eye, Film, Info, Layers, Sparkles, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import s from "./ProofStage.module.css";
 
 const sections = [
@@ -311,7 +311,7 @@ export default function ProofStage() {
           return (
             <li key={handle} className={s.row} data-active={!!proof && active === proof}>
               {proof && <i aria-hidden className={s.highlight} />}
-              {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={720} height={1280} unoptimized />}
+              {index === 0 && <Image className={s.thumb} src="/demo/sample.jpg" alt="" width={360} height={640} unoptimized />}
               <span><strong>{handle}</strong> · {item}</span>
               <span className={s.chip} data-status={status}><Icon size={13} aria-hidden />{status}</span>
               <span className={s.reason}>{reason}</span>
@@ -333,8 +333,18 @@ export default function ProofStage() {
       {guides && <div aria-hidden="true" data-safe-guides />}
       <div className={s.sticky}>
         <section ref={stage} className={s.stage} aria-labelledby="sample-label">
-          <p className={s.label} id="sample-label">Sample data</p>
           <div className={s.window}>
+            <div className={s.chrome}>
+              <span className={s.workspace}><Building2 size={15} aria-hidden />Sample Agency</span>
+              <span className={s.route}><ChevronRight size={15} aria-hidden />{current}</span>
+              <span className={s.label} id="sample-label">Sample data</span>
+              <span className={s.export}><Download size={14} aria-hidden />Export CSV</span>
+            </div>
+            <ol className={s.flow} aria-label="Clip to payout">
+              <li>1. Clip uploaded</li>
+              <li><ArrowRight size={15} aria-hidden />2. Approved in Daily QA</li>
+              <li><ArrowRight size={15} aria-hidden />3. Ready in Friday CSV</li>
+            </ol>
             <div className={s.sidebar} role="tablist" aria-orientation="vertical" aria-label="Workspace views">
               {sections.map(([title, Icon], index) => (
                 <Tab key={title} type="button" role="tab" id={`workspace-tab-${index}`}

@@ -622,3 +622,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added five-second ambient clips from Mixkit 41272 and 41273 to the hero, Statement and final CTA only. Verified the offscreen videos stayed unloaded and reduced motion fetched only posters. The initial mobile audit identified a late poster as LCP. Small HTML posters restored a 1.1s mobile LCP.
 - 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D2/`.
 - Continue with D3.
+
+## 2026-12-15 · D3
+
+- Added workspace chrome, current route, Sample data and Export CSV badges, and a three-step desktop flow. Tightened desktop hero spacing so two complete payout rows fit at 1440x900. Checked all five tabs, both sample decisions and keyboard navigation. The compact layout retains the agency and sample labels below 960px.
+- 79/79 tests and production build passed. Lighthouse desktop and mobile 100/100/100/100, CLS 0. Playwright scroll shift sums 0 at 1440 and 390. Captures and reports in `screenshots-landing/D3/`.
+- Continue with D4.
