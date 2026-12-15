@@ -11,6 +11,7 @@ import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
 import Statement from "@/components/landing/Statement";
 import FinalBatchPreview from "@/components/landing/FinalBatchPreview";
+import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -101,6 +102,7 @@ export default function LandingPage() {
           <p className={s.setup}>Sample data loads in one click.</p>
         </div>
         <div id="proof-stage-slot"><ProofStage /></div>
+        <MotionStory />
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
           <p id="tools-label">Works with Cloudflare R2, Discord, Airtable, Wise and Dots</p>
           <ul aria-hidden="true">
