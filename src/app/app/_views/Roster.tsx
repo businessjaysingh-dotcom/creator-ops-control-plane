@@ -5,21 +5,12 @@ import { workspace } from "@/lib/session";
 import { intakePath } from "@/lib/intake";
 import { orgConnections } from "@/lib/org-connections";
 import { readPages } from "@/lib/read-pages";
-import { missingTargetColumns, rosterRows, type Creator, type Campaign } from "@/lib/roster";
+import { missingTargetColumns, rosterRows, weekStart, type Creator, type Campaign } from "@/lib/roster";
 import RosterWorkspace from "./RosterWorkspace";
 
 export default async function Roster() {
   const { db, orgId } = await workspace();
-  const monday = new Date();
-  monday.setUTCHours(0, 0, 0, 0);
-  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-  const start = monday.toISOString();
-  const end = new Date(monday.getTime() + 7 * 86400000).toISOString();
-  const weekly = (status: "approved" | "pending_qa", field: "submitted_at" | "reviewed_at") =>
-    readPages((a, b) => db.from("video_submissions")
-      .select("creator_id,qa_status", { count: "exact" }).eq("org_id", orgId)
-      .eq("qa_status", status).gte(field, start).lt(field, end).order("id").range(a, b));
-
+  const now = new Date();
   const profiles = (targets: boolean) => Promise.all([
     readPages<Creator>((a, b) => {
       const table = db.from("creators");
@@ -45,14 +36,17 @@ export default async function Roster() {
         campaigns.map(row => ({ ...row, weekly_clip_target: 0 })),
       ] as const;
     }),
-    weekly("approved", "reviewed_at"), weekly("pending_qa", "submitted_at"),
+    readPages((a, b) => db.from("video_submissions")
+      .select("creator_id,campaign_id,qa_status,submitted_at,reviewed_at,live_post_url", { count: "exact" })
+      .eq("org_id", orgId).gte("submitted_at", weekStart(now).toISOString()).lte("submitted_at", now.toISOString())
+      .order("submitted_at", { ascending: false }).order("id").range(a, b)),
     readPages((a, b) => db.from("ledger_entries")
       .select("creator_id,amount_cents,status", { count: "exact" })
       .eq("org_id", orgId).neq("status", "paid").order("id").range(a, b)),
     orgConnections(),
   ]).catch(() => null);
   if (!results) return <p role="alert" className="cr-card p-5">The roster could not be loaded in full. Refresh to try again.</p>;
-  const [[creators, campaigns], approved, pending, ledger, tools] = results;
+  const [[creators, campaigns], clips, ledger, tools] = results;
   return (
     <div className="roster">
       <div className="roster-tools">
@@ -68,7 +62,7 @@ export default async function Roster() {
         </Link>
         <CopyIntakeLinkBar intakePath={intakePath(orgId)} compact />
       </div>
-      <RosterWorkspace creators={rosterRows(creators, [...approved, ...pending], ledger)} campaigns={campaigns} />
+      <RosterWorkspace creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
     </div>
   );
 }

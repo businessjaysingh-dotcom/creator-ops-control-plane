@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ListFilter, Plus, Search, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDownRight, ExternalLink, ListFilter, Plus, Search, Upload } from "lucide-react";
 import RecordEditor from "@/components/RecordEditor";
-import { dollars, rosterRows, type Creator, type RosterRow, type Campaign } from "@/lib/roster";
+import { dollars, filterRoster, rosterFilters, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
 import { toggleW9 } from "../roster-actions";
 import CreatorImport from "./CreatorImport";
 
-const filters = ["All", "Ready to pay", "Held", "Portal active"] as const;
 const rails = { wise: "Wise", dots: "Dots", paypal: "PayPal", trolley: "Trolley" };
 type Editor = { kind: "creator"; record?: RosterRow } | { kind: "campaign"; record?: Campaign };
 const muted = "text-xs text-[var(--text-2)]";
@@ -54,7 +53,7 @@ export function RosterToast({ notice, dismiss, restore }: {
 
 export default function RosterWorkspace({ creators: initialCreators, campaigns: initialCampaigns }: { creators: RosterRow[]; campaigns: Campaign[] }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<typeof filters[number]>("All");
+  const [filter, setFilter] = useState<RosterFilter>("All");
   const [editor, setEditor] = useState<(Editor & { animate: boolean }) | null>(null);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -75,12 +74,9 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
   }, []);
   useEffect(() => setCreators(initialCreators), [initialCreators]);
   useEffect(() => setCampaigns(initialCampaigns), [initialCampaigns]);
-  const search = query.toLowerCase().trim();
-  const visible = creators.filter(row => {
-    const ready = row.w9_status === "verified";
-    const matches = { All: true, "Ready to pay": ready, Held: !ready, "Portal active": row.portal };
-    return matches[filter] && [row.handle, row.display_name, row.email].some(value => (value ?? "").toLowerCase().includes(search));
-  });
+  const paced = useMemo(() => withPacing(creators, campaigns), [creators, campaigns]);
+  const behind = paced.filter(row => row.behindPace).length;
+  const visible = filterRoster(paced, filter, query);
   function close(message?: string, saved?: Creator | Campaign | Creator[]) {
     setEditor(null);
     setImporting(false);
@@ -95,9 +91,9 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
     const records = Array.isArray(saved) ? saved : [saved];
     setCreators(rows => {
       const byId = new Map(rows.map(row => [row.id, row]));
-      for (const row of rosterRows(records, [], [])) {
-        const old = byId.get(row.id);
-        byId.set(row.id, old ? { ...old, ...row, approved: old.approved, pending: old.pending, unpaid: old.unpaid, held: old.held } : row);
+      for (const record of records) {
+        const old = byId.get(record.id);
+        byId.set(record.id, old ? { ...old, ...record, portal: !!record.email } : rosterRows([record], [], [])[0]);
       }
       return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name));
     });
@@ -127,11 +123,19 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
             <input className="cr-input w-full" type="search" name="creators" autoComplete="off" spellCheck={false}
               aria-label="Search creators" placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} />
           </label>
+          {behind > 0 && (
+            <button type="button" className="roster-pace cr-press" aria-pressed={filter === "Behind pace"}
+              onClick={() => { setQuery(""); setFilter(filter === "Behind pace" ? "All" : "Behind pace"); }}>
+              <span><ArrowDownRight size={15} aria-hidden />{behind} behind pace</span>
+            </button>
+          )}
           <label className="roster-filter">
             <ListFilter size={16} aria-hidden />
             <select className="cr-input" name="filter" aria-label="Creator filters" value={filter}
               onChange={event => setFilter(event.target.value as typeof filter)}>
-              {filters.map(value => <option key={value} value={value}>{value === "All" ? "All creators" : value}</option>)}
+              {rosterFilters.map(value => <option key={value} value={value}>
+                {value === "All" ? "All creators" : value === "Behind pace" ? `Behind pace (${behind})` : value}
+              </option>)}
             </select>
           </label>
           <button className="cr-btn-secondary" aria-expanded={importing} disabled={importing} onClick={() => setImporting(true)}>
@@ -143,15 +147,19 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
         </div>
         {importing && <CreatorImport handles={new Set(creators.map(row => row.handle))} onClose={close} />}
         {filter !== "All" && <p className={muted + " pb-3"}>
-          {filter === "Portal active" ? "A portal email is set. Access requires a confirmed account with that email." :
+          {filter === "Behind pace" ? "These creators have fewer approved clips than their weekly target." :
+            filter === "Portal active" ? "A portal email is set. Access requires a confirmed account with that email." :
             filter === "Held" ? "Paperwork is missing or pending review." : "W-9 verified. Individual earnings can still have audit holds."}
         </p>}
+        <p className="sr-only" role="status" aria-live="polite">
+          {visible.length} {visible.length === 1 ? "creator" : "creators"} shown. {behind} behind pace this week.
+        </p>
         <table className="roster-list" aria-label="Creator roster in USD">
           <thead className="hidden lg:grid">
             <tr>
               <th scope="col">Creator <span className="ml-1 text-[var(--text-muted)]">{visible.length}</span></th>
               <th scope="col">Pays via</th>
-              <th scope="col">This week</th>
+              <th scope="col">Clips this week</th>
               <th scope="col">Unpaid</th>
               <th scope="col">W-9</th>
               <th scope="col">Portal email</th>
@@ -176,9 +184,26 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                   </th>
                   <td><span className="roster-label">Pays via</span>{rails[row.payout_rail]}</td>
                   <td className="roster-week">
-                    <span className="roster-label">This week</span>
-                    <p>{row.approved} approved</p>
-                    <p>{row.pending} pending</p>
+                    <span className="roster-label">Clips this week</span>
+                    <p className="flex items-center gap-1 tabular-nums">
+                      {row.weeklyTarget > 0 ? (
+                        <>
+                          <span aria-hidden="true">{row.approved} / {row.weeklyTarget}</span>
+                          <span className="sr-only">{row.approved} approved out of {row.weeklyTarget}</span>
+                          {row.behindPace && <>
+                            <ArrowDownRight aria-hidden size={15} className="text-[#7B8CFF]" />
+                            <span className="sr-only">Behind pace</span>
+                          </>}
+                        </>
+                      ) : `${row.approved} approved`}
+                    </p>
+                    {row.pending > 0 && <p>{row.pending} pending</p>}
+                    {row.livePost && (
+                      <a className="roster-post" href={row.livePost} target="_blank" rel="noopener noreferrer"
+                        aria-label={`Live post by ${row.handle} (opens in a new tab)`}>
+                        Live post <ExternalLink size={13} aria-hidden />
+                      </a>
+                    )}
                   </td>
                   <td className="roster-unpaid">
                     <span className="roster-label">Unpaid</span>
@@ -211,7 +236,10 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
           </tbody>
         </table>
         {!visible.length && <p className="py-5 text-sm text-[var(--text-2)]">{creators.length ? "No creators match these filters." : "Add a creator or import a CSV to start your roster."}</p>}
-        <p className={muted + " py-4"}>This week starts Monday. Unpaid totals include held lines.</p>
+        <div className={muted + " space-y-1 py-4"}>
+          <p>Clips count toward targets when uploaded and approved in Cadence this week.</p>
+          <p>This week starts Monday. Unpaid totals include held lines.</p>
+        </div>
       </section>
       <section id="campaigns" className="mt-6 scroll-mt-32">
         <div className="flex flex-wrap items-center justify-between gap-2 py-3">

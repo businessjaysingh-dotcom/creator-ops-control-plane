@@ -827,3 +827,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Roster is the only campaign editor. Client Margin and conflicting payout rates link to its campaigns section. Removed the duplicate Connections editor and obsolete save action. Delivery logs are unchanged.
 - Campaigns support 0 to 50 clips per week. Creators can inherit an agency campaign target, set an override or opt out with 0. The server checks the selected campaign against the agency and owner. Older schemas can still load the Roster and save ordinary edits. Target changes fail visibly until 010 is available.
 - 234 tests and the production build passed. Isolated PostgreSQL verified migration 010, bounds, nullable overrides, deletion and RLS. No live migration was run. Next step is Roster pacing.
+
+## 2026-12-16 · Roster pacing
+
+- Clips this week counts Cadence submissions uploaded and approved since Monday UTC. Pending clips are separate. Targets resolve from a creator override, assigned campaign, latest linked campaign this week, then sole campaign or zero. The Behind pace filter and count reflect saved edits immediately.
+- Live post appears only for a valid HTTPS live_post_url from this week. The portal currently saves analytics_proof_url separately. No social tracking or proof conversion was added.
+- 251 tests, the production build and standalone TypeScript passed. Playwright with local fixtures verified the campaign deep link, counts, filtered rows, editor saves, W-9 Undo, read-only margin reporting and Connections at 390, 1024, 1280 and 1440 px with zero horizontal overflow. Screenshots are local in screenshots-app/B4-pacing/. WebKit still logs its report-only CSP warning.
+- Next step is Jay or Finley’s approval for live migration 010_weekly_clip_targets.sql. It has only run in isolated PostgreSQL. Stopped here.

@@ -38,20 +38,74 @@ export function dollars(cents: number) {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
+export function weekStart(now: Date) {
+  const monday = new Date(now);
+  monday.setUTCHours(0, 0, 0, 0);
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  return monday;
+}
+
+export function livePostUrl(value: string | null | undefined) {
+  if (!value || !/^https:\/\/[^/?#]/i.test(value) || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+type WeeklyClip = {
+  creator_id: string | null; qa_status: string; campaign_id: string | null;
+  submitted_at: string; reviewed_at: string | null; live_post_url: string | null;
+};
+
+type Activity = Creator & {
+  approved: number; pending: number; unpaid: number; held: number; portal: boolean;
+  weeklyCampaignId: string | null; livePost: string | null;
+};
+
+// Also runs after a local save, so a changed campaign updates every inheriting creator.
+export function withPacing(rows: Activity[], campaigns: Campaign[]) {
+  const targets = new Map(campaigns.map(c => [c.id, c.weekly_clip_target ?? 0]));
+  const soleTarget = campaigns.length === 1 ? campaigns[0].weekly_clip_target : 0;
+  return rows.map(row => {
+    const weeklyTarget = row.weekly_clip_target ?? targets.get(row.default_campaign_id ?? "")
+      ?? targets.get(row.weeklyCampaignId ?? "") ?? soleTarget ?? 0;
+    return { ...row, weeklyTarget, behindPace: weeklyTarget > 0 && row.approved < weeklyTarget };
+  });
+}
+
 export function rosterRows(
   creators: Creator[],
-  clips: { creator_id: string | null; qa_status: string }[],
+  clips: WeeklyClip[],
   ledger: { creator_id: string; status: string; amount_cents: number }[],
+  campaigns: Campaign[] = [],
+  now = new Date(),
 ) {
-  const rows = creators.map(creator => ({
+  const rows: Activity[] = creators.map(creator => ({
+    weeklyCampaignId: null, livePost: null,
     ...creator, approved: 0, pending: 0, unpaid: 0, held: 0,
     portal: creatorFields.shape.email.safeParse(creator.email).success,
   }));
   const byId = new Map(rows.map(row => [row.id, row]));
-  for (const clip of clips) {
+  const start = weekStart(now).getTime();
+  const campaignsById = new Set(campaigns.map(c => c.id));
+  const weekly = clips.filter(clip => {
+    const uploaded = Date.parse(clip.submitted_at);
+    return uploaded >= start && uploaded <= now.getTime();
+  }).sort((a, b) => Date.parse(b.submitted_at) - Date.parse(a.submitted_at));
+  for (const clip of weekly) {
     const row = byId.get(clip.creator_id ?? "");
     if (!row) continue;
-    if (clip.qa_status === "approved") row.approved++;
+    if (!row.weeklyCampaignId && clip.campaign_id && campaignsById.has(clip.campaign_id)) {
+      row.weeklyCampaignId = clip.campaign_id;
+    }
+    row.livePost ??= livePostUrl(clip.live_post_url);
+    if (clip.qa_status === "approved" && clip.reviewed_at) {
+      const reviewed = Date.parse(clip.reviewed_at);
+      if (reviewed >= start && reviewed <= now.getTime()) row.approved++;
+    }
     if (clip.qa_status === "pending_qa") row.pending++;
   }
   for (const entry of ledger) {
@@ -60,7 +114,21 @@ export function rosterRows(
     row.unpaid += entry.amount_cents;
     if (entry.status === "missing_w9" || entry.status === "hold_for_audit") row.held += entry.amount_cents;
   }
-  return rows;
+  return withPacing(rows, campaigns);
 }
 
 export type RosterRow = ReturnType<typeof rosterRows>[number];
+
+export const rosterFilters = ["All", "Ready to pay", "Held", "Portal active", "Behind pace"] as const;
+export type RosterFilter = typeof rosterFilters[number];
+
+export function filterRoster(rows: RosterRow[], filter: RosterFilter, query: string) {
+  const search = query.trim().toLowerCase();
+  return rows.filter(row => {
+    const ready = row.w9_status === "verified";
+    const matches = { All: true, "Ready to pay": ready, Held: !ready,
+      "Portal active": row.portal, "Behind pace": row.behindPace };
+    return matches[filter] && [row.handle, row.display_name, row.email].some(value =>
+      (value ?? "").toLowerCase().includes(search));
+  });
+}

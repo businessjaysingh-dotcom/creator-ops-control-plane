@@ -144,9 +144,12 @@ it.each([{ id: "bad" }, { next: "pending" }, { next: "missing" }, { org_id: "oth
   expect(db.update).not.toHaveBeenCalled();
 });
 it("keeps unpaid and held balances distinct and ignores unrelated rows", () => {
+  const now = new Date();
+  const clip = { submitted_at: now.toISOString(), reviewed_at: now.toISOString(), campaign_id: null, live_post_url: null };
   const rows = rosterRows([{ ...creator, id, payout_rail: "wise", w9_status: "verified" }],
-    [{ creator_id: id, qa_status: "approved" }, { creator_id: id, qa_status: "pending_qa" }, { creator_id: null, qa_status: "approved" }],
-    ["paid","approved","ready","hold_for_audit","missing_w9"].map(status => ({ creator_id: id, status, amount_cents: 250 })));
+    [{ ...clip, creator_id: id, qa_status: "approved" }, { ...clip, creator_id: id, qa_status: "pending_qa" },
+      { ...clip, creator_id: null, qa_status: "approved" }],
+    ["paid","approved","ready","hold_for_audit","missing_w9"].map(status => ({ creator_id: id, status, amount_cents: 250 })), [], now);
   expect(rows[0]).toMatchObject({ portal: true, approved: 1, pending: 1, unpaid: 1000, held: 500 });
 });
 it("reads capped pages and refuses partial totals", async () => {

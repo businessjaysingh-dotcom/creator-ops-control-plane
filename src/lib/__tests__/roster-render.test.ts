@@ -11,14 +11,16 @@ vi.mock("@/app/app/roster-actions", () => ({
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
 
+const now = new Date();
 const creators = rosterRows(
   (["verified", "missing", "pending"] as const).map((w9_status, i) => ({
     id: String(i), handle: "@kai" + i, display_name: "Kai Lee",
     email: i ? "" : "kai@example.org", w9_status, payout_rail: "wise" as const,
   })),
-  [{ creator_id: "0", qa_status: "approved" }],
+  [{ creator_id: "0", qa_status: "approved", submitted_at: now.toISOString(), reviewed_at: now.toISOString(),
+    campaign_id: null, live_post_url: null }],
   [{ creator_id: "0", status: "hold_for_audit", amount_cents: 1200 },
-    { creator_id: "0", status: "paid", amount_cents: 3000 }],
+    { creator_id: "0", status: "paid", amount_cents: 3000 }], [], now,
 );
 
 function render(rows = creators) {
@@ -27,7 +29,7 @@ function render(rows = creators) {
 
 it("leads with the creator, labels balances and shows each W-9 state once per person", () => {
   const html = render();
-  expect(html).toMatch(/<thead.*Creator.*Pays via.*This week.*Unpaid.*W-9.*Portal email.*<\/thead>/);
+  expect(html).toMatch(/<thead.*Creator.*Pays via.*Clips this week.*Unpaid.*W-9.*Portal email.*<\/thead>/);
   expect(html.match(/scope="row"/g)).toHaveLength(3);
   expect(html.match(/class="roster-paperwork"/g)).toHaveLength(3);
   expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*Mark missing.*Portal email saved.*kai@example.org.*Edit @kai0/);
