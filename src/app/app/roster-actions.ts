@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { creatorFields, w9Change } from "@/lib/roster";
+import { previewCreators, csvLimit } from "@/lib/creator-csv";
 import { workspace } from "@/lib/session";
 
 const cents = z
@@ -12,21 +14,9 @@ const cents = z
 const id = z.string().uuid().optional();
 
 const schema = z.discriminatedUnion("kind", [
-  z
-    .object({
-      kind: z.literal("creator"),
-      id,
-      handle: z
-        .string()
-        .trim()
-        .regex(/^@?[^@\s]{1,79}$/, "Enter a handle without spaces.")
-        .transform((h) => "@" + h.replace(/^@/, "").toLowerCase()),
-      display_name: z.string().trim().min(1).max(120),
-      email: z.string().trim().email().max(254).toLowerCase(),
-      payout_rail: z.enum(["wise", "dots", "paypal", "trolley"]).optional(),
-      w9_status: z.enum(["missing", "pending", "verified"]),
-    })
-    .strict(),
+  creatorFields.extend({
+    kind: z.literal("creator"), id, payout_rail: creatorFields.shape.payout_rail.optional(),
+  }).strict(),
   z
     .object({
       kind: z.literal("campaign"),
@@ -71,14 +61,44 @@ export async function saveRecord(
           ? "That handle is already in this agency."
           : "Could not save this record. Refresh and try again.",
     };
-  revalidatePath("/app");
+  revalidatePath("/app", "layout");
   revalidatePath("/portal");
   return {
     ok: true,
+    saved: { ...values, id: data.id },
     message: id
       ? "Changes saved."
       : kind === "creator"
         ? "Creator added."
         : "Campaign added.",
   };
+}
+
+export async function toggleW9(input: unknown) {
+  const { db, orgId, user } = await workspace();
+  const change = w9Change.safeParse(input);
+  if (!change.success) return { ok: false, message: "Invalid W-9 change." };
+  const { id, previous, next } = change.data;
+  const { data, error } = await db.from("creators").update({ w9_status: next })
+    .eq("org_id", orgId).eq("owner_user_id", user.id).eq("id", id)
+    .eq("w9_status", previous).select("id").single();
+  if (error || !data) return { ok: false, message: "Could not confirm this change. Refresh the roster." };
+  revalidatePath("/app");
+  revalidatePath("/portal");
+  return { ok: true, message: next === "verified" ? "W-9 verified." : "W-9 marked missing." };
+}
+
+export async function importCreators(csv: string) {
+  const { db, orgId, user } = await workspace();
+  const rows = previewCreators(csv);
+  if (!rows.length || rows.length > csvLimit || rows.some(row => !row.creator || row.errors.length)) {
+    return { ok: false, message: "Fix the highlighted rows before importing." };
+  }
+  const values = rows.map(row => ({ ...row.creator, org_id: orgId, owner_user_id: user.id }));
+  const { data, error } = await db.from("creators").upsert(values, { onConflict: "org_id,handle" })
+    .select("id,display_name,handle,email,w9_status,payout_rail");
+  if (error) return { ok: false, message: "Import failed. Check your file and try again." };
+  revalidatePath("/app", "layout");
+  revalidatePath("/portal");
+  return { ok: true, saved: data, message: `Imported ${values.length} creator${values.length === 1 ? "" : "s"}.` };
 }

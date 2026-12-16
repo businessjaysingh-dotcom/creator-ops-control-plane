@@ -1,5 +1,8 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { saveRecord } from "@/app/app/roster-actions";
+import { columns, previewCreators } from "../creator-csv";
+import { rosterRows } from "../roster";
+import { readPages } from "../read-pages";
+import { importCreators, toggleW9, saveRecord } from "@/app/app/roster-actions";
 const { workspace } = vi.hoisted(() => ({ workspace: vi.fn() }));
 vi.mock("../session", () => ({ workspace }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -20,6 +23,7 @@ const campaign = {
 const id = "1129bffd-24fc-45df-9c66-41c6666cb35e";
 const db = {
   from: vi.fn().mockReturnThis(),
+  upsert: vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ error: null, data: [] }) }),
   insert: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(),
   eq: vi.fn().mockReturnThis(),
@@ -91,4 +95,62 @@ describe("authenticated agency record actions", () => {
     expect((await save(fields)).ok).toBe(false);
     expect(db.from).not.toHaveBeenCalled();
   });
+});
+
+const csv = 'Kai,"Lee, ""Kai""",KAI@EXAMPLE.COM,Wise,verified';
+describe("creator imports", () => {
+  it("handles headers, quoting, escaped quotes, case and line endings", () => {
+    const rows = previewCreators("\uFEFF" + columns.join(",") + "\r\n" + csv + "\r\n");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ line: 2, errors: [], creator: {
+      handle: "@kai", display_name: 'Lee, "Kai"', email: "kai@example.com",
+      payout_rail: "wise", w9_status: "verified",
+    } });
+  });
+  it.each([
+    ["kai,Kai,invalid,wise,pending", /email/i],
+    ["kai,Kai,kai@example.org,bank,verified", /Wise or Dots/],
+    ["kai,Kai,kai@example.org,dots,yes", /verified/],
+    ['kai,"Kai', /quoted/], ["kai,short", /columns/],
+  ] as const)("reports row errors and rejects the entire import for %s", async (bad, pattern) => {
+    const source = csv + "\n" + bad;
+    expect(previewCreators(source)[1].errors.join(" ")).toMatch(pattern);
+    expect((await importCreators(source)).ok).toBe(false);
+    expect(db.upsert).not.toHaveBeenCalled();
+  });
+  it("rejects duplicate normalized handles", () => {
+    expect(previewCreators(csv + "\n@KAI,Kai,k@x.org,dots,missing")[1].errors[0]).toContain("line 1");
+  });
+  it("enforces the server cap and scopes every row in one upsert", async () => {
+    const source = Array.from({ length: 200 }, (_, i) => `user${i},Name,user${i}@example.org,dots,pending`).join("\n");
+    expect((await importCreators(source + "\n" + csv)).ok).toBe(false);
+    expect(db.upsert).not.toHaveBeenCalled();
+    expect((await importCreators(source)).ok).toBe(true);
+    expect(db.upsert).toHaveBeenCalledTimes(1);
+    const [rows, options] = db.upsert.mock.calls[0];
+    expect(options).toEqual({ onConflict: "org_id,handle" });
+    expect(rows).toHaveLength(200);
+    for (const row of rows) expect(row).toMatchObject({ owner_user_id: "owner", org_id: "agency" });
+  });
+});
+
+it.each([["verified", "missing"], ["pending", "verified"], ["missing", "verified"]])("guards %s to %s by owner, org and current status", async (previous, next) => {
+  expect((await toggleW9({ id, previous, next })).ok).toBe(true);
+  expect(db.update).toHaveBeenCalledWith({ w9_status: next });
+  expect(db.eq.mock.calls).toEqual([["org_id", "agency"], ["owner_user_id", "owner"], ["id", id], ["w9_status", previous]]);
+});
+it.each([{ id: "bad" }, { next: "pending" }, { next: "missing" }, { org_id: "other" }])("refuses invalid W-9 input %o", async change => {
+  expect((await toggleW9({ id, previous: "missing", next: "verified", ...change })).ok).toBe(false);
+  expect(db.update).not.toHaveBeenCalled();
+});
+it("keeps unpaid and held balances distinct and ignores unrelated rows", () => {
+  const rows = rosterRows([{ ...creator, id, payout_rail: "wise", w9_status: "verified" }],
+    [{ creator_id: id, qa_status: "approved" }, { creator_id: id, qa_status: "pending_qa" }, { creator_id: null, qa_status: "approved" }],
+    ["paid","approved","ready","hold_for_audit","missing_w9"].map(status => ({ creator_id: id, status, amount_cents: 250 })));
+  expect(rows[0]).toMatchObject({ portal: true, approved: 1, pending: 1, unpaid: 1000, held: 500 });
+});
+it("reads capped pages and refuses partial totals", async () => {
+  const rows = await readPages(async offset => ({ data: [offset], count: 3, error: null }));
+  expect(rows).toEqual([0, 1, 2]);
+  await expect(readPages(async () => ({ data: [], count: 2, error: null }))).rejects.toThrow(/Incomplete/);
 });

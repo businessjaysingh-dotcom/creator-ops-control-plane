@@ -35,7 +35,7 @@ export default function CopyIntakeLinkBar({
 
   if (!isShareable) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--warning-soft)] px-4 py-3 text-[12px] text-[var(--text-2)]">
+      <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[12px] text-[var(--text-2)]">
         <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-2)]" />
         <span>
           Signed creator intake links require <code className="font-mono">CADENCE_INTAKE_SECRET</code>{" "}

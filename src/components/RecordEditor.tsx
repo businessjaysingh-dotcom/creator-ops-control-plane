@@ -1,64 +1,28 @@
 "use client";
 
-import { useActionState, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { saveRecord } from "@/app/app/roster-actions";
-import { AlertIcon, CheckIcon } from "@/components/Icons";
 
-type Creator = {
-  id: string;
-  handle: string;
-  display_name: string;
-  email: string;
-  w9_status: string;
-  payout_rail:string;
-};
-type Campaign = {
-  id: string;
-  client_name: string;
-  monthly_retainer_cents: number;
-  base_rate_cents: number;
-  streak_bonus_cents: number;
-};
-type Props =
+import { dollars, type Creator, type Campaign } from "@/lib/roster";
+
+type Props = (
   | { kind: "creator"; record?: Creator }
-  | { kind: "campaign"; record?: Campaign };
+  | { kind: "campaign"; record?: Campaign }
+) & { onClose: (message?: string, saved?: Creator | Campaign) => void };
 
-function formatDollarsFromCents(raw: string | number | undefined): string {
-  const n = typeof raw === "number" ? raw : Number(raw);
-  if (!Number.isFinite(n) || n < 0) return "$0.00";
-  return (n / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
-}
-
-function w9Badge(status: string): { label: string; cls: string } {
-  if (status === "verified") {
-    return {
-      label: "W-9 verified",
-      cls: "cr-pill-ok",
-    };
-  }
-  if (status === "pending") {
-    return {
-      label: "W-9 pending",
-      cls: "cr-pill-held",
-    };
-  }
-  return {
-    label: "W-9 missing",
-    cls: "cr-pill-held",
-  };
+function formatDollarsFromCents(value: string) {
+  return dollars(Number(value) || 0);
 }
 
 export default function RecordEditor(props: Props) {
-  const opener = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const label = "block font-mono text-xs text-[var(--text-muted)] sm:sr-only";
-  const [result, action, busy] = useActionState(saveRecord, {
-    ok: false,
-    message: "",
-  });
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const panel = dialog.current!;
+    panel.showModal();
+    return () => panel.close();
+  }, []);
 
   const creator = props.kind === "creator" ? props.record : undefined;
   const campaign = props.kind === "campaign" ? props.record : undefined;
@@ -76,49 +40,26 @@ export default function RecordEditor(props: Props) {
   );
 
   return (
-    <>
-      <button type="button" aria-haspopup="dialog" ref={opener} onClick={() => dialog.current?.showModal()}
-        className={isNew ? "cr-btn-secondary text-sm" : "flex min-h-14 w-full flex-col items-start gap-4 border-t border-[var(--border)] p-5 text-left text-sm hover:bg-[var(--surface-2)] sm:flex-row sm:items-center sm:justify-between"}>
-        {isNew ? `+ Add ${item}` : (
-          <>
-            <span className="grid min-w-0 grow gap-3 sm:grid-cols-3">
-              {creator && <>
-                <span><span className={label}>Creator</span>{creator.display_name}</span>
-                <span><span className={label}>Handle</span>{creator.handle}</span>
-                <span><span className={label}>Portal email</span>{creator.email}</span>
-              </>}
-              {campaign && <>
-                <span className="sm:col-span-3"><span className={label}>Client</span>{campaign.client_name}</span>
-                <span className="font-mono tabular-nums"><span className={label}>Monthly retainer</span>{formatDollarsFromCents(campaign.monthly_retainer_cents)}/mo</span>
-                <span className="font-mono tabular-nums"><span className={label}>Base rate</span>{formatDollarsFromCents(campaign.base_rate_cents)}/clip</span>
-                <span className="font-mono tabular-nums"><span className={label}>Streak bonus</span>{formatDollarsFromCents(campaign.streak_bonus_cents)} streak</span>
-              </>}
-            </span>
-            {creator && <span className={w9Badge(creator.w9_status).cls}>{w9Badge(creator.w9_status).label}</span>}
-            <span className="font-medium">Edit</span>
-          </>
-        )}
-      </button>
-      <dialog
-        onKeyDown={event => {
-          if (event.key !== "Tab") return;
-          const fields = event.currentTarget.querySelectorAll<HTMLElement>(
-            "button:enabled, input:enabled:not([type=hidden]), select:enabled",
-          );
-          const first = fields[0];
-          const last = fields[fields.length - 1];
-          if (event.target === (event.shiftKey ? first : last)) {
-            event.preventDefault();
-            (event.shiftKey ? last : first).focus();
-          }
-        }}
-        ref={dialog} onClose={() => opener.current?.focus()} aria-label={`${isNew ? "Add" : "Edit"} ${item}`}
-        className="cr-card cr-safe-bottom m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-[600px] overflow-y-auto overscroll-contain rounded-2xl p-5 text-[var(--text)] backdrop:bg-[var(--bg)]/80">
+    <dialog ref={dialog} onCancel={event => { event.preventDefault(); if (!busy) props.onClose(); }}
+      aria-label={`${isNew ? "Add" : "Edit"} ${item}`}
+      className="cr-card cr-safe-bottom my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-[560px] overflow-y-auto overscroll-contain rounded-none p-5 text-[var(--text)] backdrop:bg-black/70">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{isNew ? "Add" : "Edit"} {item}</h2>
-          <button type="button" className="cr-btn-secondary text-sm" onClick={() => dialog.current?.close()}>Close</button>
+          <button type="button" className="cr-btn-secondary text-sm" disabled={busy} onClick={() => props.onClose()}>Close</button>
         </div>
-        <form action={action} className="mt-4 border-t border-[var(--border)] pt-4">
+        <form onSubmit={async event => {
+          event.preventDefault();
+          setBusy(true);
+          try {
+            const result = await saveRecord({ ok: false, message: "" }, new FormData(event.currentTarget));
+            if (result.ok && result.saved) props.onClose(result.message, result.saved as Creator | Campaign);
+            else setNotice(result.message);
+          } catch {
+            setNotice("Could not confirm the save. Refresh and check the roster.");
+          } finally {
+            setBusy(false);
+          }
+        }} className="mt-4 border-t border-[var(--border)] pt-4">
           <input type="hidden" name="kind" value={props.kind} />
           {props.record && (
             <input type="hidden" name="id" value={props.record.id} />
@@ -293,24 +234,9 @@ export default function RecordEditor(props: Props) {
               {busy ? "Saving…" : isNew ? `Save ${item}` : `Update ${item}`}
             </button>
 
-            {result.message && (
-              <span
-                role={result.ok ? "status" : "alert"}
-                className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
-                  result.ok ? "text-[var(--text)]" : "text-[var(--danger)]"
-                }`}
-              >
-                {result.ok ? (
-                  <CheckIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <AlertIcon className="h-3.5 w-3.5" />
-                )}
-                <span>{result.message}</span>
-              </span>
-            )}
+            {notice && <p role="alert" className="text-sm text-[var(--danger)]">{notice}</p>}
           </div>
         </form>
-      </dialog>
-    </>
+    </dialog>
   );
 }

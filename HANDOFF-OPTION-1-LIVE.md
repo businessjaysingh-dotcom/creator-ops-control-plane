@@ -754,3 +754,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Slack posts approved and fix-requested reviews after persistence and payout summaries only after a newly committed batch. Anyone with held earnings is excluded from ready totals. Delivery tests and replays resolve the current workspace destination. Slack errors leave saves intact.
 - Final npm test passed 149/149 and npm run build passed. Mocked HTTP tests exercised 200, 500, network errors, failed and concurrent retries, and already-posted payouts. Local Chromium 1440 and WebKit 390 replayed a simulated Slack 500 and logged a separate test message. Captures in screenshots-app/W4/. A rapid refresh initially timed out on the log assertion, then both browsers passed with separate checks for each completed action. WebKit also emitted the existing report-only CSP diagnostic.
 - Next step is to apply supabase/migrations/007_org_connections.sql to live Supabase after 006, then check controlled test destinations in Connections & Rules. No live migration or provider calls were made during W1 to W4. No package, landing, signed playback or atomic posting changes.
+
+## 2026-12-15 · W5
+
+- Built the roster workspace with a compact submit link, live connection status, scoped weekly activity, unpaid balances including held amounts, search, filters, W-9 changes and campaign drawers. Portal active means an email is configured, without claiming a confirmed login. Weekly pending counts use submission time and approvals use review time, Monday UTC.
+- Added shared CSV preview and server validation, capped at 200 rows. One upsert matches organization and normalized handle. Invalid rows block the entire import. Confirmed changes merge into the visible list without waiting for a refresh.
+- 166 tests and production build passed. Local Chromium 1440 and WebKit 390 checked search, filters, drawer, invalid paste, file import, update and W-9 toggle with no horizontal overflow or undersized controls. Captures in screenshots-app/W5/.
+- Next is W6, the single-player review queue and private QA refresh signal.
