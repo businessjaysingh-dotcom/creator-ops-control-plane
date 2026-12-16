@@ -1,3 +1,4 @@
+import MarkBatchPaid from "./MarkBatchPaid";
 import OperatorAction from "./OperatorAction";
 import { money } from "./WorkspaceHeader";
 import { AlertIcon, CheckIcon, LockIcon } from "./Icons";
@@ -15,6 +16,9 @@ interface Batch {
 
 export default function BatchClose({ batch: b }: { batch: Batch }) {
   const draft = b.status === "draft";
+  const paid = b.status === "disbursed";
+  const posted = paid || b.status === "approved";
+  const amountStatus = paid ? "Paid" : draft ? "Ready" : "Approved";
   const parsed = snapshot.safeParse(b.posting_lines);
   const monday = week.safeParse(b.period_label.replace(/^Week of /, ""));
   const rows = parsed.success ? recipients(parsed.data) : [];
@@ -33,10 +37,10 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
     <div className="mt-3 w-full space-y-3 text-[12px] text-[var(--text-2)]">
       {/* Payable / Held Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
           <span className="cr-pill-ok inline-flex items-center gap-1">
             <CheckIcon className="h-3 w-3" />
-            <span>{money(b.ready_cents)} unheld earnings</span>
+            <span>{money(b.ready_cents)} {amountStatus}</span>
           </span>
           {b.held_cents > 0 && (
             <span className="cr-pill-held inline-flex items-center gap-1">
@@ -85,7 +89,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span className="font-semibold text-[var(--text)]">{r.name}</span>
-                    {r.held > 0 ? <span className="cr-pill-held">Held</span> : <span className="cr-pill-ok">Eligible</span>}
+                    {r.held > 0 ? <span className="cr-pill-held">Held</span> : <span className="cr-pill-ok">{amountStatus}</span>}
                     <span className="order-last w-full text-[var(--text-2)]">{r.email}</span>
                     <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-2)]">
                       {r.rail}
@@ -93,7 +97,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                   </div>
                   <div className="flex flex-wrap gap-2 font-mono tabular-nums sm:justify-end sm:text-right">
                     <span className="font-semibold text-[var(--text)]">
-                      {money(r.ready)} unheld
+                      {money(r.ready)} {amountStatus}
                     </span>
                     {r.held > 0 && (
                       <span className="font-semibold text-[var(--warning)]">
@@ -109,7 +113,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                     .map((l) => (
                       <div
                         key={l.entry_type + l.submission_id}
-                        className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-2)]"
+                        className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[var(--text-2)]"
                       >
                         <span>
                           {l.entry_type.replaceAll("_", " ")}
@@ -125,7 +129,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                             }
                           >
                             {l.status === "approved"
-                              ? "unheld"
+                              ? amountStatus
                               : l.status.replaceAll("_", " ")}
                           </strong>
                         </span>
@@ -173,13 +177,13 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
         </details>
       )}
 
-      {/* Provider CSV Downloads (Approved Batches Only) */}
-      {b.status === "approved" && rails.length > 0 && (
+      {/* Keep the same CSV links after recording payment */}
+      {posted && rails.length > 0 && (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             {rails.map((rail) => (
               <a
-                className="cr-btn-secondary text-xs"
+                className="cr-btn-secondary cr-press text-xs tabular-nums"
                 key={rail}
                 download
                 href={"/api/payouts/" + b.id + "/export?rail=" + rail}
@@ -196,7 +200,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
             ))}
             {rails.length === 2 && (
               <a
-                className="cr-btn-secondary text-xs"
+                className="cr-btn-secondary cr-press text-xs tabular-nums"
                 download
                 href={"/api/payouts/" + b.id + "/export"}
               >
@@ -212,25 +216,30 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
             )}
           </div>
           <p className="mt-2 text-[11px] leading-[1.5] text-[var(--text-2)]">
-            USD · Any hold excludes the entire creator. Verify emails and names against your
-            provider template.
-            {rails.includes("dots") &&
-              " Check Dots column names and amount units before import."}{" "}
-            Repeated downloads contain the same payments. Import each file only once.
+            {paid ? "For your records only. Do not import these payments again." : (
+              <>
+                USD · Verify names and emails before importing. Import each payment only once.
+                {rails.includes("dots") && " Check Dots column names and amount units."}
+              </>
+            )}
           </p>
         </div>
       )}
 
       {hasHeldPayee && (
         <p className="rounded-lg bg-[var(--warning-soft)] px-3 py-2 text-xs text-[var(--warning)]">
-          Payees with any held line item are excluded from CSV exports until their hold is cleared.
+          The CSV excludes creators with any hold. Their approved earnings still count toward the payment total.
         </p>
       )}
 
       {hasManualRails && (
         <p className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-2)]">
-          PayPal and Trolley amounts require manual handling and are excluded from CSV exports.
+          The payment total includes PayPal or Trolley earnings outside the CSV. Verify those payments separately.
         </p>
+      )}
+
+      {b.status === "approved" && (
+        <MarkBatchPaid batchId={b.id} amount={money(b.ready_cents)} />
       )}
     </div>
   );

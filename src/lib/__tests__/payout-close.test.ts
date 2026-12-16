@@ -1,3 +1,4 @@
+import { POST as markPaid } from "@/app/api/payouts/mark-paid/route";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { randomUUID } from "node:crypto";
 import {
@@ -177,9 +178,10 @@ describe("approval and payout documents", () => {
       p_lines: lines,
     });
   });
-  function setupDownload() {
+  function setupDownload(status = "approved") {
     const entries = lines.map((l) => ({
       ...l,
+      status: status === "disbursed" && l.status === "approved" ? "paid" : l.status,
       creators: {
         org_id: org,
         email: l.email,
@@ -200,10 +202,12 @@ describe("approval and payout documents", () => {
       from: vi.fn().mockReturnThis(),
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      in: vi.fn().mockReturnThis(),
       single: vi
         .fn()
         .mockResolvedValue({
           data: {
+            status,
             posting_lines: lines,
             ready_cents: summary.verifiedReadyCents,
             total_cents: summary.totalBatchCents,
@@ -232,9 +236,10 @@ describe("approval and payout documents", () => {
       ["id", batch],
       ["org_id", org],
       ["owner_user_id", owner],
-      ["status", "approved"],
+
     ])
       expect(db.eq.mock.calls).toContainEqual(pair);
+    expect(db.in).toHaveBeenCalledWith("status", ["approved", "disbursed"]);
     const res = await get();
     expect(res.headers.get("content-type")).toContain("text/csv");
     expect(res.headers.get("cache-control")).toContain("no-store");
@@ -248,6 +253,18 @@ describe("approval and payout documents", () => {
     db.data[0].amount_cents++;
     db.data[1].amount_cents--;
     expect((await get()).status).toBe(409);
+  });
+
+  it.each(["", "?rail=wise", "?rail=dots"])("re-downloads identical CSV after payment %s", async query => {
+    setupDownload();
+    const original = await (await get(query)).text();
+    const db = setupDownload("disbursed");
+    const paid = await get(query);
+    expect(paid.status).toBe(200);
+    expect(await paid.text()).toBe(original);
+    expect(await (await download(new Request("https://example.org?batch=" + batch + query.replace("?", "&")))).text()).toBe(original);
+    db.data.find(row => row.status === "paid")!.status = "approved";
+    expect((await get(query)).status).toBe(409);
   });
 
   it.each(["missing", "pending", "expired"])(
@@ -289,5 +306,33 @@ describe("approval and payout documents", () => {
     expect(await (await get("?rail=dots")).text()).toBe(
       payoutCsv(batch, "dots", lines),
     );
+  });
+});
+
+describe("recording payment", () => {
+  const submit = (body: unknown) => markPaid(new Request("https://example.org", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }));
+  const valid = { batchId: batch, confirmed: true };
+  it("requires a UUID and true confirmation and rejects injected scope", async () => {
+    workspace.mockResolvedValue({ orgId: org, user: { id: owner } });
+    for (const body of [{ batchId: batch }, { ...valid, batchId: "bad" },
+      { ...valid, confirmed: "true" }, { ...valid, confirmed: false }, { ...valid, orgId: org }])
+      expect((await submit(body)).status).toBe(400);
+    expect(admin).not.toHaveBeenCalled();
+  });
+  it("uses the session scope and reports repeat clicks without leaking RPC errors", async () => {
+    workspace.mockResolvedValue({ orgId: org, user: { id: owner } });
+    const rpc = vi.fn().mockResolvedValueOnce({ data: "paid" }).mockResolvedValueOnce({ data: "already_paid" });
+    admin.mockReturnValue({ rpc });
+    for (const alreadyPaid of [false, true])
+      expect(await (await submit(valid)).json()).toEqual({ status: "paid", alreadyPaid });
+    expect(rpc).toHaveBeenCalledWith("cadence_mark_batch_paid", { p_batch: batch, p_org: org, p_owner: owner });
+    for (const [code, status] of [["P0002", 404], ["P0001", 409], ["unknown", 503]]) {
+      rpc.mockResolvedValueOnce({ error: { code, message: "internal error details" } });
+      const response = await submit(valid);
+      expect(response.status).toBe(status);
+      expect(await response.text()).not.toContain("internal error details");
+    }
   });
 });

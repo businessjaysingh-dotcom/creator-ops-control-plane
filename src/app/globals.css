@@ -209,7 +209,7 @@ html:has(.cr), body:has(.cr), .cr {
   }
   .cr-btn { background: var(--btn-bg); color: var(--btn-text); }
   .cr-btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border-control); }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .cr-btn:hover:not(:disabled) { background: var(--btn-hover); }
     .cr-btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
   }

@@ -39,7 +39,7 @@ export default async function PayoutsView() {
       {/* KPI summary strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="cr-card p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">Eligible total</div>
+          <div className="font-mono text-xs text-[var(--text-muted)]">Ready total</div>
           <div className="mt-1 font-mono text-[28px] tabular-nums">
             {money(summary.verifiedReadyCents)}
           </div>
@@ -62,7 +62,7 @@ export default async function PayoutsView() {
           <div className="font-mono text-xs text-[var(--text-muted)]">Creators in batch</div>
           <div className="mt-1 font-mono text-[28px] tabular-nums">{summary.creatorCount}</div>
           <div className="mt-1.5 text-[12px] text-[var(--text-2)]">
-            {summary.periodLabel} (UTC). Live estimates can change. Approved batches below are final. No transfers are sent.
+            {summary.periodLabel} (UTC). Live estimates can change. Saved batches below show payment status. No transfers are sent.
           </div>
         </div>
       </div>
@@ -135,7 +135,7 @@ export default async function PayoutsView() {
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
                     <span className="font-mono text-sm font-medium">{c.handle}</span>
-                    {c.status === "READY" ? <span className="cr-pill-ok">Eligible</span> : <span className="cr-pill-held">Held</span>}
+                    {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
                   </div>
                   <p className="mt-1 text-xs text-[var(--text-2)]">{c.holdSummary}</p>
                   </div>
@@ -187,12 +187,14 @@ export default async function PayoutsView() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-[var(--text)]">{b.period_label}</span>
-                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[11px] font-medium capitalize text-[var(--text-2)]">
-                    {b.status}
+                  <span aria-live="polite" className={b.status === "draft"
+                    ? "rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs text-[var(--text-2)]"
+                    : "cr-pill-ok"}>
+                    {b.status === "disbursed" ? "Paid" : b.status === "approved" ? "Approved" : "Draft"}
                   </span>
                 </div>
                 <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
-                  {money(b.total_cents)}
+                  <span className="font-sans text-xs font-normal text-[var(--text-2)]">Total </span>{money(b.total_cents)}
                 </span>
                 <BatchClose batch={b} />
               </div>

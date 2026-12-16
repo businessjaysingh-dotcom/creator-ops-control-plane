@@ -31,7 +31,7 @@ const ledgerSchema = z.array(
 
 // Match individual earnings, not just equal dollar totals. A hold disqualifies
 // the whole payee for this close, including their otherwise payable base pay.
-export function verifiedLines(orgId: string, lines: Line[], ledger: unknown) {
+export function verifiedLines(orgId: string, lines: Line[], ledger: unknown, paid: boolean) {
   const parsed = ledgerSchema.safeParse(ledger);
   if (!parsed.success || lines.length !== parsed.data.length) return null;
   const key = (row: {
@@ -44,17 +44,19 @@ export function verifiedLines(orgId: string, lines: Line[], ledger: unknown) {
   for (const line of lines) {
     const id = key(line);
     const row = posted.get(id);
+    // A paid batch retains its approved snapshot. Only approved ledger rows transition.
+    const expectedStatus = paid && line.status === "approved" ? "paid" : line.status;
     if (
       !row ||
       row.amount_cents !== line.amount_cents ||
-      row.status !== line.status
+      row.status !== expectedStatus
     )
       return null;
     posted.delete(id);
     const payee = row.creators;
     const video = row.video_submissions;
     if (
-      row.status !== "approved" ||
+      line.status !== "approved" ||
       !payee ||
       payee.org_id !== orgId ||
       payee.w9_status !== "verified" ||
@@ -90,11 +92,11 @@ export async function exportBatch(
   const { batch, rail } = parsed.data;
   const { data } = await db
     .from("payout_batches")
-    .select("posting_lines,ready_cents,held_cents,total_cents")
+    .select("status,posting_lines,ready_cents,held_cents,total_cents")
     .eq("org_id", orgId)
     .eq("owner_user_id", user.id)
     .eq("id", batch)
-    .eq("status", "approved")
+    .in("status", ["approved", "disbursed"])
     .single();
   if (!data)
     return new Response("Approved batch unavailable.", { status: 404 });
@@ -119,7 +121,7 @@ export async function exportBatch(
     0,
   );
   const total = lines.data.reduce((sum, l) => sum + l.amount_cents, 0);
-  const eligible = verifiedLines(orgId, lines.data, ledger);
+  const eligible = verifiedLines(orgId, lines.data, ledger, data.status === "disbursed");
   if (
     error ||
     count !== ledger?.length ||

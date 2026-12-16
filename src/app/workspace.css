@@ -69,3 +69,20 @@
 @media (min-width: 1024px) {
   .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 #7B8CFF; }
 }
+
+.workspace-shell .cr-press {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.workspace-shell .cr-press.cr-btn { background: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .workspace-shell .cr-press:hover:not(:disabled) { opacity: .88; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-shell .cr-press:not(:focus-visible) {
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .workspace-shell .cr-press:active:not(:disabled):not(:focus-visible) {
+    transform: scale(0.97);
+  }
+}

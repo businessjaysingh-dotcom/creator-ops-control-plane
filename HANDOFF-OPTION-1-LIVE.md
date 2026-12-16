@@ -768,3 +768,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Migration 008 reuses the private, empty refresh event from 005 for changes to QA status or review notes. The existing portal listener handles it. Verified repeat application, recipient scoping, no-op updates and Realtime failure handling in PGlite.
 - Final npm test passed 177/177 and npm run build passed with webpack cache size warnings. Chromium 1440 and WebKit 390 checked filtering, player count, shortcuts, save failure, successful review with simulated delivery failure, and layout using local fixtures. Captures in screenshots-app/W6/. WebKit emitted the existing report-only CSP diagnostic.
 - Next step is to apply supabase/migrations/008_portal_qa_refresh.sql to live Supabase and check a controlled QA change in a linked creator portal. No live migrations or external deliveries during W5 or W6.
+
+## 2026-12-15 · B6
+
+- Friday Payout Close records external payments after confirmation. The owner-scoped, service-only RPC locks the batch, changes only approved ledger lines, stamps the batch and triggers a private portal refresh once. It sends no money. CSV downloads still verify the original snapshot and current eligibility. Operators must verify all approved amounts, including earnings excluded from CSV.
+- 185 tests and production build passed. Isolated PGlite verified migration replay, grants, scope, draft refusal, idempotence, tax and audit holds, the private event and matching Portal and Roster changes. Chromium 1440 and WebKit 390 verified the required checkbox, Paid state, unchanged combined CSV and layout using local fixtures. Captures in screenshots-app/B6/.
+- Next is B7, optional approval notes in Daily QA. Migration 009_mark_batch_paid.sql is ready for Jay's go-ahead and has not been applied to live Supabase.

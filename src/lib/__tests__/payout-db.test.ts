@@ -1,3 +1,5 @@
+import { rosterRows, type Creator } from "../roster";
+import { portalEarnings } from "../portal-earnings";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -51,6 +53,7 @@ beforeAll(async () => {
     "006_portal_review_note.sql",
     "007_org_connections.sql",
     "008_portal_qa_refresh.sql",
+    "009_mark_batch_paid.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -272,4 +275,75 @@ it("keeps the review committed within the transaction when broadcast is unavaila
   await db.exec(`reset role; drop function realtime.send(jsonb,text,text,boolean);
     set role authenticated; update video_submissions set qa_status='revision_requested';`);
   expect((await db.query("select qa_status from video_submissions")).rows).toEqual([{ qa_status: "revision_requested" }]);
+});
+
+const pay = (organization = org, user = owner) =>
+  db.query("select public.cadence_mark_batch_paid($1,$2,$3) as result", [batch, organization, user]);
+
+it("restricts payment to service_role, the owning workspace and approved batches", async () => {
+  for (const role of ["authenticated", "anon"]) {
+    await db.exec(`set role ${role}; savepoint blocked`);
+    await expect(pay()).rejects.toThrow(/permission denied/);
+    await db.exec("rollback to blocked; release savepoint blocked");
+  }
+  await db.exec("set role service_role; savepoint draft");
+  await expect(pay()).rejects.toThrow(/Cannot mark a draft/);
+  await db.exec("rollback to draft; release savepoint draft");
+  await post();
+  for (const [organization, user] of [[randomUUID(), owner], [org, randomUUID()]]) {
+    await db.exec("savepoint wrong_scope");
+    await expect(pay(organization, user)).rejects.toThrow(/no rows/);
+    await db.exec("rollback to wrong_scope; release savepoint wrong_scope");
+  }
+  await db.exec("set role authenticated");
+  expect((await db.query("select status,disbursed_at from payout_batches")).rows)
+    .toEqual([{ status: "approved", disbursed_at: null }]);
+});
+
+it("moves exactly the approved cents from unpaid to Paid once, preserving holds and refreshing the portal", async () => {
+  async function balances() {
+    await db.exec("set role authenticated");
+    const portal = await db.query<{ entries: { amount: number; status: string }[] }>(
+      "select p->'entries' as entries from cadence_portal() p");
+    const ledger = await db.query<{ creator_id: string; amount_cents: number; status: string }>(
+      "select creator_id,amount_cents,status from ledger_entries");
+    const creators = await db.query<Creator>("select * from creators");
+    const [row] = rosterRows(creators.rows, [], ledger.rows);
+    return { ...portalEarnings(portal.rows[0].entries), unpaid: row.unpaid };
+  }
+  await db.exec("set role service_role");
+  await post();
+  await db.exec("set role authenticated");
+  const holds = async () => (await db.query("select * from ledger_entries where status in ('missing_w9','hold_for_audit') order by id")).rows;
+  const originalHolds = await holds();
+  expect(originalHolds).toHaveLength(1);
+  expect(await balances()).toEqual({ pendingTotal: 1000, paidTotal: 0, heldTotal: 500, unpaid: 1500 });
+  await db.exec("set role service_role");
+  expect((await pay()).rows).toEqual([{ result: "paid" }]);
+  const state = async () => (await db.query("select status,disbursed_at,ctid::text from payout_batches")).rows;
+  await db.exec("set role authenticated");
+  const paid = await state();
+  expect(paid[0]).toMatchObject({ status: "disbursed", disbursed_at: expect.any(Date) });
+  await db.exec("set role service_role");
+  expect((await pay()).rows).toEqual([{ result: "already_paid" }]);
+  await db.exec("set role authenticated");
+  expect(await state()).toEqual(paid);
+  expect(await holds()).toEqual(originalHolds);
+  expect(await balances()).toEqual({ pendingTotal: 0, paidTotal: 1000, heldTotal: 500, unpaid: 500 });
+  await db.exec("reset role");
+  expect((await db.query("select topic,event,payload,private from realtime.messages")).rows)
+    .toEqual(Array(2).fill({ topic: "cadence:earnings:" + owner, event: "posted", payload: {}, private: true }));
+});
+
+it("never converts missing W-9 earnings to paid", async () => {
+  const items = [{ ...line, status: "missing_w9" }];
+  await db.exec(`update creators set w9_status='missing';
+    update payout_batches set ready_cents=0, held_cents=1000, total_cents=1000,
+      posting_lines='${JSON.stringify(items)}';
+    set role service_role;`);
+  await post(org, items);
+  await pay();
+  await db.exec("set role authenticated");
+  expect((await db.query("select status, amount_cents, hold_reason from ledger_entries")).rows)
+    .toEqual([{ status: "missing_w9", amount_cents: 1000, hold_reason: "Tax form verification required" }]);
 });

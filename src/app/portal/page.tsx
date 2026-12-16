@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { portalEarnings } from "@/lib/portal-earnings";
 import { session } from "@/lib/session";
 import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
 import { AlertIcon, CheckIcon, LockIcon } from "@/components/Icons";
@@ -93,7 +94,7 @@ function entryStatusPill(status: string): { label: string; cls: string } {
   if (status === "paid") {
     return {
       label: "Paid",
-      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
+      cls: "cr-pill-ok",
     };
   }
   if (status === "approved" || status === "ready") {
@@ -163,14 +164,7 @@ export default async function PortalPage() {
         <div className="space-y-6">
           {profiles.map((profile) => {
             const tax = taxPill(profile.tax);
-            const approvedTotal = profile.entries
-              .filter((e) => e.status === "approved" || e.status === "paid" || e.status === "ready")
-              .reduce((sum, e) => sum + e.amount, 0);
-            const heldTotal = profile.entries
-              .filter((e) => e.status !== "approved" && e.status !== "paid" && e.status !== "ready")
-              .reduce((sum, e) => sum + e.amount, 0);
-            // Split the existing payable total for display without counting held lines.
-            const paidTotal = profile.entries.filter(e => e.status === "paid").reduce((sum, e) => sum + e.amount, 0);
+            const { pendingTotal, paidTotal, heldTotal } = portalEarnings(profile.entries);
             const targetDays = Math.max(1, profile.target || 21);
             const streakBlocks = 21;
             const filledBlocks = Math.min(
@@ -202,7 +196,7 @@ export default async function PortalPage() {
                     <dl className="mt-4 grid grid-cols-2 gap-3">
                       <div className="cr-card p-3 sm:p-5">
                         <dt className="text-sm text-[var(--text-2)]">Pending</dt>
-                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(approvedTotal - paidTotal)}</dd>
+                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(pendingTotal)}</dd>
                       </div>
                       <div className="cr-card p-3 sm:p-5">
                         <dt className="text-sm text-[var(--text-2)]">Paid</dt>
