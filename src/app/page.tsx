@@ -35,9 +35,6 @@ const faqJsonLd = {
   })),
 };
 
-// TODO: Replace with a scheduling URL when Jay has one.
-const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%2015-Min%20Walkthrough";
-
 export const viewport = { themeColor, colorScheme: "dark" };
 
 const integrations = ["slack", "discord", "airtable", "wise", "dots"] as const;
@@ -65,7 +62,7 @@ function Actions() {
   return (
     <div className={s.actions}>
       <Link href="/signup" className={buttonStyle()}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
-      <a href={walkthrough} className={buttonStyle("secondary")} title="Request a time by email">Book a 15-min walkthrough</a>
+      <a href="#how" className={buttonStyle("secondary")}>See a Friday close</a>
     </div>
   );
 }
@@ -112,7 +109,7 @@ export default function LandingPage() {
         <BeforeAfter className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-        <section id="book-walkthrough" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
+        <section id="get-started" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
           <h2 id="closing-title"><span>Send Friday money with nothing to double check.</span></h2>
           <p className={s.intro}>Keep Slack, Discord and Airtable. Load sample data in one click.</p>
           <Link href="/signup" className={buttonStyle()} data-skip-reveal>
