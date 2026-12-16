@@ -46,6 +46,12 @@ function deliveryErrorHint(provider: string, httpStatus: number): string {
       return "Airtable could not find the base or table ID. Check the base and table IDs above.";
     }
   }
+  if (provider === "slack") {
+    if (httpStatus === 429) return "Slack is rate limiting messages. Wait a minute before retrying.";
+    if (httpStatus >= 400 && httpStatus < 500) {
+      return "Check the Slack channel and incoming webhook. Update the connection before retrying.";
+    }
+  }
   if (provider === "discord") {
     if (httpStatus === 401 || httpStatus === 404) {
       return "Discord rejected this webhook URL. Update your Discord connection with a new webhook.";
@@ -58,6 +64,11 @@ function deliveryErrorHint(provider: string, httpStatus: number): string {
     return "Temporary upstream server error. Wait a moment, then click Retry.";
   }
   return "";
+}
+
+function logTime(iso: string) {
+  const date = new Date(iso);
+  return Number.isNaN(date.valueOf()) ? iso : date.toISOString().slice(0, 19).replace("T", " ") + " UTC";
 }
 
 function cleanEventName(eventType: string): string {
@@ -140,7 +151,7 @@ export default async function ConnectionsView() {
                       </span>
 
                       <span className="font-mono text-[12px] font-semibold text-[var(--text)]">
-                        {l.provider} · {baseEvent}
+                        {l.provider.charAt(0).toUpperCase() + l.provider.slice(1)} · {baseEvent}
                       </span>
 
                       <span className="rounded-md bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-2)]">
@@ -152,17 +163,16 @@ export default async function ConnectionsView() {
 
                     {hint && (
                       <div className="mt-2 rounded-lg border border-[var(--border)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] text-[var(--danger)]">
-                        <strong className="font-semibold">How to fix: </strong>
                         {hint}
                       </div>
                     )}
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--text-2)]">
-                      <span>{l.timestampLabel}</span>
+                      <span>{logTime(l.timestampLabel)}</span>
                       <span>{l.latencyMs} ms</span>
                       {l.nextRetryLabel && (
                         <span className="text-[var(--text-2)]">
-                          Next suggested retry: {l.nextRetryLabel}
+                          Suggested retry at {logTime(l.nextRetryLabel)}
                         </span>
                       )}
                     </div>

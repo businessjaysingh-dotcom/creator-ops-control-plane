@@ -748,3 +748,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Migration 007 adds service-only connection storage and extends the existing delivery provider check. Each request resolves an owned workspace. Masked cards support setup, replacement, tests and disconnection. Cleared rows suppress legacy settings. Updated Discord and Airtable QA and retry delivery to follow those same settings.
 - 136 tests and production build passed. Applied 007 twice in PGlite, checked browser roles were denied, and exercised invalid input, save, update and disconnect with local Chromium and WebKit fixtures at 1440 and 390. Captures in screenshots-app/W3/.
 - Next is W4, Slack QA and payout messages and retries. Apply 007 to live Supabase separately. No live provider changes.
+
+## 2026-12-15 · W4
+
+- Slack posts approved and fix-requested reviews after persistence and payout summaries only after a newly committed batch. Anyone with held earnings is excluded from ready totals. Delivery tests and replays resolve the current workspace destination. Slack errors leave saves intact.
+- Final npm test passed 149/149 and npm run build passed. Mocked HTTP tests exercised 200, 500, network errors, failed and concurrent retries, and already-posted payouts. Local Chromium 1440 and WebKit 390 replayed a simulated Slack 500 and logged a separate test message. Captures in screenshots-app/W4/. A rapid refresh initially timed out on the log assertion, then both browsers passed with separate checks for each completed action. WebKit also emitted the existing report-only CSP diagnostic.
+- Next step is to apply supabase/migrations/007_org_connections.sql to live Supabase after 006, then check controlled test destinations in Connections & Rules. No live migration or provider calls were made during W1 to W4. No package, landing, signed playback or atomic posting changes.

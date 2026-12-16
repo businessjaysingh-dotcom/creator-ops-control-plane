@@ -18,6 +18,8 @@ const { workspace, admin, weeklyAudit } = vi.hoisted(() => ({
   admin: vi.fn(),
   weeklyAudit: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
+vi.mock("../org-connections", () => ({ orgConnections: async () => ({ slack: null }) }));
 vi.mock("../session", () => ({ workspace }));
 vi.mock("../supabase-admin", () => ({ getSupabaseAdmin: admin }));
 vi.mock("../audit", () => ({ weeklyAudit }));

@@ -44,6 +44,8 @@ export default function OperatorAction({
               tone: "error",
               text: data.error ?? "Unable to save changes.",
             });
+          } else if (data.deliveryWarning) {
+            setNotice({ tone: "error", text: data.deliveryWarning });
           } else if (
             !data.ok ||
             data.newWebhookLogs?.some(

@@ -1,3 +1,5 @@
+import { orgConnections } from "@/lib/org-connections";
+import { deliverSlack, payoutMessage } from "@/lib/slack-delivery";
 import { z } from "zod";
 import { workspace } from "@/lib/session";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -74,5 +76,22 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   if (error || !["posted", "already_posted"].includes(data)) return stale();
-  return Response.json({ ok: true, result: data });
+  // Notify only after the atomic RPC commits. An already-posted result
+  // (including a concurrent approval) must never send a second message.
+  let deliveryWarning: string | undefined;
+  if (data === "posted") {
+    try {
+      const { slack } = await orgConnections();
+      if (slack) {
+        const delivery = await deliverSlack(slack, {
+          eventType: "payout.approved", eventId: batchId,
+          ...payoutMessage(b.period_label, lines),
+        });
+        if (delivery.status === "failed") deliveryWarning = "Batch approved. Retry Slack in Connections & Rules.";
+      }
+    } catch {
+      deliveryWarning = "Batch approved. Check Slack before retrying because delivery could not be confirmed.";
+    }
+  }
+  return Response.json({ ok: true, result: data, deliveryWarning });
 }

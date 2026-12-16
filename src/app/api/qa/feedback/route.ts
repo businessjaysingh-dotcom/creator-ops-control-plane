@@ -1,3 +1,4 @@
+import { deliverSlack, qaMessage } from "@/lib/slack-delivery";
 import { workspace } from "@/lib/session";
 import { orgConnections } from "@/lib/org-connections";
 import { NextResponse } from "next/server";
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
         );
     }
 
-    // 2. Fire Discord webhook & log exact result into webhook_deliveries
+    // Deliver only after a successful review. Never return provider credentials or raw errors.
     const actionLabel =
       input.action === "approve"
         ? "APPROVED"
@@ -108,7 +109,25 @@ export async function POST(req: Request) {
       message: input.message,
     };
 
-    const connections = await orgConnections();
+    const connections = await orgConnections().catch(() => null);
+    if (!connections) {
+      return NextResponse.json({
+        ok: dbUpdated, dbUpdated, newWebhookLogs,
+        deliveryWarning: dbUpdated ? "Review saved. Connections could not be loaded." : "Connections could not be loaded.",
+      });
+    }
+    let deliveryWarning: string | undefined;
+    if (connections.slack && (input.action === "approve" || input.action === "request_fix")) {
+      try {
+        newWebhookLogs.push(await deliverSlack(connections.slack, {
+          eventType: "qa." + input.action, eventId: existingRow.id + ":" + reviewedAt,
+          submissionId: existingRow.id,
+          ...qaMessage(existingRow, input.action, input.message),
+        }));
+      } catch {
+        deliveryWarning = "Review saved. Check Slack before retrying because delivery could not be confirmed.";
+      }
+    }
     if (connections.discord) {
       const discordRes = await connections.discord(discordPayload);
       const discordKey = computeLedgerIdempotencyKey([
@@ -199,6 +218,7 @@ export async function POST(req: Request) {
       dbUpdated,
       dbError,
       newWebhookLogs,
+      deliveryWarning,
     });
   } catch {
     return NextResponse.json(

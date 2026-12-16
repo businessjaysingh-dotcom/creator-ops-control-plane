@@ -1,3 +1,4 @@
+import { deliverSlack } from "@/lib/slack-delivery";
 import { workspace } from "@/lib/session";
 import { orgConnections } from "@/lib/org-connections";
 import { retryMetadata } from "@/lib/delivery";
@@ -53,6 +54,18 @@ export async function POST(req: Request) {
           string,
           unknown
         >;
+        if (existing.provider === "slack" && connections.slack) {
+          const message = z.string().trim().min(1).max(40000).safeParse(storedPayload.text);
+          if (!message.success) {
+            return NextResponse.json({ error: "This Slack message cannot be replayed." }, { status: 409 });
+          }
+          const delivery = await deliverSlack(connections.slack, {
+            parent: existing, eventId: existing.id, eventType: existing.event_type,
+            text: message.data, summary: existing.payload_summary, submissionId: existing.submission_id,
+          });
+          return NextResponse.json({ ok: delivery.status === "replayed", delivery, retriedOriginalId: existing.id });
+        }
+
         const retryKey = computeLedgerIdempotencyKey([
           existing.provider,
           "retry",
@@ -167,15 +180,12 @@ export async function POST(req: Request) {
     ]).slice(0, 16);
 
     if (provider === "slack" && connections.slack) {
-      const text = "Test message from Cadence Ops. Slack is connected.";
-      const result = await connections.slack(text);
-      const delivery = await insertWebhookDeliveryLog({
-        provider, eventType: "connection.test", idempotencyKey,
-        httpStatus: result.httpStatus, latencyMs: result.latencyMs,
-        status: result.ok ? "delivered" : "failed",
-        summary: "Slack connection test", requestPayload: { text },
+      const delivery = await deliverSlack(connections.slack, {
+        eventType: "connection.test", eventId: nowIso,
+        text: "Test message from Cadence Ops. Slack is connected.",
+        summary: "Slack connection test",
       });
-      return NextResponse.json({ ok: result.ok, delivery });
+      return NextResponse.json({ ok: delivery.status === "delivered", delivery });
     }
 
     if (provider === "discord" && connections.discord) {
