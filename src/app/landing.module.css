@@ -314,18 +314,48 @@
 
 .page main > section.end {
   border-top: 1px solid var(--border);
-  padding-block: var(--section-y);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 58svh;
+  padding-block: var(--space-64);
   text-align: center;
 }
 .page main > section.end > h2 {
-  font-size: var(--fs-h2);
+  width: 100%;
+  max-width: 12em;
+  font-size: clamp(36px, 5.5vw, 64px);
   line-height: 1.06;
-  letter-spacing: -.035em;
+  letter-spacing: -.04em;
   text-wrap: balance;
-  max-width: var(--hero-width);
-  margin-inline: auto;
 }
-.end .intro { max-width: var(--w-cta-lead); margin-inline: auto; }
+.end .intro { max-width: var(--w-cta-lead); }
+.page .end a {
+  min-height: var(--cta-height);
+  margin-top: var(--stack-lg);
+  padding-inline: var(--inset);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  touch-action: manipulation;
+  transition: none;
+}
+.page .end a:active { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .page .end a:hover { background: var(--btn-bg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page .end a:not(:focus-visible) { transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }
+  .page .end a:active:not(:focus-visible) { transform: scale(.97); }
+}
+@media (max-width: 639px) {
+  .page .end a { width: 100%; padding-inline: var(--stack-md); }
+}
+/* Keep both lines at 36px tall on compact screens without reducing the gutters. */
+@media (min-width: 375px) and (max-width: 426px) {
+  .page main > section.end > h2 { overflow: clip; padding-block: 4px; }
+  .end h2 span { display: block; margin-inline: -7.5%; transform: scaleX(.87); }
+}
 .page footer {
   border-top: 1px solid var(--border);
   display: grid;

@@ -9,7 +9,6 @@ import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
 import { description, themeColor, title } from "@/components/landing/metadata";
-import FinalBatchPreview from "@/components/landing/FinalBatchPreview";
 import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
@@ -113,12 +112,12 @@ export default function LandingPage() {
         <BeforeAfter className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-        <section id="book-walkthrough" className={`${s.wrap} ${s.end} ${ambient.scope}`}>
-          <AmbientLayer scene="studio" />
-          <h2>Run your next Friday close in Cadence Ops</h2>
-          <p className={s.intro}>Set up your workspace, load the sample data and walk one clip from upload to CSV.</p>
-          <Actions />
-          <div className={ambient.foreground} data-skip-reveal><FinalBatchPreview /></div>
+        <section id="book-walkthrough" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
+          <h2 id="closing-title"><span>Send Friday money with nothing to double check.</span></h2>
+          <p className={s.intro}>Keep Slack, Discord and Airtable. Load sample data in one click.</p>
+          <Link href="/signup" className={buttonStyle()} data-skip-reveal>
+            Create agency workspace <ArrowRight size={18} aria-hidden />
+          </Link>
         </section>
       </main>
       <footer className={s.wrap}>

@@ -780,3 +780,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Daily QA starts with a blank note and shows previous feedback separately. Approve saves null for omitted or blank notes. Slack keeps its approval summary, and Discord and Airtable receive “Clip approved.” when no note was entered. Request fix and Reject duplicate require four non-whitespace characters in both the client and API.
 - Final npm test passed 193/193. npm run build passed with the existing webpack cache size warnings. Chromium 1440 and WebKit 390 verified focus and inline errors for both actions, null on approval, automatic advance, trimmed fix notes, reduced motion and layout using local fixtures. Captures in screenshots-app/B7/. No external notifications or live database changes.
 - Next step is Jay's approval for migration 009. Confirm prior migrations including 005 are present before applying 009_mark_batch_paid.sql, then verify the private portal refresh, Roster balance and CSV against a controlled batch. Live payment recording depends on this migration.
+
+## 2026-12-15 · L3a, L3b and L3c
+
+- L3a replaces Cloudflare with Slack in the integration strip and uses one four-beat counter across MotionStory. The seven interactive screens still work.
+- L3b shows holds, duplicate detection, connected tool updates, creator payment status and milestone review with one sample label. Removed the redundant ready amount from the hero file strip. Features measured 1,575px at 390px, with 13px minimum text and 6.03:1 minimum measured contrast.
+- L3c removes the closing pipeline and walkthrough email link. The final section has one workspace signup link. Its headline uses two lines at 1440 and 390 and wraps further on smaller phones.
+- 193 tests and production build passed for each ticket. Local desktop and mobile Lighthouse scored 100/100/100/100 with CLS 0. Chromium and WebKit checked reduced motion and page widths down to 320px. Local captures and reports are in screenshots-landing/L3/ with per-ticket folds and full pages in L3a/, L3b/ and L3c/.
+- Next step after pushing is to verify the live landing page at 1440 and 390. Payment recording still requires Jay's go-ahead for migration 009. No database, auth or operator changes in L3.
