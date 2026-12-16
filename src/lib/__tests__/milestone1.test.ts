@@ -77,6 +77,8 @@ describe("Milestone 1", () => {
       transcriptOnly: true,
     });
     expect(qa.totalChecks).toBe(1);
-    expect(qa.checks[0].title).toMatch(/Claim/);
+    expect(qa.checks[0]).toMatchObject({
+      title: "Script keyword check (from creator notes)", seconds: null, timestamp: "",
+    });
   });
 });

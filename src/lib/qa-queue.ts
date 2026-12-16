@@ -13,8 +13,8 @@ export const statusLabels = {
   pending_qa: "Needs review", approved: "Approved", revision_requested: "Fix requested",
   rejected_duplicate: "Duplicate",
 };
-export type Filter = Exclude<keyof typeof statusLabels, "rejected_duplicate"> | "all";
-export const filters: Filter[] = ["pending_qa", "approved", "revision_requested", "all"];
+export type Filter = keyof typeof statusLabels | "all";
+export const filters: Filter[] = ["pending_qa", "revision_requested", "approved", "rejected_duplicate", "all"];
 
 export type ReviewClip = Pick<SubmissionClip, "id" | "creatorId" | "campaignId" | "creatorHandle" |
   "clientName" | "proof" | "clipTitle" | "durationLabel" | "qaStatus" | "reviewNote" |

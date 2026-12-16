@@ -10,6 +10,7 @@ it("filters by status without losing rejected duplicates under All", () => {
   expect(filterQueue(clips, "pending_qa", "")).toEqual([clips[0], clips[3]]);
   expect(filterQueue(clips, "approved", "")).toEqual([clips[1]]);
   expect(filterQueue(clips, "revision_requested", "")).toEqual([clips[2]]);
+  expect(filterQueue(clips, "rejected_duplicate", "")).toEqual([clips[4]]);
   expect(filterQueue(clips, "all", "")).toEqual(clips);
 });
 it("combines search and status across creator, title and campaign", () => {

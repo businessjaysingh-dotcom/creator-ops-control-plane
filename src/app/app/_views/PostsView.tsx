@@ -35,7 +35,7 @@ export default async function PostsView({
             : "Approved drafts waiting to be published, held posts, and missing or privated videos will show up here automatically."
         }
         primaryHref="/app?view=qa"
-        primaryLabel="Back to review queue"
+        primaryLabel="Back to Daily QA"
       />
     );
   }

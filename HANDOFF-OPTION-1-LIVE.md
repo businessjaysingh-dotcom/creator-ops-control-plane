@@ -795,3 +795,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - All 193 tests and the production build passed. Desktop and mobile Lighthouse scored 100/100/100/100 with CLS 0 locally. Chromium verified same-tab scrolling, two single-line hero actions, and a two-line desktop and three-line mobile Features heading with no page overflow or console errors. Screenshots and reports are in screenshots-landing/L4/.
 - npm run lint stops at the first-time ESLint setup prompt. No packages added. Landing TypeScript passed. Standalone repository type checking reproduces TS2345 at src/lib/__tests__/payout-db.test.ts:295 on the starting commit 389a935.
 - Next step after push is to verify the Vercel landing page at 1440 and 390, then stop. No product or database changes.
+
+## 2026-12-16 · B1
+
+- Daily QA now uses one counted status bar, a scrollable queue, one uncropped portrait player and a docked feedback rail from 1024px. Mobile keeps separate queue and review views. The app's related empty-state links use Daily QA.
+- Creator notes produce only a script keyword check. Intake and mapping no longer infer timestamps from duration. Legacy single-check records are normalized when read without changing the database. Timed checks can seek the player.
+- All 196 Vitest tests and the production build passed. Local Playwright checked 390 WebKit and 1024, 1280 and 1440 Chromium, including validation, blank approval with a simulated response, zero page overflow, and instant desktop J/K switching and timed seeking. WebKit retained the existing report-only CSP diagnostic. Captures in screenshots-app/B1/.
+- Next step is B2, the flat Roster list and editor interactions. No landing, payout logic or database changes.

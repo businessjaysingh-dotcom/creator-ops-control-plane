@@ -4,10 +4,10 @@ import { readPages } from "@/lib/read-pages";
 import { mapDbSubmissionToClip, type VideoSubmissionDbRow } from "@/lib/submissions-store";
 import type { ReviewClip } from "@/lib/qa-queue";
 import EmptyStateCard from "./EmptyStateCard";
-import QueueMetrics from "./QueueMetrics";
+import WorkspaceNav from "./WorkspaceNav";
 import ReviewWorkspace from "./ReviewWorkspace";
 
-// The API feed stays limited to 50. This view must cover every clip counted by the KPIs.
+// The API feed stays limited to 50. This view must cover every clip counted by the tabs.
 function reviewRows(rows: VideoSubmissionDbRow[]): ReviewClip[] {
   const hashes = new Map<string, string>();
   return rows.slice().reverse().map(row => {
@@ -40,15 +40,15 @@ export default async function QueueView({ status }: { status?: string }) {
     db.from("live_posts").select("id", { count: "exact", head: true }).eq("org_id", orgId)
       .not("spark_code", "is", null).lte("spark_expires_at", new Date(Date.now() + 7 * 86400000).toISOString()),
   ]).catch(() => null);
-  if (!results) return <p role="alert" className="cr-card p-5">Unable to load the review queue. Refresh to try again.</p>;
+  if (!results) return <p role="alert" className="cr-card p-5">Unable to load Daily QA. Refresh to try again.</p>;
   const [rows, creators, campaigns, sparks] = results;
   const path = intakePath(orgId);
   if (!rows.length) return <>
-    <QueueMetrics pending={0} approved={0} fixes={0} spark={sparks.count ?? 0} />
-    <EmptyStateCard title="No creator drafts in the queue yet"
+    <WorkspaceNav tabs counts={{ spark: sparks.count ?? 0 }} />
+    <EmptyStateCard title="No drafts in Daily QA yet"
       description="Share your agency intake link with creators to collect the first draft."
       primaryHref={path} primaryLabel="Open intake form" />
   </>;
   return <ReviewWorkspace key={status ?? "default"} initial={reviewRows(rows)} initialStatus={status}
-    creators={creators} campaigns={campaigns} spark={sparks.count ?? 0} intakePath={path} now={Date.now()} />;
+    creators={creators} campaigns={campaigns} spark={sparks.count ?? 0} now={Date.now()} />;
 }

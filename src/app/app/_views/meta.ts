@@ -1,18 +1,18 @@
 export const viewMeta = {
   qa: {
-    title: "Daily QA & Spark Radar",
+    title: "Daily QA",
     subtitle:
       "Review submitted creator drafts, assign creators and campaigns, and send feedback.",
     group: "qa" as const,
   },
   spark: {
-    title: "Daily QA & Spark Radar",
+    title: "Spark Expiry Radar",
     subtitle:
       "Track active TikTok Spark Ads codes before expiration silently pauses paid spend.",
     group: "qa" as const,
   },
   watch: {
-    title: "Daily QA & Spark Radar",
+    title: "Watchlist",
     subtitle:
       "Monitor approved clips waiting to go live, held posts, and missing or privated links.",
     group: "qa" as const,

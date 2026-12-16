@@ -27,9 +27,9 @@ export default async function PayoutsView() {
     return (
       <EmptyStateCard
         title="No approved clips ready for Friday payout"
-        description="Once you approve and link creator drafts in Daily QA & Radar, their weekly payout totals and tax holds appear here automatically."
+        description="Once you approve and link creator drafts in Daily QA, their weekly payout totals and tax holds appear here automatically."
         primaryHref="/app?view=qa"
-        primaryLabel="Open review queue"
+        primaryLabel="Open Daily QA"
       />
     );
   }
@@ -118,7 +118,7 @@ export default async function PayoutsView() {
               href="/app?view=qa"
               className="font-medium hover:underline"
             >
-              Link in Review queue →
+              Link in Daily QA →
             </Link>
           </div>
         )}

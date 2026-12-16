@@ -116,7 +116,7 @@ export default async function ConnectionsView() {
           <div className="px-6 py-8 text-center">
             <h3 className="text-[14px] font-semibold text-[var(--text)]">No deliveries recorded yet</h3>
             <p className="mx-auto mt-1 max-w-[440px] text-[13px] text-[var(--text-2)]">
-              Test a connection above or review a draft in Daily QA &amp; Radar to
+              Test a connection above or review a draft in Daily QA to
               see live HTTP responses logged here.
             </p>
             <SampleLoader />

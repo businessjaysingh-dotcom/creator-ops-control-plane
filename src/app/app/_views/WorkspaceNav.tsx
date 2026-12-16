@@ -7,14 +7,14 @@ import { ChartBarIcon, LedgerIcon, PlayFrameIcon, PlugIcon } from "@/components/
 import { viewKey, viewMeta, type ViewKey } from "./meta";
 
 const sidebar = [
-  ["qa", "Daily QA & Radar", PlayFrameIcon],
+  ["qa", "Daily QA", PlayFrameIcon],
   ["payouts", "Friday Payout Close", LedgerIcon],
   ["clients", "Client Margin", ChartBarIcon],
   ["roster", "Creators & campaigns", LedgerIcon],
   ["connections", "Connections & Rules", PlugIcon],
 ] as const;
 const sections = [
-  ["qa", "Review Queue", null], ["spark", "Spark Expiry Radar", null], ["watch", "Watchlist", null],
+  ["qa", "Daily QA", null], ["spark", "Spark Expiry Radar", null], ["watch", "Watchlist", null],
 ] as const;
 
 export default function WorkspaceNav({ counts, tabs = false }: {
@@ -53,7 +53,7 @@ export default function WorkspaceNav({ counts, tabs = false }: {
             <span className="inline-flex items-center gap-2">
               {Icon && <Icon className="size-4" />}{label}
             </span>
-            {count > 0 && <span className="font-mono text-xs">{count}{key === "connections" && " err"}</span>}
+            {count > 0 && <span className="shrink-0 whitespace-nowrap font-mono text-xs">{count}{key === "connections" && " err"}</span>}
           </Link>
         );
       })}
@@ -62,14 +62,15 @@ export default function WorkspaceNav({ counts, tabs = false }: {
 }
 
 export function ViewHeader({ path }: { path: string }) {
-  const meta = viewMeta[viewKey(useSearchParams().get("view"))];
+  const view = viewKey(useSearchParams().get("view"));
+  const meta = viewMeta[view];
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
+    <header data-view={view} className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
       <div>
         <h1 className="text-[19px] font-bold tracking-tight">{meta.title}</h1>
-        <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>
+        {view !== "qa" && <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>}
       </div>
-      <Link href={path} className="cr-btn shrink-0 text-sm lg:hidden">+ Submit</Link>
+      <Link href={path} className="cr-btn shrink-0 text-sm lg:hidden">Intake link</Link>
     </header>
   );
 }

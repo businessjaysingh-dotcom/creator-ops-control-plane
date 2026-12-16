@@ -6,6 +6,7 @@ import { intakeContext } from "./intake";
 import { archiveVideo } from "./r2";
 import {
   evaluateVideoBriefCompliance,
+  normalizeStoredQa,
   VideoQaResultSchema,
   type VideoQaResult,
 } from "./video-qa";
@@ -84,11 +85,11 @@ export function mapDbSubmissionToClip(row: VideoSubmissionDbRow) {
   const clientName = row.client_name || "Client Campaign";
   const transcript =
     row.transcript_snippet ||
-    "Creator submitted clip link via /submit intake form.";
+    "No creator notes provided.";
 
   const parsedQa = VideoQaResultSchema.safeParse(row.qa_flags_json);
   const qaResult: VideoQaResult = parsedQa.success
-    ? parsedQa.data
+    ? normalizeStoredQa(parsedQa.data)
     : {
         checks: [],
         totalChecks: 0,
@@ -98,10 +99,8 @@ export function mapDbSubmissionToClip(row: VideoSubmissionDbRow) {
       };
 
   const firstFlag = qaResult.checks.find((c) => c.status === "flag");
-  const flaggedSeconds =
-    firstFlag?.seconds ?? Math.min(10, Math.max(1, row.duration_seconds - 1));
-  const flaggedTimestamp =
-    firstFlag?.timestamp ?? formatDuration(flaggedSeconds);
+  const flaggedSeconds = firstFlag?.seconds ?? null;
+  const flaggedTimestamp = flaggedSeconds === null ? "" : firstFlag?.timestamp ?? "";
 
   return {
     id: row.id,
@@ -193,17 +192,13 @@ export async function insertLiveSubmission(
       : `@${input.socialHandle.trim()}`
     : normalizedHandle;
 
-  const flaggedSeconds = Math.min(
-    14,
-    Math.max(2, Math.floor(input.durationSeconds / 2)),
-  );
   const qaResult = evaluateVideoBriefCompliance({
     transcriptOnly: true,
     creatorHandle: normalizedHandle,
     clientName: input.clientName.trim(),
     transcriptSnippet: input.transcriptSnippet.trim(),
-    flaggedTimestamp: formatDuration(flaggedSeconds),
-    flaggedSeconds,
+    flaggedTimestamp: "",
+    flaggedSeconds: null,
     hookLandedSeconds: null,
     appScreenVisibleSeconds: null,
     audioClear: true,
