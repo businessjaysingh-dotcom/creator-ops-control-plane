@@ -85,7 +85,7 @@
   max-width: 40ch;
   text-wrap: pretty;
 }
-.kicker, .stageTop > span:first-child, .rail button span {
+.kicker, .stageTop > span:first-child {
   color: var(--story-ice);
   font: 500 var(--story-label)/1.5 var(--mono);
 }
@@ -205,8 +205,7 @@
     font-size: var(--fs-small);
     border-left: 2px solid var(--border-strong);
   }
-  .rail button span { color: inherit; }
-  .rail [aria-current], .rail button:hover { color: var(--story-ice); }
+  .rail [aria-current] { color: var(--story-ice); }
   .rail button::before {
     content: "";
     position: absolute;
@@ -236,37 +235,24 @@
   grid-template-columns: repeat(4, 1fr);
   position: relative;
 }
-.nodes::before {
-  content: "";
-  position: absolute;
-  inset: 14px 12.5% auto;
-  height: 1px;
-  background: var(--border-control);
-}
 .nodes button {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--stack-sm);
+  min-width: 0;
+  min-height: var(--tap);
   color: var(--text-2);
+  border-bottom: 2px solid var(--border-strong);
 }
-.nodes button span {
-  display: grid;
-  place-items: center;
-  width: 29px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--border-control);
-  background: var(--surface);
-  font-family: var(--mono);
+.nodes [aria-current] {
+  color: var(--story-ice);
+  font-weight: 600;
+  border-color: var(--indigo);
 }
-.nodes [aria-current] { color: var(--story-ice); font-weight: 600; }
-.nodes [aria-current] span {
-  color: var(--bg);
-  background: var(--indigo);
-  border-color: var(--story-ice);
-  box-shadow: 0 0 24px -6px var(--indigo);
+@media (hover: hover) and (pointer: fine) {
+  .rail button:hover, .nodes button:hover { color: var(--text); }
+  .paging button:enabled:hover { border-color: var(--text-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workflow button:not(:focus-visible) { transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }
+  .workflow button:enabled:active:not(:focus-visible) { transform: scale(.97); }
 }
 .stepDetail { display: grid; place-items: center; }
 .detail, .review {
@@ -311,7 +297,7 @@
   font-weight: 550;
 }
 .review button:first-of-type { background: var(--btn-bg); color: var(--btn-text); }
-.paging { justify-content: space-between; color: var(--text-2); }
+.paging { justify-content: center; gap: var(--stack-md); }
 .paging button { display: grid; place-items: center; width: var(--tap); border-radius: 50%; }
 .paging button:disabled { opacity: .4; cursor: default; }
 .payoutRows li {
@@ -355,7 +341,7 @@
 }
 .beat:has(.workflow) .copy p { min-height: 4.5em; }
 @media (prefers-reduced-motion: no-preference) {
-  .stepDetail { animation: enter .28s var(--ease-landing); }
+  .stepDetail > div { animation: enter .28s var(--ease-landing); }
 }
 @keyframes enter { from { transform: translateY(10px); opacity: 0; } }
 

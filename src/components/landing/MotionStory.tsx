@@ -132,7 +132,6 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
   return (
     <div className={s.detail}>
       <strong className={s.title}>{["Friday checks", "Friday payout file", "Export ready"][step - 4]}</strong>
-      {step > 4 && <Totals />}
       <PayoutRows onlyReady={step > 4} />
       {step === 5 && <span>{readyCount} ready lines · Held lines excluded</span>}
       {step === 6 && <Formats />}
@@ -146,17 +145,16 @@ function Workflow({ step, select }: Controls) {
   return (
     <div className={s.workflow}>
       <nav aria-label="Payout steps" className={s.nodes}>
-        {[0, 2, 4, 5].map((start, index) => (
+        {[0, 2, 4, 5].map(start => (
           <button type="button" key={start} aria-current={sequence[start][0] === sequence[step][0] ? "step" : undefined}
-            onClick={() => select(start)}><span>{index + 1}</span>{sequence[start][0]}</button>
+            onClick={() => select(start)}>{sequence[start][0]}</button>
         ))}
       </nav>
-      <div key={step} className={s.stepDetail}>
-        <StepDetail step={step} next={() => select(3)} />
+      <div className={s.stepDetail} aria-live="polite" aria-atomic="true">
+        <StepDetail key={step} step={step} next={() => select(3)} />
       </div>
       <div className={s.paging}>
         <button aria-label="Previous step" disabled={step === 0} onClick={() => select(step - 1)}><ArrowLeft size={17} /></button>
-        <span>Step {step + 1} of 7</span>
         <button aria-label="Next step" disabled={step === 6} onClick={() => select(step + 1)}><ArrowRight size={17} /></button>
       </div>
     </div>
@@ -316,14 +314,14 @@ export default function MotionStory() {
           <nav className={s.rail} aria-label="Friday workflow">
             {beats.map(([name], i) => (
               <button type="button" key={name} aria-current={beat === i ? "step" : undefined} onClick={() => goTo(i)}>
-                <span>0{i + 1}</span>{name}
+                {name}
               </button>
             ))}
           </nav>
           {beats.map(([name, title, body], index) => (
             <article key={name} className={s.beat} data-active={beat === index} inert={pinned && beat !== index}>
               <div className={s.copy}>
-                <span className={s.kicker}>{index === 2 ? `Step ${step + 1} of 7` : `0${index + 1} / ${name}`}</span>
+                <span className={s.kicker}>{name}</span>
                 <h2>{title}</h2>
                 <p key={index === 2 ? step : null}>{index === 2 ? sequence[step][1] : body}</p>
               </div>

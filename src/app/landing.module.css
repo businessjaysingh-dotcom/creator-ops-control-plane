@@ -294,9 +294,9 @@
   gap: var(--inset);
   flex-wrap: wrap;
 }
-.integrations { padding-bottom: var(--section-y); text-align: center; color: var(--text-muted); }
+.integrations { padding-bottom: var(--section-y); text-align: center; color: var(--lead); font-size: 14px; }
 .integrations p { text-wrap: balance; }
-.integrations svg { width: var(--space-20); height: var(--space-20); opacity: .6; }
+.integrations svg { width: 24px; height: 24px; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

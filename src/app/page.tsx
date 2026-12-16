@@ -41,7 +41,7 @@ const walkthrough = "mailto:businessjaysingh@gmail.com?subject=Cadence%20Ops%201
 
 export const viewport = { themeColor, colorScheme: "dark" };
 
-const integrations = ["cloudflare", "discord", "airtable", "wise", "dots"] as const;
+const integrations = ["slack", "discord", "airtable", "wise", "dots"] as const;
 
 function Brand() {
   return (
@@ -102,10 +102,10 @@ export default function LandingPage() {
         <div id="proof-stage-slot"><ProofStage /></div>
         <MotionStory />
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
-          <p id="tools-label">Works with Cloudflare R2, Discord, Airtable, Wise and Dots</p>
+          <p id="tools-label">Keeps Slack, Discord, Airtable, Wise and Dots</p>
           <ul aria-hidden="true">
             {integrations.map(mark => (
-              <li key={mark}><IntegrationMark name={mark} /></li>
+              <li key={mark} data-integration={mark}><IntegrationMark name={mark} /></li>
             ))}
           </ul>
         </div>
