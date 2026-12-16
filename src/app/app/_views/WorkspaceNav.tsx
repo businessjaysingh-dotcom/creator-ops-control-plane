@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
+import { ChartBarIcon, LedgerIcon, PlayFrameIcon, PlugIcon } from "@/components/Icons";
+import { viewKey, viewMeta, type ViewKey } from "./meta";
+
+const sidebar = [
+  ["qa", "Daily QA & Radar", PlayFrameIcon],
+  ["payouts", "Friday Payout Close", LedgerIcon],
+  ["clients", "Client Margin", ChartBarIcon],
+  ["roster", "Creators & campaigns", LedgerIcon],
+  ["connections", "Connections & Rules", PlugIcon],
+] as const;
+const sections = [
+  ["qa", "Review Queue", null], ["spark", "Spark Expiry Radar", null], ["watch", "Watchlist", null],
+] as const;
+
+export default function WorkspaceNav({ counts, tabs = false }: {
+  counts: Partial<Record<ViewKey, number>>;
+  tabs?: boolean;
+}) {
+  const router = useRouter();
+  const query = useSearchParams();
+  const [active, select] = useOptimistic(viewKey(query.get("view")));
+  const [pending, startTransition] = useTransition();
+  return (
+    <nav aria-label={tabs ? "Daily QA" : "Workspace navigation"} aria-busy={pending}
+      className={tabs ? "workspace-tabs" : "workspace-nav"}>
+      {(tabs ? sections : sidebar).map(([key, label, Icon]) => {
+        const href = "/app?view=" + key;
+        const count = counts[key] ?? 0;
+        return (
+          <Link key={key} href={href} prefetch={null}
+            className="workspace-link"
+            aria-current={(tabs ? active : viewMeta[active].group) === key ? "page" : undefined}
+            onNavigate={(event) => {
+              event.preventDefault();
+              startTransition(() => {
+                select(key);
+                router.push(href, { scroll: false });
+              });
+            }}>
+            <span className="inline-flex items-center gap-2">
+              {Icon && <Icon className="size-4" />}{label}
+            </span>
+            {count > 0 && <span className="font-mono text-xs">{count}{key === "connections" && " err"}</span>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function ViewHeader({ path }: { path: string }) {
+  const meta = viewMeta[viewKey(useSearchParams().get("view"))];
+  return (
+    <header className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
+      <div>
+        <h1 className="text-[19px] font-bold tracking-tight">{meta.title}</h1>
+        <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>
+      </div>
+      <Link href={path} className="cr-btn shrink-0 text-sm lg:hidden">+ Submit</Link>
+    </header>
+  );
+}

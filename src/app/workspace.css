@@ -41,7 +41,6 @@
 @media (min-width: 1024px) {
   .workspace-nav { flex-direction: column; padding: 12px; mask-image: none; }
   .workspace-nav .workspace-link { border-radius: var(--radius-control); }
-  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 var(--text); }
 }
 
 /* Native iOS menu buttons can ignore min-height until appearance is reset. */
@@ -54,4 +53,19 @@
   background-position: right 16px center, right 11px center;
   background-repeat: no-repeat;
   background-size: 5px 5px;
+}
+.workspace-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.workspace-link[aria-current="page"] {
+  color: #7B8CFF;
+  background: rgb(123 140 255 / 9%);
+}
+@media (min-width: 1024px) {
+  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 #7B8CFF; }
 }

@@ -24,7 +24,7 @@ export default function WorkspaceHeader({ name }: { name: string }) {
           <Link href="/portal" className="inline-flex min-h-11 items-center hover:text-[var(--text)]">Creator portal</Link>
         </nav>
         <form action={signOut}>
-          <button type="submit" className="cr-btn-secondary px-3 text-xs lg:pointer-fine:min-h-9">
+          <button type="submit" className="cr-btn-secondary min-h-11 px-3 text-xs">
             Sign out
           </button>
         </form>

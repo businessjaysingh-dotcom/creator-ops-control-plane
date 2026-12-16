@@ -730,3 +730,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added only the optional note field to cadence_portal. SQL and UI both accept FIX_REQUESTED and the actual 003/API status revision_requested. Other statuses return null. Compared the function body and portal permissions with 003 and exercised the migration twice in isolated PostgreSQL.
 - 109/109 tests and production build passed. Confirmed matching email, anonymous access denial, private notes, safe text rendering and pre-migration behavior. Isolated portal screenshots in screenshots-app/L2/ at 1440 and 390 with 16px inputs and 44px or larger targets.
 - Apply supabase/migrations/006_portal_review_note.sql to live Supabase separately. Verify a controlled creator fix request after migration and check the password recovery redirect allowlist. No live database changes, email sends, landing page or walkthrough edits in this batch.
+
+## 2026-12-15 · W1
+
+- Split the workspace into a shared layout and six view modules. Keep server auth, move shared counts out of tab navigation and stream QA metrics separately. Skip the ledger on the Connections rate editor.
+- 109 tests and production build passed. Chromium 1440 and WebKit 390 checked five sections plus Spark and Watchlist against local fixtures with delayed navigation. Screenshots in screenshots-app/W1/. Type check passed after removing an extra ledger read and enlarging Sign out.
+- Next is W2, completed setup, agency name, identity and KPI colors.
