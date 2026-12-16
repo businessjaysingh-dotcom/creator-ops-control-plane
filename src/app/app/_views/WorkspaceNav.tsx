@@ -10,7 +10,7 @@ const sidebar = [
   ["qa", "Daily QA", PlayFrameIcon],
   ["payouts", "Friday Payout Close", LedgerIcon],
   ["clients", "Client Margin", ChartBarIcon],
-  ["roster", "Creators & campaigns", LedgerIcon],
+  ["roster", "Roster", LedgerIcon],
   ["connections", "Connections & Rules", PlugIcon],
 ] as const;
 const sections = [

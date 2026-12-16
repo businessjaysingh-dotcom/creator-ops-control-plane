@@ -1,4 +1,5 @@
 import Link from "next/link";
+import IntegrationMark from "@/components/IntegrationMark";
 import CopyIntakeLinkBar from "@/components/CopyIntakeLinkBar";
 import { workspace } from "@/lib/session";
 import { intakePath } from "@/lib/intake";
@@ -35,19 +36,19 @@ export default async function Roster() {
   if (!results) return <p role="alert" className="cr-card p-5">The roster could not be loaded in full. Refresh to try again.</p>;
   const [creators, campaigns, approved, pending, ledger, tools] = results;
   return (
-    <div className="space-y-4">
-      <div className="cr-card flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <CopyIntakeLinkBar intakePath={intakePath(orgId)} compact />
-        <Link href="/app?view=connections" className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[var(--text-2)]">Connected tools</span>
+    <div className="roster">
+      <div className="roster-tools">
+        <Link href="/app?view=connections" className="roster-integrations">
+          <span>Connected tools</span>
           {tools.summaries.map(({ provider, connected }) => (
-            <span key={provider} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-control)] px-2 py-1">
-              <span className={connected ? "size-2 rounded-full bg-[#7B8CFF]" : "size-2 rounded-full border border-[var(--text-muted)]"} />
+            <span key={provider} data-connected={connected}>
+              <IntegrationMark name={provider} />
               <span className="capitalize">{provider}</span>
-              <span className="text-[var(--text-2)]">{connected ? "On" : tools.available ? "Off" : "Unavailable"}</span>
+              <span className="text-[var(--text-muted)]">{connected ? "On" : tools.available ? "Off" : "Unavailable"}</span>
             </span>
           ))}
         </Link>
+        <CopyIntakeLinkBar intakePath={intakePath(orgId)} compact />
       </div>
       <RosterWorkspace creators={rosterRows(creators, [...approved, ...pending], ledger)} campaigns={campaigns} />
     </div>

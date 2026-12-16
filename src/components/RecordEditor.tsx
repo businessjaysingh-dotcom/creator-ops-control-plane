@@ -8,7 +8,7 @@ import { dollars, type Creator, type Campaign } from "@/lib/roster";
 type Props = (
   | { kind: "creator"; record?: Creator }
   | { kind: "campaign"; record?: Campaign }
-) & { onClose: (message?: string, saved?: Creator | Campaign) => void };
+) & { animate: boolean; onClose: (message?: string, saved?: Creator | Campaign) => void };
 
 function formatDollarsFromCents(value: string) {
   return dollars(Number(value) || 0);
@@ -23,6 +23,18 @@ export default function RecordEditor(props: Props) {
     panel.showModal();
     return () => panel.close();
   }, []);
+
+  async function close(message?: string, saved?: Creator | Campaign, animate = true) {
+    const panel = dialog.current;
+    if (!panel || panel.hasAttribute("data-closing")) return;
+    if (animate && props.animate) {
+      panel.setAttribute("data-closing", "");
+      panel.inert = true;
+      await Promise.allSettled(panel.getAnimations().map(animation => animation.finished));
+    }
+    panel.close();
+    props.onClose(message, saved);
+  }
 
   const creator = props.kind === "creator" ? props.record : undefined;
   const campaign = props.kind === "campaign" ? props.record : undefined;
@@ -40,19 +52,20 @@ export default function RecordEditor(props: Props) {
   );
 
   return (
-    <dialog ref={dialog} onCancel={event => { event.preventDefault(); if (!busy) props.onClose(); }}
+    <dialog ref={dialog} data-animate={props.animate || undefined}
+      onCancel={event => { event.preventDefault(); if (!busy) close(undefined, undefined, false); }}
       aria-label={`${isNew ? "Add" : "Edit"} ${item}`}
       className="cr-card cr-safe-bottom my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-[560px] overflow-y-auto overscroll-contain rounded-none p-5 text-[var(--text)] backdrop:bg-black/70">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{isNew ? "Add" : "Edit"} {item}</h2>
-          <button type="button" className="cr-btn-secondary text-sm" disabled={busy} onClick={() => props.onClose()}>Close</button>
+          <button type="button" className="cr-btn-secondary text-sm" disabled={busy} onClick={event => close(undefined, undefined, event.detail > 0)}>Close</button>
         </div>
         <form onSubmit={async event => {
           event.preventDefault();
           setBusy(true);
           try {
             const result = await saveRecord({ ok: false, message: "" }, new FormData(event.currentTarget));
-            if (result.ok && result.saved) props.onClose(result.message, result.saved as Creator | Campaign);
+            if (result.ok && result.saved) await close(result.message, result.saved as Creator | Campaign);
             else setNotice(result.message);
           } catch {
             setNotice("Could not confirm the save. Refresh and check the roster.");

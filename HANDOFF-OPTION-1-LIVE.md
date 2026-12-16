@@ -802,3 +802,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Creator notes produce only a script keyword check. Intake and mapping no longer infer timestamps from duration. Legacy single-check records are normalized when read without changing the database. Timed checks can seek the player.
 - All 196 Vitest tests and the production build passed. Local Playwright checked 390 WebKit and 1024, 1280 and 1440 Chromium, including validation, blank approval with a simulated response, zero page overflow, and instant desktop J/K switching and timed seeking. WebKit retained the existing report-only CSP diagnostic. Captures in screenshots-app/B1/.
 - Next step is B2, the flat Roster list and editor interactions. No landing, payout logic or database changes.
+
+## 2026-12-16 · B2
+
+- Roster has one search and filter toolbar, the three existing integration marks, a flat creator table from 1024px and labeled rows on mobile. It keeps the campaign controls, CSV validation and the owner, organization and prior-status checks for W-9 updates. The W-9 action now saves in one click without the browser confirmation. The native editor uses a 220ms pointer transition and respects reduced motion.
+- npm test passed 198/198 and npm run build passed. Local Playwright verified column alignment, search and filters, editor open and close, a creator edit, W-9 changes with stable row positions, invalid and valid CSV imports, and no horizontal page overflow. Captures in screenshots-app/B2/ at 390, 1024, 1280 and 1440. WebKit still logs the report-only CSP diagnostic. Standalone tsc retains the existing test-only error at src/lib/__tests__/payout-db.test.ts:295.
+- Next is B3, simplifying Connections. Stopped before B3. No new dependencies, live data changes or migrations.

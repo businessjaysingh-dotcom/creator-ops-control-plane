@@ -29,7 +29,11 @@ export const viewMeta = {
       "Compare monthly client retainers against linked creator ledger costs recorded this month.",
     group: "clients" as const,
   },
-  roster: {title:"Creators & campaigns",subtitle:"Manage creator profiles, portal access and campaign rates.", group:"roster" as const},
+  roster: {
+    title: "Roster",
+    subtitle: "Manage creator profiles, portal access and campaign rates.",
+    group: "roster" as const,
+  },
   connections: {
     title: "Connections & Rules",
     subtitle:
