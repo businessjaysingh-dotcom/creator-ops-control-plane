@@ -82,7 +82,7 @@ function Collect({ active = true, reduced }: { active?: boolean; reduced: boolea
           );
         })}
       </div>
-      <p><CopyX size={16} aria-hidden />Duplicate blocked <span>SHA-256</span></p>
+      <p><CopyX size={16} aria-hidden />Duplicate blocked <span>Same file, new name</span></p>
     </div>
   );
 }

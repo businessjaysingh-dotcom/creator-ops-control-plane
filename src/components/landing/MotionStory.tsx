@@ -52,7 +52,7 @@ function Intake() {
 }
 
 const sequence = [
-  ["Upload", hook.file + " arrives. Cadence Ops fingerprints the video with SHA-256."],
+  ["Upload", hook.file + " arrives. Cadence Ops gives the file a fingerprint, so the same clip cannot come back under a new name."],
   ["Upload", renamed + " has the same fingerprint. The repeat is blocked before review."],
   ["Daily QA", "Watch the hook and approve the clip or request a fix."],
   ["Daily QA", "The creator sees the new status in their portal."],
@@ -110,7 +110,7 @@ function StepDetail({ step, next }: { step: number; next: () => void }) {
       {[hook.file, renamed].slice(0, step + 1).map((file, index) => (
         <div className={s.fingerprint} key={file}>
           <HookPoster />
-          <div><strong>{file}</strong><code>SHA-256 <b>{hookHash}</b></code></div>
+          <div><strong>{file}</strong><code>Fingerprint <b>{hookHash}</b></code></div>
           {index === 1 ? <LockKeyhole size={20} aria-hidden /> : <Fingerprint size={22} aria-hidden />}
         </div>
       ))}

@@ -21,7 +21,7 @@ export const questions = [
   },
   {
     question: "How does Cadence stop duplicate clips?",
-    answer: "Every uploaded file gets a SHA-256 fingerprint. If the same file comes in again, even under a new name, Cadence blocks it so it cannot be approved and paid twice.",
+    answer: "Every upload gets a unique file fingerprint. If the same file comes in again, even under a new name, Cadence blocks it so it cannot be approved and paid twice.",
   },
 ];
 

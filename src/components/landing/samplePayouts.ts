@@ -38,7 +38,7 @@ export const rows = [
   { handle: creator.devon, item: "2 videos", status: status.held, reason: "Missing W-9. Stays out of the CSV", detail: status.missing },
   { handle: creator.tessa, item: "view milestone", status: status.held, reason: "Hold for audit before bonus pays", detail: status.audit },
   { handle: phone.handle, item: "post", status: status.held, reason: "On watchlist · No live post link yet" },
-  { handle: creator.lena, item: renamed, status: status.blocked, reason: "Blocked at upload · Same SHA-256" },
+  { handle: creator.lena, item: renamed, status: status.blocked, reason: "Blocked at upload · Same file, renamed" },
   { handle: packing.handle, item: "base video", status: status.ready, reason: readyReason, detail: money(ariPay) },
 ] as const;
 export const payoutRows = rows.filter(row => "detail" in row);
