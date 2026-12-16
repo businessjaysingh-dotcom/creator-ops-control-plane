@@ -33,7 +33,7 @@ export const viewMeta = {
   connections: {
     title: "Connections & Rules",
     subtitle:
-      "Check Discord and Airtable delivery health, retry failed events, and edit campaign payout rates.",
+      "Connect Slack, Discord and Airtable, review deliveries and manage payout rates.",
     group: "connections" as const,
   },
 };

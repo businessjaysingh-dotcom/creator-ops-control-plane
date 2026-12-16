@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useTransition } from "react";
 import { ChartBarIcon, LedgerIcon, PlayFrameIcon, PlugIcon } from "@/components/Icons";
 import { viewKey, viewMeta, type ViewKey } from "./meta";
 
@@ -25,8 +25,16 @@ export default function WorkspaceNav({ counts, tabs = false }: {
   const query = useSearchParams();
   const [active, select] = useOptimistic(viewKey(query.get("view")));
   const [pending, startTransition] = useTransition();
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = nav.current;
+    const link = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (bar && link && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollLeft += link.getBoundingClientRect().left - bar.getBoundingClientRect().left - 12;
+    }
+  }, [active]);
   return (
-    <nav aria-label={tabs ? "Daily QA" : "Workspace navigation"} aria-busy={pending}
+    <nav ref={nav} aria-label={tabs ? "Daily QA" : "Workspace navigation"} aria-busy={pending}
       className={tabs ? "workspace-tabs" : "workspace-nav"}>
       {(tabs ? sections : sidebar).map(([key, label, Icon]) => {
         const href = "/app?view=" + key;

@@ -5,7 +5,6 @@ import { AlertIcon } from "@/components/Icons";
 import { intakePath } from "@/lib/intake";
 import { workspace } from "@/lib/session";
 import { fetchLiveSubmissions } from "@/lib/submissions-store";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
 import { assignClip } from "../actions";
 
 function formatQaStatus(status: string): { label: string; cls: string } {
@@ -34,8 +33,7 @@ function formatQaStatus(status: string): { label: string; cls: string } {
 }
 
 export default async function QueueView() {
-  const { db, orgId, agency } = await workspace();
-  const env = getIntegrationEnvStatus();
+  const { db, orgId } = await workspace();
   const [queue, creators, clients] = await Promise.all([
     fetchLiveSubmissions(),
     db
@@ -76,9 +74,7 @@ export default async function QueueView() {
       <div className="hidden flex-wrap items-center justify-between gap-2 rounded-xl sm:flex border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-[12px] text-[var(--text-2)]">
         <span>
           Showing latest <strong className="text-[var(--text)]">{queue.clips.length}</strong> drafts.
-          Decisions save to Supabase
-          {agency && env.discordConfigured && ", post feedback to Discord"}
-          {agency && env.airtableConfigured && ", and sync rows to Airtable"}.
+          Reviews save here and sync to connected services.
         </span>
         <Link
           href={intakePath(orgId)}
@@ -346,7 +342,7 @@ export default async function QueueView() {
                         rows={2}
                         name="message"
                         aria-label="Review feedback"
-                        placeholder="Write plain feedback for the creator (sent to Discord and logged to Airtable)…"
+                        placeholder="Write feedback for the creator…"
                         defaultValue={c.reviewNote ?? c.qaResult.suggestedDiscordReply ?? ""}
                         className="cr-input block w-full"
                       />

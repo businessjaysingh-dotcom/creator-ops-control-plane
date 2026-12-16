@@ -1,14 +1,13 @@
 import AgencyName from "./AgencyName";
-import IntegrationMark from "@/components/IntegrationMark";
+import ConnectionCard from "./ConnectionCard";
 import OperatorAction from "@/components/OperatorAction";
-import ConnectionDisconnectButton from "@/components/ConnectionDisconnectButton";
 import Link from "next/link";
 import ClientsView from "./ClientsView";
 import { AlertIcon, CheckIcon, RefreshIcon } from "@/components/Icons";
 import { workspace } from "@/lib/session";
 import { airtableHint } from "@/lib/delivery";
 import { fetchLiveWebhookDeliveries } from "@/lib/submissions-store";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { orgConnections } from "@/lib/org-connections";
 
 import { SampleLoader } from "./EmptyStateCard";
 function deliveryStatusPill(status: string): { label: string; cls: string } {
@@ -44,12 +43,12 @@ function deliveryErrorHint(provider: string, httpStatus: number): string {
       return "Airtable rejected a column name or value. Confirm the Submissions table columns match your field mapping.";
     }
     if (httpStatus === 404) {
-      return "Airtable could not find the base or table ID. Verify AIRTABLE_BASE_ID and AIRTABLE_TABLE_NAME.";
+      return "Airtable could not find the base or table ID. Check the base and table IDs above.";
     }
   }
   if (provider === "discord") {
     if (httpStatus === 401 || httpStatus === 404) {
-      return "Discord rejected this webhook URL. Recreate the webhook in #submissions and update DISCORD_WEBHOOK_URL.";
+      return "Discord rejected this webhook URL. Update your Discord connection with a new webhook.";
     }
     if (httpStatus === 429) {
       return "Discord rate-limited requests briefly. Wait a minute, then click Retry.";
@@ -66,110 +65,22 @@ function cleanEventName(eventType: string): string {
 }
 
 export default async function ConnectionsView() {
-  const { agency, org } = await workspace();
-  const { logs, error } = await fetchLiveWebhookDeliveries();
-  const env = getIntegrationEnvStatus();
-
-  const providers = [
-    {
-      key: "discord" as const,
-      name: "Discord #submissions",
-      role: "Posts human-approved QA decisions and revision notes directly back into your creator channel.",
-      envVars: "DISCORD_WEBHOOK_URL",
-      configured: agency && env.discordConfigured,
-      scope: "Outbound webhook (write-only to channel)",
-      consequence:
-        "Disconnecting Discord stops QA approvals and revision requests from posting to #submissions. Draft reviews will still save in Cadence Ops.",
-    },
-    {
-      key: "airtable" as const,
-      name: `Airtable (${env.airtableTableName})`,
-      role: "Creates and updates reviewed clip records in your agency base automatically after QA decisions.",
-      envVars: "AIRTABLE_API_KEY, AIRTABLE_BASE_ID",
-      configured: agency && env.airtableConfigured,
-      scope: `Table: ${env.airtableTableName} (data.records:read + write)`,
-      consequence:
-        "Disconnecting Airtable stops approved and flagged clips from syncing to your Submissions table. Past delivery history stays logged here.",
-    },
-  ];
+  const [{ org }, { logs, error }, { summaries, available }] = await Promise.all([
+    workspace(), fetchLiveWebhookDeliveries(), orgConnections(),
+  ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AgencyName name={org.name} />
-      {/* Integration connection cards */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {providers.map((p) => (
-          <div key={p.key} className="cr-card min-w-0 p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-2">
-                  <IntegrationMark name={p.key} />
-                  <h2 className="text-[14px] font-semibold text-[var(--text)]">{p.name}</h2>
-                </div>
-                <p className="mt-1 text-[12px] leading-[1.5] text-[var(--text-2)]">{p.role}</p>
-              </div>
-              {!p.configured ? (
-                <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">Not set up</span>
-              ) : logs.find(log => log.provider === p.key)?.status === "failed" ? (
-                <span className="cr-pill-danger">Failing</span>
-              ) : (
-                <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs">Connected</span>
-              )}
-            </div>
-
-            <div className="mt-3.5 border-t border-[var(--border)] pt-3 text-[11px] text-[var(--text-2)]">
-              <div className="font-mono text-[var(--text)]">{p.scope}</div>
-              {!p.configured && (
-                <p className="mt-1">
-                  {agency
-                    ? `Add ${p.envVars} in Vercel Environment Variables to enable live deliveries.`
-                    : "Shared agency credentials are restricted to the configured primary agency organization."}
-                </p>
-              )}
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              {p.configured ? (
-                <>
-                  <OperatorAction
-                    endpoint="webhooks/simulate"
-                    payload={{ provider: p.key, action: "simulate" }}
-                  >
-                    <button
-                      type="submit"
-                      className="cr-btn-secondary text-sm"
-                    >
-                      <RefreshIcon className="h-3.5 w-3.5" />
-                      <span>Send test event</span>
-                    </button>
-                  </OperatorAction>
-
-                  <ConnectionDisconnectButton
-                    providerName={p.name}
-                    envVarNames={p.envVars}
-                    consequence={p.consequence}
-                  />
-                </>
-              ) : (
-                <span className="text-[12px] text-[var(--text-2)]">Waiting for credentials</span>
-              )}
-            </div>
-          </div>
+      {!available && (
+        <p role="status" className="cr-card p-4 text-sm">
+          Connection storage is unavailable. Ask your administrator to check migration 007 and server configuration.
+        </p>
+      )}
+      <div className="grid gap-3 md:grid-cols-3">
+        {summaries.map(summary => (
+          <ConnectionCard key={summary.provider} summary={summary} available={available} />
         ))}
-        <div className="cr-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-semibold">viral.app</h2>
-            <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">No live connection</span>
-          </div>
-          <Link className="cr-btn-secondary mt-4 text-sm" href="/app?view=watch">View watchlist</Link>
-        </div>
-        <div className="cr-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-semibold">Wise / Dots CSV</h2>
-            <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">File export</span>
-          </div>
-          <Link className="cr-btn-secondary mt-4 text-sm" href="/app?view=payouts">Open Friday close</Link>
-        </div>
       </div>
 
       {/* Scannable Event Delivery Log */}
@@ -178,8 +89,7 @@ export default async function ConnectionsView() {
           <div>
             <h2 className="text-[14px] font-semibold text-[var(--text)]">Event delivery log</h2>
             <p className="text-[12px] text-[var(--text-2)]">
-              Every Discord message and Airtable sync records its HTTP status, timing, and safe
-              manual retry link.
+              Review delivery times and HTTP status, then retry failed events.
             </p>
           </div>
           <span className="font-mono text-[11px] text-[var(--text-2)]">
@@ -195,7 +105,7 @@ export default async function ConnectionsView() {
           <div className="px-6 py-8 text-center">
             <h3 className="text-[14px] font-semibold text-[var(--text)]">No deliveries recorded yet</h3>
             <p className="mx-auto mt-1 max-w-[440px] text-[13px] text-[var(--text-2)]">
-              Click &ldquo;Send test event&rdquo; above or review a draft in Daily QA &amp; Radar to
+              Test a connection above or review a draft in Daily QA &amp; Radar to
               see live HTTP responses logged here.
             </p>
             <SampleLoader />
@@ -208,9 +118,7 @@ export default async function ConnectionsView() {
               const hint = l.status === "failed" ? deliveryErrorHint(l.provider, l.httpStatus) : "";
               const canRetry =
                 l.status === "failed" &&
-                agency &&
-                ((l.provider === "discord" && env.discordConfigured) ||
-                  (l.provider === "airtable" && env.airtableConfigured));
+                summaries.some(item => item.provider === l.provider && item.connected);
 
               return (
                 <div
@@ -285,6 +193,11 @@ export default async function ConnectionsView() {
             })}
           </div>
         )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <Link className="cr-btn-secondary" href="/app?view=watch">View watchlist</Link>
+        <Link className="cr-btn-secondary" href="/app?view=payouts">Wise / Dots CSV export</Link>
       </div>
 
       {/* Campaign payout rules */}

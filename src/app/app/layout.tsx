@@ -4,7 +4,7 @@ import WorkspaceHeader from "@/components/WorkspaceHeader";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
 import { intakePath } from "@/lib/intake";
 import { workspace } from "@/lib/session";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { orgConnections } from "@/lib/org-connections";
 import { pendingReviews, setupCounts } from "./_views/counts";
 import WorkspaceNav, { ViewHeader } from "./_views/WorkspaceNav";
 import "../workspace.css";
@@ -21,15 +21,11 @@ async function Sidebar() {
 }
 
 async function Setup() {
-  const { db, orgId, agency } = await workspace();
-  const env = getIntegrationEnvStatus();
-  const [counts, deliveries] = await Promise.all([
-    setupCounts(),
-    db.from("webhook_deliveries").select("id", { count: "exact", head: true }).eq("org_id", orgId),
-  ]);
+  const { orgId } = await workspace();
+  const [counts, { summaries }] = await Promise.all([setupCounts(), orgConnections()]);
   return <OnboardingChecklist orgId={orgId} intakePath={intakePath(orgId)}
     hasCampaign={!!counts.campaigns} hasCreator={!!counts.creators} hasSubmission={!!counts.submissions}
-    hasConnection={(agency && (env.discordConfigured || env.airtableConfigured)) || !!deliveries.count} />;
+    hasConnection={summaries.some(connection => connection.connected)} />;
 }
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {

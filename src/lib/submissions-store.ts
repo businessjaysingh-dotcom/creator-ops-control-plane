@@ -47,6 +47,7 @@ export interface WebhookDeliveryDbRow {
   id: string;
   submission_id: string | null;
   provider:
+    | "slack"
     | "discord"
     | "airtable"
     | "viral_app"
@@ -367,7 +368,7 @@ export async function updateLiveSubmissionDecision(params: {
 
 export async function insertWebhookDeliveryLog(params: {
   submissionId?: string | null;
-  provider: "discord" | "airtable" | "viral_app" | "dots";
+  provider: "slack" | "discord" | "airtable" | "viral_app" | "dots";
   eventType: string;
   idempotencyKey: string;
   httpStatus: number;

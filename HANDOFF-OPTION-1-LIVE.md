@@ -742,3 +742,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Completed setup starts collapsed. Reused the landing mark, made QA metrics neutral except Approved, and added an inline Connections rename protected by organization and owner filters.
 - 114 tests and production build passed. Local Chromium 1440 and WebKit 390 verified visible clip footage, setup controls, agency rename, marks, target sizes and fields. Captures in screenshots-app/W2/.
 - Next is W3, per-agency connection settings and migration 007.
+
+## 2026-12-15 · W3
+
+- Migration 007 adds service-only connection storage and extends the existing delivery provider check. Each request resolves an owned workspace. Masked cards support setup, replacement, tests and disconnection. Cleared rows suppress legacy settings. Updated Discord and Airtable QA and retry delivery to follow those same settings.
+- 136 tests and production build passed. Applied 007 twice in PGlite, checked browser roles were denied, and exercised invalid input, save, update and disconnect with local Chromium and WebKit fixtures at 1440 and 390. Captures in screenshots-app/W3/.
+- Next is W4, Slack QA and payout messages and retries. Apply 007 to live Supabase separately. No live provider changes.

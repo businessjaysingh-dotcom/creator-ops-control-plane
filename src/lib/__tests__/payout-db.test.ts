@@ -49,6 +49,7 @@ beforeAll(async () => {
     "004_payout_close.sql",
     "005_portal_earnings_refresh.sql",
     "006_portal_review_note.sql",
+    "007_org_connections.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -221,4 +222,23 @@ it("keeps reviewer notes private outside confirmed creator fix requests", async 
   expect((await portal()).rows).toEqual([]);
   await db.exec("set role anon");
   await expect(portal()).rejects.toThrow(/permission denied/);
+});
+
+it("stores connections for service role only and accepts Slack delivery logs", async () => {
+  await db.exec(`set role service_role;
+    insert into org_connections(org_id,provider) values ('${org}','slack');
+    set role authenticated;
+    insert into webhook_deliveries(org_id,provider,event_type,idempotency_key,http_status,status,payload_summary)
+      values ('${org}','slack','connection.test','test',200,'delivered','Test');`);
+  for (const role of ["anon", "authenticated"]) {
+    for (const statement of ["select * from org_connections", "update org_connections set enabled=false"]) {
+      await db.exec(`set role ${role}; savepoint blocked`);
+      await expect(db.exec(statement)).rejects.toThrow(/permission denied/);
+      await db.exec("rollback to blocked; release savepoint blocked");
+    }
+  }
+  await db.exec("reset role");
+  const info = await db.query("select relrowsecurity from pg_class where oid='public.org_connections'::regclass");
+  expect(info.rows).toEqual([{ relrowsecurity: true }]);
+  expect((await db.query("select * from pg_policies where tablename='org_connections'")).rows).toEqual([]);
 });

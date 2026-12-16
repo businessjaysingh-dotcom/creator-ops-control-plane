@@ -1,13 +1,9 @@
 import { workspace } from "@/lib/session";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { orgConnections } from "@/lib/org-connections";
 import { retryMetadata } from "@/lib/delivery";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  logSubmissionToAirtable,
-  sendDiscordQaMessage,
-  type AirtableSubmissionPayload,
-} from "@/lib/integrations";
+import type { AirtableSubmissionPayload } from "@/lib/integrations";
 import { computeLedgerIdempotencyKey } from "@/lib/payout-engine";
 import {
   getWebhookDeliveryById,
@@ -18,18 +14,13 @@ import {
 } from "@/lib/submissions-store";
 
 const SimulateWebhookSchema = z.object({
-  provider: z.enum(["discord", "airtable"]),
+  provider: z.enum(["slack", "discord", "airtable"]),
   action: z.enum(["simulate", "replay"]).default("simulate"),
   originalId: z.string().optional(),
 });
 
 export async function POST(req: Request) {
-  const { agency, db, orgId } = await workspace();
-  if (!agency)
-    return NextResponse.json(
-      { error: "No agency connections" },
-      { status: 403 },
-    );
+  const { db, orgId } = await workspace();
   try {
     const json = await req.json().catch(() => ({}));
     const parsed = SimulateWebhookSchema.safeParse(json);
@@ -42,10 +33,8 @@ export async function POST(req: Request) {
     }
 
     const { provider, action, originalId } = parsed.data;
-    const env = getIntegrationEnvStatus();
-    if (
-      !(provider === "discord" ? env.discordConfigured : env.airtableConfigured)
-    )
+    const connections = await orgConnections();
+    if (!connections[provider])
       return NextResponse.json(
         { error: "Provider not configured" },
         { status: 409 },
@@ -71,7 +60,7 @@ export async function POST(req: Request) {
           nowIso,
         ]).slice(0, 16);
 
-        if (existing.provider === "discord") {
+        if (existing.provider === "discord" && connections.discord) {
           const discordPayload = {
             channelName: String(storedPayload.channelName || "#submissions"),
             creatorHandle: String(storedPayload.creatorHandle || "@creator"),
@@ -82,7 +71,7 @@ export async function POST(req: Request) {
             message: String(storedPayload.message || existing.payload_summary),
           };
           await markWebhookDeliveryReplayed(existing.id);
-          const res = await sendDiscordQaMessage(discordPayload);
+          const res = await connections.discord(discordPayload);
           const delivery = await insertWebhookDeliveryLog({
             submissionId: existing.submission_id,
             provider: "discord",
@@ -93,7 +82,6 @@ export async function POST(req: Request) {
             latencyMs: res.latencyMs,
             summary: `[Retry] ${res.summary}`,
             requestPayload: discordPayload,
-            responseBody: res.responseBody,
           });
 
           return NextResponse.json({
@@ -103,7 +91,7 @@ export async function POST(req: Request) {
           });
         }
 
-        if (existing.provider === "airtable") {
+        if (existing.provider === "airtable" && connections.airtable) {
           const clip = existing.submission_id
             ? await getLiveSubmissionById(existing.submission_id)
             : null;
@@ -132,7 +120,7 @@ export async function POST(req: Request) {
             airtableRecordId: clip?.airtable_record_id ?? null,
           };
           await markWebhookDeliveryReplayed(existing.id);
-          const res = await logSubmissionToAirtable(airtablePayload);
+          const res = await connections.airtable(airtablePayload);
           if (clip && res.ok && res.externalRecordId) {
             await db
               .from("video_submissions")
@@ -154,7 +142,6 @@ export async function POST(req: Request) {
               string,
               unknown
             >,
-            responseBody: res.responseBody,
           });
 
           return NextResponse.json({
@@ -172,14 +159,26 @@ export async function POST(req: Request) {
         { status: 404 },
       );
 
-    // Live Test Event for Discord / Airtable when clicking "Send Test Event" in Connections & Rules
+    // Tests use the same workspace-scoped destinations as reviews.
     const idempotencyKey = computeLedgerIdempotencyKey([
       provider,
       action,
       originalId ?? nowIso,
     ]).slice(0, 16);
 
-    if (provider === "discord") {
+    if (provider === "slack" && connections.slack) {
+      const text = "Test message from Cadence Ops. Slack is connected.";
+      const result = await connections.slack(text);
+      const delivery = await insertWebhookDeliveryLog({
+        provider, eventType: "connection.test", idempotencyKey,
+        httpStatus: result.httpStatus, latencyMs: result.latencyMs,
+        status: result.ok ? "delivered" : "failed",
+        summary: "Slack connection test", requestPayload: { text },
+      });
+      return NextResponse.json({ ok: result.ok, delivery });
+    }
+
+    if (provider === "discord" && connections.discord) {
       const testPayload = {
         channelName: "#submissions",
         creatorHandle: "@cadence.test",
@@ -188,7 +187,7 @@ export async function POST(req: Request) {
         message:
           "Live Discord webhook test from Cadence Ops Connections & Rules.",
       };
-      const res = await sendDiscordQaMessage(testPayload);
+      const res = await connections.discord(testPayload);
       const delivery = await insertWebhookDeliveryLog({
         provider: "discord",
         eventType: "connection.test",
@@ -198,12 +197,11 @@ export async function POST(req: Request) {
         latencyMs: res.latencyMs,
         summary: res.summary,
         requestPayload: testPayload,
-        responseBody: res.responseBody,
       });
       return NextResponse.json({ ok: res.ok, delivery });
     }
 
-    if (provider === "airtable") {
+    if (provider === "airtable" && connections.airtable) {
       const testPayload: AirtableSubmissionPayload = {
         submissionId: `test-${Date.now()}`,
         creatorHandle: "@cadence.test",
@@ -217,7 +215,7 @@ export async function POST(req: Request) {
           "Live Airtable logging check from Cadence Ops Connections & Rules.",
         reviewedAt: nowIso,
       };
-      const res = await logSubmissionToAirtable(testPayload);
+      const res = await connections.airtable(testPayload);
       const delivery = await insertWebhookDeliveryLog({
         provider: "airtable",
         eventType: "connection.test",
@@ -227,7 +225,6 @@ export async function POST(req: Request) {
         latencyMs: res.latencyMs,
         summary: res.summary,
         requestPayload: testPayload as unknown as Record<string, unknown>,
-        responseBody: res.responseBody,
       });
       return NextResponse.json({ ok: res.ok, delivery });
     }
@@ -236,15 +233,7 @@ export async function POST(req: Request) {
       { error: "Unsupported provider" },
       { status: 400 },
     );
-  } catch (err) {
-    return NextResponse.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to execute webhook action",
-      },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ error: "Could not confirm delivery. Check the log before retrying." }, { status: 500 });
   }
 }

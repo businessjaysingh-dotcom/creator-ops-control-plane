@@ -85,6 +85,7 @@ export async function sendDiscordQaMessage(params: {
   try {
     const res = await fetchImpl(webhookUrl, {
       method: "POST",
+      redirect: "error", signal: AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         username: "Cadence Ops QA",
@@ -116,9 +117,9 @@ export async function sendDiscordQaMessage(params: {
       summary: `Posted QA update for ${params.creatorHandle} (${params.clipTitle}) to Discord ${params.channelName}.`,
       responseBody: bodyText.slice(0, 200),
     };
-  } catch (err) {
+  } catch {
     const latencyMs = Math.max(1, Date.now() - startedAt);
-    const msg = err instanceof Error ? err.message : "Network error calling Discord";
+    const msg = "Network error calling Discord";
     return {
       ok: false,
       mode: "live",
@@ -193,6 +194,7 @@ export async function logSubmissionToAirtable(
 
   try {
     const res = await fetchImpl(endpoint, {
+      redirect: "error", signal: AbortSignal.timeout(5000),
       method: isPatch ? "PATCH" : "POST",
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
@@ -204,24 +206,13 @@ export async function logSubmissionToAirtable(
     const bodyText = await res.text().catch(() => "");
 
     if (!res.ok) {
-      let detail = "";
-      try {
-        const errJson = JSON.parse(bodyText) as { error?: { type?: string; message?: string } | string };
-        if (typeof errJson.error === "string") detail = ` (${errJson.error})`;
-        else if (errJson.error?.type || errJson.error?.message) {
-          detail = ` (${[errJson.error.type, errJson.error.message].filter(Boolean).join(": ")})`;
-        }
-      } catch {
-        if (bodyText) detail = ` (${bodyText.slice(0, 120)})`;
-      }
-
       return {
         ok: false,
         mode: "live",
         httpStatus: res.status,
         latencyMs,
         deliveredAt,
-        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]${detail}`,
+        summary: `Airtable ${isPatch ? "update" : "create"} failed for ${payload.clipTitle} [HTTP ${res.status}]`,
         responseBody: bodyText.slice(0, 500),
       };
     }
@@ -229,7 +220,7 @@ export async function logSubmissionToAirtable(
     let recordId = payload.airtableRecordId ?? undefined;
     try {
       const parsed = JSON.parse(bodyText) as { id?: string };
-      if (parsed.id) recordId = parsed.id;
+      if (typeof parsed.id === "string" && /^rec[A-Za-z0-9]+$/.test(parsed.id)) recordId = parsed.id;
     } catch {
       // ignore non-JSON body
     }
@@ -244,9 +235,9 @@ export async function logSubmissionToAirtable(
       summary: `${isPatch ? "Updated" : "Logged"} Airtable row${recordId ? ` (${recordId})` : ""} in ${config.tableName}: ${payload.clipTitle} -> ${payload.qaStatus}.`,
       responseBody: bodyText.slice(0, 200),
     };
-  } catch (err) {
+  } catch {
     const latencyMs = Math.max(1, Date.now() - startedAt);
-    const msg = err instanceof Error ? err.message : "Network error calling Airtable";
+    const msg = "Network error calling Airtable";
     return {
       ok: false,
       mode: "live",

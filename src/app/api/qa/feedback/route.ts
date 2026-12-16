@@ -1,12 +1,8 @@
 import { workspace } from "@/lib/session";
-import { getIntegrationEnvStatus } from "@/lib/supabase-admin";
+import { orgConnections } from "@/lib/org-connections";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  logSubmissionToAirtable,
-  sendDiscordQaMessage,
-  type AirtableSubmissionPayload,
-} from "@/lib/integrations";
+import type { AirtableSubmissionPayload } from "@/lib/integrations";
 import { computeLedgerIdempotencyKey } from "@/lib/payout-engine";
 import {
   getLiveSubmissionById,
@@ -46,8 +42,7 @@ function actionToQaStatus(
 }
 
 export async function POST(req: Request) {
-  const { db, orgId, agency } = await workspace();
-  const env = getIntegrationEnvStatus();
+  const { db, orgId } = await workspace();
   try {
     const json = await req.json();
     const parsed = QaFeedbackRequestSchema.safeParse(json);
@@ -113,8 +108,9 @@ export async function POST(req: Request) {
       message: input.message,
     };
 
-    if (agency && env.discordConfigured) {
-      const discordRes = await sendDiscordQaMessage(discordPayload);
+    const connections = await orgConnections();
+    if (connections.discord) {
+      const discordRes = await connections.discord(discordPayload);
       const discordKey = computeLedgerIdempotencyKey([
         "discord",
         input.clipId,
@@ -132,16 +128,12 @@ export async function POST(req: Request) {
         latencyMs: discordRes.latencyMs,
         summary: discordRes.summary,
         requestPayload: discordPayload,
-        responseBody: discordRes.responseBody,
       });
       newWebhookLogs.push(discordLog);
     }
 
     // 3. Log/update row in Airtable for QA decisions (approve / request_fix / reject_duplicate)
-    let airtableRes: Awaited<
-      ReturnType<typeof logSubmissionToAirtable>
-    > | null = null;
-    if (qaStatus && agency && env.airtableConfigured) {
+    if (qaStatus && connections.airtable) {
       const airtablePayload: AirtableSubmissionPayload = {
         submissionId: input.clipId,
         creatorHandle: existingRow?.creator_handle || input.creatorHandle,
@@ -160,7 +152,7 @@ export async function POST(req: Request) {
         airtableRecordId: existingRow?.airtable_record_id ?? null,
       };
 
-      airtableRes = await logSubmissionToAirtable(airtablePayload);
+      const airtableRes = await connections.airtable(airtablePayload);
 
       // Save returned Airtable record ID back to video_submissions so future updates PATCH cleanly
       if (submissionUuid && airtableRes.ok && airtableRes.externalRecordId) {
@@ -194,7 +186,6 @@ export async function POST(req: Request) {
         latencyMs: airtableRes.latencyMs,
         summary: airtableRes.summary,
         requestPayload: airtablePayload as unknown as Record<string, unknown>,
-        responseBody: airtableRes.responseBody,
       });
       newWebhookLogs.push(airtableLog);
     }
@@ -209,11 +200,10 @@ export async function POST(req: Request) {
       dbError,
       newWebhookLogs,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       {
-        error:
-          err instanceof Error ? err.message : "Failed to dispatch QA feedback",
+        error: "Failed to dispatch QA feedback",
       },
       { status: 500 },
     );

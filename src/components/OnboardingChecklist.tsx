@@ -54,8 +54,8 @@ export default function OnboardingChecklist({
     },
     {
       num: 4,
-      title: "Check Discord & Airtable",
-      detail: "Send a test event so approvals post and log automatically.",
+      title: "Connect a service",
+      detail: "Set up Slack, Discord or Airtable and test the connection.",
       done: hasConnection,
       href: "/app?view=connections",
       cta: hasConnection ? "View delivery log" : "Check connections",
