@@ -107,15 +107,27 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
               </form>
             ) : <Link className="underline" href="/app?view=roster">Add a creator and campaign</Link>}
           </details>
-          <label className="block font-medium">Review feedback
-            <textarea ref={feedback} disabled={busy} value={message} onChange={e => onMessage(e.target.value)}
-              className="cr-input mt-2 block w-full font-normal" maxLength={1200} rows={2} placeholder="Write a note for the creator" />
-          </label>
-          {feedbackError && <p role="alert" className="text-sm text-[var(--danger)]">{feedbackError}</p>}
+          {clip.reviewNote && (
+            <p className="whitespace-pre-wrap text-xs text-[var(--text-2)]">Previous note · {clip.reviewNote}</p>
+          )}
+          <div>
+            <label htmlFor="review-note" className="block font-medium">Review note</label>
+            <p id="review-hint" className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">
+              Optional for Approve. Request fix and Reject duplicate require at least 4 characters, excluding spaces.
+            </p>
+            <textarea id="review-note" name="message" autoComplete="off" ref={feedback} disabled={busy}
+              value={message} onChange={e => onMessage(e.target.value)} aria-invalid={!!feedbackError}
+              aria-describedby={feedbackError ? "review-hint review-error" : "review-hint"}
+              className="cr-input mt-2 block w-full scroll-mt-32 aria-invalid:border-[var(--danger)]"
+              maxLength={1200} rows={2} />
+            <p id="review-error" aria-live="polite" className="mt-2 text-sm text-[var(--danger)] empty:mt-0">
+              {feedbackError}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
-            <button className="cr-btn" disabled={busy} onClick={() => onDecision("approve")}>Approve</button>
-            <button className="cr-btn-secondary" disabled={busy} onClick={() => onDecision("request_fix")}>Request fix</button>
-            <button className="min-w-11 text-xs text-[var(--text-2)]" disabled={busy} onClick={() => onDecision("reject_duplicate")}>Reject duplicate</button>
+            <button className="cr-btn cr-press" disabled={busy} onClick={() => onDecision("approve")}>Approve</button>
+            <button className="cr-btn-secondary cr-press" disabled={busy} onClick={() => onDecision("request_fix")}>Request fix</button>
+            <button className="cr-press min-w-11 text-xs text-[var(--text-2)]" disabled={busy} onClick={() => onDecision("reject_duplicate")}>Reject duplicate</button>
           </div>
         </div>
       </div>

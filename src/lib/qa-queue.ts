@@ -1,5 +1,14 @@
 import type { SubmissionClip } from "./submissions-store";
 
+export const feedbackHint = "Enter at least 4 characters, excluding spaces.";
+
+export function validFeedback(action: string, message: string) {
+  if (action === "approve") return true;
+  if (action === "request_fix" || action === "reject_duplicate")
+    return Array.from(message.replace(/\s/g, "")).length >= 4;
+  return message.length >= 4;
+}
+
 export const statusLabels = {
   pending_qa: "Needs review", approved: "Approved", revision_requested: "Fix requested",
   rejected_duplicate: "Duplicate",

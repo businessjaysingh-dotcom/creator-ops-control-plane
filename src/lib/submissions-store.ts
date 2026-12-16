@@ -337,7 +337,7 @@ export async function getLiveSubmissionById(
 export async function updateLiveSubmissionDecision(params: {
   id: string;
   qaStatus: "approved" | "revision_requested" | "rejected_duplicate";
-  reviewNote: string;
+  reviewNote: string | null;
   airtableRecordId?: string;
 }): Promise<{ updated: boolean; error?: string }> {
   if (!isUuid(params.id)) return { updated: false };

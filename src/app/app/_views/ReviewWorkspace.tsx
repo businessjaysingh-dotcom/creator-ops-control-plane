@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  filterQueue, filters, nextPending, queueShortcut, relativeTime, statusLabels,
+  feedbackHint, filterQueue, filters, nextPending, queueShortcut, relativeTime, statusLabels, validFeedback,
   type Filter, type ReviewClip,
 } from "@/lib/qa-queue";
 import ReviewDetails, { type AssignmentOptions, type Decision } from "./ReviewDetails";
@@ -40,7 +40,7 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
     return counts;
   }, [clips]);
   const active = visible.find(c => c.id === selected) ?? visible[0];
-  const message = active ? drafts[active.id] ?? active.reviewNote ?? active.qaResult.suggestedDiscordReply : "";
+  const message = active ? drafts[active.id] ?? "" : "";
   const showDetail = !!active && (desktop || detail);
 
   useEffect(() => setClips(initial), [initial]);
@@ -100,8 +100,8 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
   async function review(action: Decision) {
     if (!active || busy) return;
     const note = message.trim();
-    if (note.length < 4) {
-      setFeedbackError("Enter at least four characters of feedback before reviewing.");
+    if (!validFeedback(action, note)) {
+      setFeedbackError(feedbackHint);
       feedback.current?.focus();
       return;
     }
@@ -116,17 +116,24 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
       if (response.redirected) return location.assign("/login");
       const result = await response.json();
       if (!response.ok || result.dbUpdated !== true || result.clipId !== active.id || result.action !== action) {
-        setFeedbackError(result.error ?? "Could not confirm the review. Refresh before retrying.");
+        setNotice({ warning: true, text: result.error ?? "Could not confirm the review. Refresh before retrying." });
+        focusPane();
         return;
       }
       const failed = result.newWebhookLogs?.some((log: { status: string }) => log.status === "failed");
       const warning = result.deliveryWarning || result.dbError || (failed && "Delivery failed.");
       const status = decisions[action];
+      const saved = action === "approve"
+        ? (note ? `Approved “${active.clipTitle}”.` : `Approved “${active.clipTitle}” without a note.`)
+        : action === "request_fix"
+          ? `Requested a fix for “${active.clipTitle}”.`
+          : `Rejected “${active.clipTitle}” as a duplicate.`;
       setNotice({
         warning: !!warning, delivery: !!warning,
-        text: active.clipTitle + " · " + statusLabels[status] + " saved." + (warning ? " " + warning : ""),
+        text: warning ? saved + " " + warning : saved,
       });
-      setClips(rows => rows.map(row => row.id === active.id ? { ...row, qaStatus: status, reviewNote: note } : row));
+      setClips(rows => rows.map(row => row.id === active.id ? { ...row, qaStatus: status, reviewNote: note || null } : row));
+      setDrafts(previous => ({ ...previous, [active.id]: "" }));
       const next = nextPending(filterQueue(clips, "all", query), active.id);
       if (next) {
         if (filter !== "all") setFilter("pending_qa");
@@ -146,7 +153,8 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
       });
       router.refresh();
     } catch {
-      setFeedbackError("Could not confirm the review. Refresh before retrying.");
+      setNotice({ warning: true, text: "Could not confirm the review. Refresh before retrying." });
+      focusPane();
     } finally {
       setBusy(false);
     }
@@ -159,13 +167,15 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
         fixes={totals.revision_requested}
         active={filter} select={selectStatus} spark={spark} busy={busy} />
       <div ref={pane} className="scroll-mt-28 lg:scroll-mt-20">
-        {(notice || busy) && (
-          <div role={notice?.warning ? "alert" : "status"} className="cr-card mb-3 flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm">
-            {busy ? "Saving…" : notice?.text}
-            {notice?.delivery && <Link href="/app?view=connections" className="underline">Connections &amp; Rules</Link>}
-            {!busy && <button className="ml-auto min-w-11 text-xs" onClick={() => setNotice(null)}>Dismiss</button>}
-          </div>
-        )}
+        <div aria-live="polite">
+          {(notice || busy) && (
+            <div className="cr-card mb-3 flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm">
+              <span className={notice?.warning ? "text-[var(--danger)]" : undefined}>{busy ? "Saving…" : notice?.text}</span>
+              {notice?.delivery && <Link href="/app?view=connections" className="underline">Connections &amp; Rules</Link>}
+              {!busy && <button className="ml-auto min-w-11 text-xs" onClick={() => setNotice(null)}>Dismiss</button>}
+            </div>
+          )}
+        </div>
         <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[294px_minmax(0,1fr)]">
           <section className={"cr-card min-w-0 overflow-hidden " + (detail && active ? "hidden lg:block" : "")} aria-label="Review queue">
             <div className="p-3">

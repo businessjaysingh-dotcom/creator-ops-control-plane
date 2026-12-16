@@ -1,3 +1,4 @@
+import { feedbackHint, validFeedback } from "@/lib/qa-queue";
 import { deliverSlack, qaMessage } from "@/lib/slack-delivery";
 import { workspace } from "@/lib/session";
 import { orgConnections } from "@/lib/org-connections";
@@ -29,8 +30,10 @@ const QaFeedbackRequestSchema = z.object({
     "spark_renewal_nudge",
     "sample_nudge",
   ]),
-  message: z.string().min(4).max(1200),
+  message: z.string().trim().max(1200).default(""),
   channelName: z.string().default("#submissions"),
+}).refine(({ action, message }) => validFeedback(action, message), {
+  path: ["message"], message: feedbackHint,
 });
 
 function actionToQaStatus(
@@ -49,10 +52,11 @@ export async function POST(req: Request) {
     const parsed = QaFeedbackRequestSchema.safeParse(json);
 
     if (!parsed.success) {
+      const details = parsed.error.flatten();
       return NextResponse.json(
         {
-          error: "Invalid QA feedback payload",
-          details: parsed.error.flatten(),
+          error: details.fieldErrors.message?.[0] ?? "Invalid QA feedback payload",
+          details,
         },
         { status: 400 },
       );
@@ -80,7 +84,7 @@ export async function POST(req: Request) {
       const res = await updateLiveSubmissionDecision({
         id: submissionUuid,
         qaStatus,
-        reviewNote: input.message,
+        reviewNote: input.message || null,
       });
       dbUpdated = res.updated;
       dbError = res.error;
@@ -101,12 +105,13 @@ export async function POST(req: Request) {
             ? "DUPLICATE REJECTED"
             : input.action.toUpperCase();
 
+    const summary = input.message || "Clip approved.";
     const discordPayload = {
       channelName: input.channelName,
       creatorHandle: existingRow.creator_handle ?? input.creatorHandle,
       clipTitle: existingRow.clip_title,
       actionLabel,
-      message: input.message,
+      message: summary,
     };
 
     const connections = await orgConnections().catch(() => null);
@@ -122,7 +127,7 @@ export async function POST(req: Request) {
         newWebhookLogs.push(await deliverSlack(connections.slack, {
           eventType: "qa." + input.action, eventId: existingRow.id + ":" + reviewedAt,
           submissionId: existingRow.id,
-          ...qaMessage(existingRow, input.action, input.message),
+          ...qaMessage(existingRow, input.action, summary),
         }));
       } catch {
         deliveryWarning = "Review saved. Check Slack before retrying because delivery could not be confirmed.";
@@ -166,7 +171,7 @@ export async function POST(req: Request) {
         briefRef: existingRow?.brief_ref || input.briefRef || "Intake Form",
         videoUrl: existingRow.video_url.startsWith("r2://") ? new URL("/api/videos/"+existingRow.id,req.url).href : existingRow.video_url,
         qaStatus,
-        reviewNote: input.message,
+        reviewNote: summary,
         reviewedAt,
         airtableRecordId: existingRow?.airtable_record_id ?? null,
       };
