@@ -7,17 +7,16 @@ import s from "./Features.module.css";
 const previews = [
   ["Creator portal", CircleUserRound, PortalStreak],
   ["Client retainer margin", ChartNoAxesCombined, Margin],
-  ["Spark code expiry radar", Radar, SparkRadar],
+  ["Spark code expiry", Radar, SparkRadar],
 ] as const;
 
 export default function FeatureGallery() {
   return (
-    <div id="gallery" className={s.gallery} data-reveal-list>
+    <div id="gallery" className={s.gallery} role="region" aria-label="More workspace previews" tabIndex={0} data-skip-reveal>
       {previews.map(([title, Icon, Diagram]) => (
         <article key={title}>
-          <div className={s.miniHeader}><Icon size={18} aria-hidden />Sample data</div>
-          <h3>{title}</h3>
-          <div className={s.preview} data-diagram><Diagram /></div>
+          <h3><Icon size={18} aria-hidden />{title}</h3>
+          <div data-diagram><Diagram /></div>
         </article>
       ))}
     </div>

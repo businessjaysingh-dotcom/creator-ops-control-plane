@@ -1,20 +1,21 @@
+import Image from "next/image";
+import { Ban, FileVideo } from "lucide-react";
 import { hook, renamed } from "../samplePayouts";
-import { FileVideo, LockKeyhole } from "lucide-react";
-import { hookHash } from "../clipHashes";
 import s from "../Features.module.css";
 
 export default function DuplicateBlock() {
   return (
     <div className={s.files}>
-      <div className={s.file}>
-        <LockKeyhole size={16} />
-        <div>{hook.file}<small>Private upload</small></div>
-      </div>
-      <div className={s.file}>
-        <FileVideo size={16} />
-        <div>{renamed}<small className={s.hash}>{hookHash.match(/.{4}/g)?.map((part, i) => <span key={i}>{part}</span>)}</small></div>
-        <span className={s.blocked}>Duplicate blocked</span>
-      </div>
+      {[hook.file, renamed].map((file, i) => (
+        <figure key={file}>
+          <Image src={hook.poster} width={90} height={160} unoptimized alt="" />
+          <figcaption>
+            {file}
+            {i === 0 ? <span><FileVideo size={15} aria-hidden />Original</span>
+              : <span><Ban size={15} aria-hidden />Blocked</span>}
+          </figcaption>
+        </figure>
+      ))}
     </div>
   );
 }

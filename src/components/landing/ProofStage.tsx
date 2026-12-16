@@ -329,7 +329,7 @@ export default function ProofStage() {
       </div>
       <div className={s.fileStrip}>
         <FileSpreadsheet size={15} aria-hidden />
-        <span>Wise.csv / Dots.csv · {readyCount} ready ({totals.ready}) · {heldCount} held</span>
+        <span>Wise.csv / Dots.csv · {readyCount} ready · {heldCount} held</span>
       </div>
       <div id="proof-inspector" ref={inspector} className={s.inspector} role="status">
         <Info size={16} aria-hidden />
