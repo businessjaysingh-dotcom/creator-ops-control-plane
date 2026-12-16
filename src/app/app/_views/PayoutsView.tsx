@@ -102,8 +102,10 @@ export default async function PayoutsView() {
           >
             <AlertIcon className="h-4 w-4 shrink-0" />
             <span>
-              A creator has conflicting campaign streak rates. Resolve the rates in Connections &amp;
-              Rules before saving a draft batch.
+              A creator has conflicting streak bonuses. Match the rates before saving a draft.
+              <Link href="/app?view=roster#campaigns" className="ml-2 inline-flex min-h-11 items-center text-[var(--text)] underline underline-offset-4 hover:no-underline">
+                Edit rates in Roster
+              </Link>
             </span>
           </div>
         )}

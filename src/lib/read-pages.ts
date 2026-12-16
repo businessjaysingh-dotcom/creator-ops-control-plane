@@ -7,7 +7,7 @@ export async function readPages<T>(load: (from: number, to: number) => PromiseLi
   do {
     const page = await load(rows.length, rows.length + 499);
     if (page.error || !page.data || page.count === null || (total !== null && total !== page.count)) {
-      throw new Error("Could not load a consistent workspace snapshot.");
+      throw new Error("Could not load a consistent workspace snapshot.", { cause: page.error });
     }
     total = page.count;
     if (!page.data.length && rows.length < total) throw new Error("Incomplete workspace data.");

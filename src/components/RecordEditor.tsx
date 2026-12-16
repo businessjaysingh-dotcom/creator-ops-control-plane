@@ -8,10 +8,10 @@ import { dollars, type Creator, type Campaign } from "@/lib/roster";
 type Props = (
   | { kind: "creator"; record?: Creator }
   | { kind: "campaign"; record?: Campaign }
-) & { animate: boolean; onClose: (message?: string, saved?: Creator | Campaign) => void };
+) & { campaigns: Campaign[]; animate: boolean; onClose: (message?: string, saved?: Creator | Campaign) => void };
 
 function formatDollarsFromCents(value: string) {
-  return dollars(Number(value) || 0);
+  return value === "" ? "" : "= " + dollars(Number(value));
 }
 
 export default function RecordEditor(props: Props) {
@@ -42,13 +42,13 @@ export default function RecordEditor(props: Props) {
   const isNew = !props.record;
 
   const [retainerVal, setRetainerVal] = useState(
-    campaign ? String(campaign.monthly_retainer_cents) : "1500000",
+    campaign ? String(campaign.monthly_retainer_cents) : "",
   );
   const [baseVal, setBaseVal] = useState(
-    campaign ? String(campaign.base_rate_cents) : "1000",
+    campaign ? String(campaign.base_rate_cents) : "",
   );
   const [bonusVal, setBonusVal] = useState(
-    campaign ? String(campaign.streak_bonus_cents) : "30000",
+    campaign ? String(campaign.streak_bonus_cents) : "",
   );
 
   return (
@@ -80,7 +80,7 @@ export default function RecordEditor(props: Props) {
 
           <fieldset
             disabled={busy}
-            className="grid min-w-0 gap-4 border-0 p-0 text-[13px] text-[var(--text-2)] sm:grid-cols-2"
+            className="grid min-w-0 gap-3 border-0 sm:gap-4 p-0 text-[13px] text-[var(--text-2)] sm:grid-cols-2"
           >
             {props.kind === "creator" ? (
               <>
@@ -104,6 +104,7 @@ export default function RecordEditor(props: Props) {
                   </span>
                   <input
                     required
+                    spellCheck={false}
                     name="handle"
                     maxLength={80}
                     placeholder="@sofia.ugc"
@@ -118,13 +119,16 @@ export default function RecordEditor(props: Props) {
                   </span>
                   <input
                     required
+                    spellCheck={false}
                     name="email"
+                    aria-describedby="portal-hint"
                     type="email"
                     maxLength={254}
                     placeholder="creator@email.com"
                     defaultValue={creator?.email}
                     className="cr-input mt-1.5 block w-full"
                   />
+                  <span id="portal-hint" className="mt-1.5 block text-xs">Used for portal access and payouts.</span>
                 </label>
 
                 <label className="block">
@@ -142,18 +146,21 @@ export default function RecordEditor(props: Props) {
                   </select>
                 </label>
 
-                <label className="block text-[12px] font-semibold">
-                  Payout provider
+                <label className="block text-xs font-semibold text-[var(--text)]">
+                  Pays via
                   <select className="cr-input mt-1.5 block w-full" name="payout_rail" defaultValue={creator?.payout_rail ?? "wise"}>
                     <option value="wise">Wise</option><option value="dots">Dots</option>
                     <option value="paypal">PayPal (manual)</option><option value="trolley">Trolley (manual)</option>
                   </select>
                 </label>
-                <p className="text-[12px] text-[var(--text-2)] sm:col-span-2">
-                  Only the confirmed owner of this email address can view this creator&apos;s drafts
-                  and earnings in <code className="font-mono">/portal</code>. The same email receives the payout. Double-check spelling
-                  before saving.
-                </p>
+                <label className="block min-w-0 text-xs font-semibold text-[var(--text)]">
+                  Campaign (optional)
+                  <select className="cr-input mt-1.5 block w-full" name="default_campaign_id"
+                    defaultValue={creator?.default_campaign_id ?? ""}>
+                    <option value="">Use latest campaign this week</option>
+                    {props.campaigns.map(row => <option key={row.id} value={row.id}>{row.client_name}</option>)}
+                  </select>
+                </label>
               </>
             ) : (
               <>
@@ -175,7 +182,7 @@ export default function RecordEditor(props: Props) {
                   <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
                     <span>Monthly retainer (cents) *</span>
                     <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      = {formatDollarsFromCents(retainerVal)}
+                      {formatDollarsFromCents(retainerVal)}
                     </span>
                   </span>
                   <input
@@ -195,7 +202,7 @@ export default function RecordEditor(props: Props) {
                   <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
                     <span>Base rate per clip (cents) *</span>
                     <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      = {formatDollarsFromCents(baseVal)}
+                      {formatDollarsFromCents(baseVal)}
                     </span>
                   </span>
                   <input
@@ -215,7 +222,7 @@ export default function RecordEditor(props: Props) {
                   <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
                     <span>21-day streak bonus (cents) *</span>
                     <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      = {formatDollarsFromCents(bonusVal)}
+                      {formatDollarsFromCents(bonusVal)}
                     </span>
                   </span>
                   <input
@@ -229,13 +236,22 @@ export default function RecordEditor(props: Props) {
                     onChange={(e) => setBonusVal(e.target.value)}
                     className="cr-input mt-1.5 block w-full"
                   />
-                  <span className="mt-1 block text-[11px] text-[var(--text-2)]">
-                    Stored as exact integer cents (for example, 1000 = $10.00) so payouts never lose
-                    precision.
-                  </span>
                 </label>
               </>
             )}
+            <div className="sm:col-span-2">
+              <label htmlFor="weekly-target" className="text-xs font-semibold text-[var(--text)]">
+                {props.kind === "creator" ? "Weekly clip target override (optional)" : "Weekly clip target"}
+              </label>
+              <input id="weekly-target" type="number" name="weekly_clip_target" inputMode="numeric"
+                min="0" max="50" step="1" required={props.kind === "campaign"} autoComplete="off"
+                defaultValue={props.kind === "creator" ? creator?.weekly_clip_target ?? "" : campaign?.weekly_clip_target ?? 0}
+                aria-describedby="target-hint" className="cr-input mt-1.5 block w-full tabular-nums" />
+              <p id="target-hint" className="mt-1.5 text-xs leading-relaxed">
+                {props.kind === "creator" && "Leave blank to use the campaign target. "}
+                Enter 1 to 50 clips per week, or 0 for no target.
+              </p>
+            </div>
           </fieldset>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">

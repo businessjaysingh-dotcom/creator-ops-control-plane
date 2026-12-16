@@ -40,24 +40,6 @@ export async function assignClip(form: FormData) {
   revalidatePath("/app");
 }
 
-export async function updateCampaign(form: FormData) {
-  const { db, orgId } = await workspace();
-  const cents = z.coerce.number().int().nonnegative().max(2147483647);
-  await db
-    .from("campaigns")
-    .update({
-      monthly_retainer_cents: cents.parse(form.get("retainer")),
-      base_rate_cents: cents.parse(form.get("base")),
-      streak_bonus_cents: cents.parse(form.get("bonus")),
-    })
-    .eq("org_id", orgId)
-    .eq("id", z.string().uuid().parse(form.get("id")))
-    .select("id")
-    .single()
-    .throwOnError();
-  revalidatePath("/app");
-}
-
 export async function renewSpark(form: FormData) {
   const { db, orgId } = await workspace();
   await db

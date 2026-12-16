@@ -9,11 +9,22 @@ export const creatorFields = z.object({
   w9_status: z.enum(["missing", "pending", "verified"]),
 });
 
-export type Creator = z.infer<typeof creatorFields> & { id: string };
+export type Creator = z.infer<typeof creatorFields> & {
+  id: string;
+  weekly_clip_target?: number | null;
+  default_campaign_id?: string | null;
+};
 export type Campaign = {
   id: string; client_name: string; monthly_retainer_cents: number;
   base_rate_cents: number; streak_bonus_cents: number;
+  weekly_clip_target?: number;
 };
+
+// Postgres reports missing columns on reads, PostgREST can report a schema cache miss on writes.
+export function missingTargetColumns(error: unknown) {
+  return !!error && typeof error === "object" && "code" in error &&
+    (error.code === "42703" || error.code === "PGRST204");
+}
 export const w9Change = z.object({
   id: z.string().uuid(),
   previous: creatorFields.shape.w9_status,

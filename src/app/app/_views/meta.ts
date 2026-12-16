@@ -31,13 +31,13 @@ export const viewMeta = {
   },
   roster: {
     title: "Roster",
-    subtitle: "Manage creator profiles, portal access and campaign rates.",
+    subtitle: "Manage creator profiles, portal access, campaign rates and weekly targets.",
     group: "roster" as const,
   },
   connections: {
     title: "Connections & Rules",
     subtitle:
-      "Connect Slack, Discord and Airtable, review deliveries and manage payout rates.",
+      "Connect Slack, Discord and Airtable and review deliveries.",
     group: "connections" as const,
   },
 };

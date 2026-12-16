@@ -67,6 +67,12 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
   const [busy, setBusy] = useState("");
   const [creators, setCreators] = useState(initialCreators);
   const [campaigns, setCampaigns] = useState(initialCampaigns);
+  // The streamed Roster can mount after the router has already looked for the anchor.
+  useEffect(() => {
+    if (window.location.hash !== "#campaigns") return;
+    const frame = requestAnimationFrame(() => document.getElementById("campaigns")?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(() => setCreators(initialCreators), [initialCreators]);
   useEffect(() => setCampaigns(initialCampaigns), [initialCampaigns]);
   const search = query.toLowerCase().trim();
@@ -91,7 +97,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
       const byId = new Map(rows.map(row => [row.id, row]));
       for (const row of rosterRows(records, [], [])) {
         const old = byId.get(row.id);
-        byId.set(row.id, old ? { ...row, approved: old.approved, pending: old.pending, unpaid: old.unpaid, held: old.held } : row);
+        byId.set(row.id, old ? { ...old, ...row, approved: old.approved, pending: old.pending, unpaid: old.unpaid, held: old.held } : row);
       }
       return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name));
     });
@@ -214,7 +220,12 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
         </div>
         {campaigns.map(row => (
           <article key={row.id} className="grid grid-cols-2 items-center gap-3 border-t border-[var(--border)] py-3 text-sm sm:grid-cols-[1.3fr_1fr_1fr_1fr_auto]">
-            <h3 className="font-semibold">{row.client_name}</h3>
+            <div className="min-w-0">
+              <h3 className="font-semibold [overflow-wrap:anywhere]">{row.client_name}</h3>
+              <p className={muted + " tabular-nums"}>{row.weekly_clip_target
+                ? `${row.weekly_clip_target} ${row.weekly_clip_target === 1 ? "clip" : "clips"} / week`
+                : "No weekly target"}</p>
+            </div>
             {([["Monthly retainer", row.monthly_retainer_cents], ["Base per clip", row.base_rate_cents], ["Streak bonus", row.streak_bonus_cents]] as const).map(([label, value]) =>
               <div key={label}><p className={muted}>{label}</p><span className="font-mono tabular-nums">{dollars(value)}</span></div>)}
             <button className={editClass + " col-span-2 sm:col-span-1"} aria-label={"Edit " + row.client_name}
@@ -223,7 +234,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
         ))}
         {!campaigns.length && <p className={muted + " px-4 pb-4"}>Add a campaign to set rates for your creators.</p>}
       </section>
-      {editor && <RecordEditor {...editor} onClose={close} />}
+      {editor && <RecordEditor {...editor} campaigns={campaigns} onClose={close} />}
     </>
   );
 }

@@ -54,6 +54,7 @@ beforeAll(async () => {
     "007_org_connections.sql",
     "008_portal_qa_refresh.sql",
     "009_mark_batch_paid.sql",
+    "010_weekly_clip_targets.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -290,7 +291,7 @@ it("restricts payment to service_role, the owning workspace and approved batches
   await expect(pay()).rejects.toThrow(/Cannot mark a draft/);
   await db.exec("rollback to draft; release savepoint draft");
   await post();
-  for (const [organization, user] of [[randomUUID(), owner], [org, randomUUID()]]) {
+  for (const [organization, user] of [[randomUUID(), owner], [org, randomUUID()]] as const) {
     await db.exec("savepoint wrong_scope");
     await expect(pay(organization, user)).rejects.toThrow(/no rows/);
     await db.exec("rollback to wrong_scope; release savepoint wrong_scope");
@@ -346,4 +347,34 @@ it("never converts missing W-9 earnings to paid", async () => {
   await db.exec("set role authenticated");
   expect((await db.query("select status, amount_cents, hold_reason from ledger_entries")).rows)
     .toEqual([{ status: "missing_w9", amount_cents: 1000, hold_reason: "Tax form verification required" }]);
+});
+
+it("010 bounds weekly targets, clears deleted defaults and preserves owner isolation", async () => {
+  expect((await db.query("select weekly_clip_target from campaigns")).rows).toEqual([{ weekly_clip_target: 0 }]);
+  expect((await db.query("select weekly_clip_target, default_campaign_id from creators")).rows)
+    .toEqual([{ weekly_clip_target: null, default_campaign_id: null }]);
+  for (const table of ["campaigns", "creators"]) {
+    for (const value of [-1, 51]) {
+      await db.exec("savepoint bad_target");
+      await expect(db.query(`update ${table} set weekly_clip_target = $1`, [value]))
+        .rejects.toMatchObject({ code: "23514" });
+      await db.exec("rollback to bad_target; release savepoint bad_target");
+    }
+    await db.exec(`update ${table} set weekly_clip_target = 50; update ${table} set weekly_clip_target = 0`);
+  }
+  await db.exec("savepoint null_target");
+  await expect(db.exec("update campaigns set weekly_clip_target = null")).rejects.toMatchObject({ code: "23502" });
+  await db.exec("rollback to null_target; release savepoint null_target");
+  const extra = randomUUID();
+  await db.query("insert into campaigns(id, owner_user_id, org_id, client_name) values ($1,$2,$3,'Extra')",
+    [extra, owner, org]);
+  await db.query("update creators set weekly_clip_target = null, default_campaign_id = $1", [extra]);
+  await db.exec(`set local app.uid='${randomUUID()}'`);
+  for (const table of ["campaigns", "creators"]) {
+    expect((await db.query(`select * from ${table}`)).rows).toEqual([]);
+    expect((await db.query(`update ${table} set weekly_clip_target = 5 returning id`)).rows).toEqual([]);
+  }
+  await db.exec(`set local app.uid='${owner}'`);
+  await db.query("delete from campaigns where id = $1", [extra]);
+  expect((await db.query("select default_campaign_id from creators")).rows).toEqual([{ default_campaign_id: null }]);
 });

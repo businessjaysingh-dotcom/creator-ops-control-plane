@@ -154,3 +154,42 @@ it("reads capped pages and refuses partial totals", async () => {
   expect(rows).toEqual([0, 1, 2]);
   await expect(readPages(async () => ({ data: [], count: 2, error: null }))).rejects.toThrow(/Incomplete/);
 });
+
+describe("weekly clip targets", () => {
+  it("saves campaign rates and the target together", async () => {
+    const result = await save({ ...campaign, id, weekly_clip_target: "4" });
+    expect(result.ok).toBe(true);
+    expect(db.update).toHaveBeenCalledWith({
+      client_name: "Client", base_rate_cents: 123, monthly_retainer_cents: 55000,
+      streak_bonus_cents: 0, weekly_clip_target: 4,
+    });
+  });
+  it.each(["-1", "51", "2.5", "1e1"])("rejects %s on both editors", async weekly_clip_target => {
+    for (const record of [campaign, creator]) {
+      expect((await save({ ...record, weekly_clip_target })).ok).toBe(false);
+    }
+    expect(db.from).not.toHaveBeenCalled();
+  });
+  it("rejects a campaign outside the current agency before writing", async () => {
+    db.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
+    expect((await save({ ...creator, default_campaign_id: id })).ok).toBe(false);
+    expect(db.from).toHaveBeenCalledWith("campaigns");
+    expect(db.eq.mock.calls).toEqual([["org_id", "agency"], ["owner_user_id", "owner"], ["id", id]]);
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+  it.each([["", null], ["0", 0], ["50", 50]])("distinguishes an override of %s from inheritance", async (input, expected) => {
+    const result = await save({ ...creator, default_campaign_id: id, weekly_clip_target: String(input) });
+    expect(result.ok).toBe(true);
+    expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ default_campaign_id: id, weekly_clip_target: expected }));
+  });
+  it.each(["42703", "PGRST204"])("keeps rates editable before 010 without dropping requested targets (%s)", async code => {
+    db.single.mockResolvedValueOnce({ error: { code } });
+    expect((await save({ ...campaign, id, weekly_clip_target: "0" })).ok).toBe(true);
+    expect(db.update.mock.calls[1][0]).not.toHaveProperty("weekly_clip_target");
+    expect(db.update.mock.calls[1][0]).toHaveProperty("base_rate_cents", 123);
+    db.single.mockResolvedValueOnce({ error: { code } });
+    expect(await save({ ...creator, id, weekly_clip_target: "0" }))
+      .toMatchObject({ ok: false, message: expect.stringContaining("aren’t available yet") });
+    expect(db.update).toHaveBeenCalledTimes(3);
+  });
+});

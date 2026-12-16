@@ -821,3 +821,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - 218 tests and the production build passed. Local Playwright with mocked auth verified portal entry, return paths, external redirect rejection, 16px inputs, 44px targets, reduced motion, equal desktop columns and no horizontal overflow. Screenshots are in screenshots-app/B5/ at 390 and 1440.
 - WebKit logged report-only CSP warnings with local fixtures. Standalone tsc still reports the existing payout-db.test.ts:295 type error. npm run lint prompts for ESLint setup. No packages, landing page changes or migrations.
 - Next step is B4 and Pacing. Stopped before starting either.
+
+## 2026-12-16 · B4 campaign rates and weekly targets
+
+- Roster is the only campaign editor. Client Margin and conflicting payout rates link to its campaigns section. Removed the duplicate Connections editor and obsolete save action. Delivery logs are unchanged.
+- Campaigns support 0 to 50 clips per week. Creators can inherit an agency campaign target, set an override or opt out with 0. The server checks the selected campaign against the agency and owner. Older schemas can still load the Roster and save ordinary edits. Target changes fail visibly until 010 is available.
+- 234 tests and the production build passed. Isolated PostgreSQL verified migration 010, bounds, nullable overrides, deletion and RLS. No live migration was run. Next step is Roster pacing.

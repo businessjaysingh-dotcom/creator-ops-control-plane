@@ -2,7 +2,6 @@ import AgencyName from "./AgencyName";
 import ConnectionCard from "./ConnectionCard";
 import OperatorAction from "@/components/OperatorAction";
 import Link from "next/link";
-import ClientsView from "./ClientsView";
 import { AlertIcon, CheckIcon, RefreshIcon } from "@/components/Icons";
 import { workspace } from "@/lib/session";
 import { airtableHint } from "@/lib/delivery";
@@ -208,17 +207,6 @@ export default async function ConnectionsView() {
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <Link className="cr-btn-secondary" href="/app?view=watch">View watchlist</Link>
         <Link className="cr-btn-secondary" href="/app?view=payouts">Wise / Dots CSV export</Link>
-      </div>
-
-      {/* Campaign payout rules */}
-      <div className="space-y-3">
-        <div>
-          <h2 className="text-[15px] font-semibold text-[var(--text)]">Campaign payout rules</h2>
-          <p className="text-[12px] text-[var(--text-2)]">
-            Update monthly retainers, base clip rates, and streak bonuses per client campaign.
-          </p>
-        </div>
-        <ClientsView edit />
       </div>
     </div>
   );

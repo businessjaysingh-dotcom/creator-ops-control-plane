@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { creatorFields, w9Change } from "@/lib/roster";
+import { creatorFields, missingTargetColumns, w9Change } from "@/lib/roster";
 import { previewCreators, csvLimit } from "@/lib/creator-csv";
 import { workspace } from "@/lib/session";
 
@@ -13,9 +13,16 @@ const cents = z
   .pipe(z.number().int().max(2147483647));
 const id = z.string().uuid().optional();
 
+const targetError = "Enter a whole number from 0 to 50 for the weekly clip target.";
+const target = z.string().trim().regex(/^\d+$/, targetError)
+  .transform(Number).pipe(z.number().int().min(0).max(50, targetError));
+const blank = z.literal("").transform(() => null);
+
 const schema = z.discriminatedUnion("kind", [
   creatorFields.extend({
     kind: z.literal("creator"), id, payout_rail: creatorFields.shape.payout_rail.optional(),
+    default_campaign_id: blank.or(z.string().uuid()).optional(),
+    weekly_clip_target: blank.or(target).optional(),
   }).strict(),
   z
     .object({
@@ -25,6 +32,7 @@ const schema = z.discriminatedUnion("kind", [
       monthly_retainer_cents: cents,
       base_rate_cents: cents,
       streak_bonus_cents: cents,
+      weekly_clip_target: target.optional(),
     })
     .strict(),
 ]);
@@ -40,19 +48,32 @@ export async function saveRecord(
   const parsed = schema.safeParse(fields);
   if (!parsed.success)
     return { ok: false, message: parsed.error.issues[0].message };
+  if (parsed.data.kind === "creator" && parsed.data.default_campaign_id) {
+    const { data, error } = await db.from("campaigns").select("id")
+      .eq("org_id", orgId).eq("owner_user_id", user.id).eq("id", parsed.data.default_campaign_id).single();
+    if (error || !data) return { ok: false, message: "Choose a campaign from this agency." };
+  }
   const { kind, id, ...values } = parsed.data;
   const table = kind === "creator" ? "creators" : "campaigns";
-  const query = id
-    ? db
-        .from(table)
-        .update(values)
-        .eq("org_id", orgId)
-        .eq("owner_user_id", user.id)
-        .eq("id", id)
-    : db
-        .from(table)
-        .insert({ ...values, org_id: orgId, owner_user_id: user.id });
-  const { data, error } = await query.select("id").single();
+  function write(record: Record<string, unknown>) {
+    const query = id
+      ? db.from(table).update(record).eq("org_id", orgId).eq("owner_user_id", user.id).eq("id", id)
+      : db.from(table).insert({ ...record, org_id: orgId, owner_user_id: user.id });
+    return query.select("id").single();
+  }
+  let result = await write(values);
+  if (missingTargetColumns(result.error)) {
+    const hasTarget = kind === "creator" ? values.weekly_clip_target != null : !!values.weekly_clip_target;
+    if (hasTarget || ("default_campaign_id" in values && values.default_campaign_id)) {
+      return { ok: false, message: "Weekly targets and campaign assignments aren’t available yet. No changes were saved." };
+    }
+    // Keep ordinary edits available before 010. Never silently discard a requested target.
+    const legacy = { ...values };
+    delete legacy.weekly_clip_target;
+    if ("default_campaign_id" in legacy) delete legacy.default_campaign_id;
+    result = await write(legacy);
+  }
+  const { data, error } = result;
   if (error || !data)
     return {
       ok: false,
