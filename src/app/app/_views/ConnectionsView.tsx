@@ -1,3 +1,4 @@
+import AgencyName from "./AgencyName";
 import IntegrationMark from "@/components/IntegrationMark";
 import OperatorAction from "@/components/OperatorAction";
 import ConnectionDisconnectButton from "@/components/ConnectionDisconnectButton";
@@ -65,7 +66,7 @@ function cleanEventName(eventType: string): string {
 }
 
 export default async function ConnectionsView() {
-  const { agency } = await workspace();
+  const { agency, org } = await workspace();
   const { logs, error } = await fetchLiveWebhookDeliveries();
   const env = getIntegrationEnvStatus();
 
@@ -94,6 +95,7 @@ export default async function ConnectionsView() {
 
   return (
     <div className="space-y-6">
+      <AgencyName name={org.name} />
       {/* Integration connection cards */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {providers.map((p) => (
@@ -111,7 +113,7 @@ export default async function ConnectionsView() {
               ) : logs.find(log => log.provider === p.key)?.status === "failed" ? (
                 <span className="cr-pill-danger">Failing</span>
               ) : (
-                <span className="cr-pill-ok">Connected</span>
+                <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs">Connected</span>
               )}
             </div>
 

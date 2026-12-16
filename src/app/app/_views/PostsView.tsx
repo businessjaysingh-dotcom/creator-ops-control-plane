@@ -58,7 +58,7 @@ export default async function PostsView({
                   Date.parse(post.spark_expires_at) <= Date.now()
                     ? <span className="cr-pill-danger">Expired</span>
                     : Date.parse(post.spark_expires_at) <= Date.now() + 7 * 86400000
-                      ? <span className="cr-pill-held">Expires within 7 days</span>
+                      ? <span className="text-[#7B8CFF]">Expires within 7 days</span>
                       : null
                 )}
                 Added {post.created_at.slice(0, 10)}

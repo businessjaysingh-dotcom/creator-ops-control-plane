@@ -736,3 +736,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Split the workspace into a shared layout and six view modules. Keep server auth, move shared counts out of tab navigation and stream QA metrics separately. Skip the ledger on the Connections rate editor.
 - 109 tests and production build passed. Chromium 1440 and WebKit 390 checked five sections plus Spark and Watchlist against local fixtures with delayed navigation. Screenshots in screenshots-app/W1/. Type check passed after removing an extra ledger read and enlarging Sign out.
 - Next is W2, completed setup, agency name, identity and KPI colors.
+
+## 2026-12-15 · W2
+
+- Completed setup starts collapsed. Reused the landing mark, made QA metrics neutral except Approved, and added an inline Connections rename protected by organization and owner filters.
+- 114 tests and production build passed. Local Chromium 1440 and WebKit 390 verified visible clip footage, setup controls, agency rename, marks, target sizes and fields. Captures in screenshots-app/W2/.
+- Next is W3, per-agency connection settings and migration 007.

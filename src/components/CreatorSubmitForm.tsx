@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { AlertIcon, ArrowRightIcon, CheckIcon, LockIcon, PlayFrameIcon } from "@/components/Icons";
 import { videoSpec, videoTypes } from "@/lib/video-upload";
@@ -184,9 +185,7 @@ export default function CreatorSubmitForm({
       <header className="cr-safe-x sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 pt-[max(12px,env(safe-area-inset-top))] pb-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-[880px] items-center justify-between gap-1 text-sm">
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
-            <span className="grid size-8 place-items-center rounded-lg bg-[var(--btn-bg)] font-mono text-xs font-bold text-[var(--btn-text)]">
-              CO
-            </span>
+            <Image src="/cadence.svg" alt="" width={24} height={24} />
             Cadence Ops
           </Link>
           <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs text-[var(--text-2)]">
@@ -243,7 +242,7 @@ export default function CreatorSubmitForm({
         {created && (
           <div className="cr-card mb-6 p-5 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="cr-pill-ok flex items-center gap-2">
+              <div className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)] flex items-center gap-2">
                 <CheckIcon className="h-4 w-4" />
                 <span>Received</span>
               </div>

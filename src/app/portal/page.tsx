@@ -48,18 +48,18 @@ function taxPill(tax: string): { label: string; cls: string } {
   if (tax === "verified") {
     return {
       label: "W-9 verified",
-      cls: "cr-pill-ok",
+      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
     };
   }
   if (tax === "pending") {
     return {
       label: "W-9 needed before payout",
-      cls: "cr-pill-held",
+      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
     };
   }
   return {
     label: "W-9 needed before payout",
-    cls: "cr-pill-held",
+    cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
   };
 }
 
@@ -93,7 +93,7 @@ function entryStatusPill(status: string): { label: string; cls: string } {
   if (status === "paid") {
     return {
       label: "Paid",
-      cls: "cr-pill-ok",
+      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
     };
   }
   if (status === "approved" || status === "ready") {
@@ -211,7 +211,7 @@ export default async function PortalPage() {
                     </dl>
 
                     {heldTotal > 0 && (
-                      <div className="cr-pill-held mt-3 inline-flex items-center gap-2 rounded-lg">
+                      <div className="bg-[var(--surface-2)] px-3 py-2 text-sm mt-3 inline-flex items-center gap-2 rounded-lg">
                         <AlertIcon className="h-3.5 w-3.5" />
                         <span>{money(heldTotal)} held pending agency review or tax form</span>
                       </div>

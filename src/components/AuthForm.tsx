@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { browserClient } from "@/lib/browser";
 import { AlertIcon, ArrowRightIcon, CheckIcon } from "@/components/Icons";
 import { passwordError, updatePasswordPath } from "@/lib/password-recovery";
@@ -15,9 +16,7 @@ function AuthFrame({ heading, subtitle, children }: {
     <main className="cr cr-safe-x cr-safe-bottom pt-8 sm:pt-16">
       <div className="mx-auto max-w-[400px]">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
-          <span className="grid size-8 place-items-center rounded-lg bg-[var(--btn-bg)] font-mono text-xs font-bold text-[var(--btn-text)]">
-            CO
-          </span>
+          <Image src="/cadence.svg" alt="" width={24} height={24} />
           Cadence Ops
         </Link>
 
@@ -153,7 +152,7 @@ export default function AuthForm({ signup = false }: { signup?: boolean }) {
             className={`flex items-start gap-2 rounded-lg px-3.5 py-2.5 text-[13px] leading-[1.45] ${
               notice.tone === "error"
                 ? "cr-pill-danger"
-                : "cr-pill-ok"
+                : "rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
             }`}
           >
             {notice.tone === "error" ? (

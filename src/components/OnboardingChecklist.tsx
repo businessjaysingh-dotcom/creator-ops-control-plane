@@ -24,7 +24,6 @@ export default function OnboardingChecklist({
 }: OnboardingChecklistProps) {
   const storageKey = `cadence_onboarding_dismissed_${orgId}`;
   const [dismissed, setDismissed] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const steps = [
@@ -65,6 +64,7 @@ export default function OnboardingChecklist({
 
   const completedCount = steps.filter((s) => s.done).length;
   const allDone = completedCount === steps.length;
+  const [collapsed, setCollapsed] = useState(allDone);
   const nextStepIndex = steps.findIndex((s) => !s.done);
 
   useEffect(() => {
@@ -90,6 +90,19 @@ export default function OnboardingChecklist({
   // Hide cleanly if explicitly dismissed after completion
   if (hydrated && dismissed && allDone) return null;
   if (dismissed) return null;
+
+  if (allDone && collapsed) {
+    return (
+      <section aria-label="Agency setup checklist"
+        className="cr-card mb-3 flex items-center justify-between gap-2 px-3 py-1 text-xs sm:mb-4 sm:px-4 sm:text-sm">
+        <h2 className="font-medium">Workspace setup complete <span className="text-[var(--text-2)]">· 4 of 4 done</span></h2>
+        <div className="flex shrink-0 items-center gap-3">
+          <button type="button" aria-expanded={false} onClick={() => setCollapsed(false)}>Show steps</button>
+          <button type="button" className="min-w-11 text-[var(--text-2)]" onClick={handleDismiss}>Dismiss</button>
+        </div>
+      </section>
+    );
+  }
 
   const progressPct = Math.round((completedCount / steps.length) * 100);
 

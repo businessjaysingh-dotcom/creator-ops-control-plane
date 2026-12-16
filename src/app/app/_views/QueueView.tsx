@@ -18,7 +18,7 @@ function formatQaStatus(status: string): { label: string; cls: string } {
   if (status === "revision_requested") {
     return {
       label: "Fix requested",
-      cls: "cr-pill-held",
+      cls: "rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs",
     };
   }
   if (status === "rejected_duplicate") {
@@ -73,7 +73,7 @@ export default async function QueueView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-[12px] text-[var(--text-2)]">
+      <div className="hidden flex-wrap items-center justify-between gap-2 rounded-xl sm:flex border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-[12px] text-[var(--text-2)]">
         <span>
           Showing latest <strong className="text-[var(--text)]">{queue.clips.length}</strong> drafts.
           Decisions save to Supabase
@@ -127,7 +127,7 @@ export default async function QueueView() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold empty:hidden">
                 {c.videoUrl?.startsWith("https://") && (
                   <a
                     href={c.videoUrl}

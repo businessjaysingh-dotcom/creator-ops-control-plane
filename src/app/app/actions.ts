@@ -324,3 +324,19 @@ export async function loadSampleData() {
 
   revalidatePath("/app");
 }
+
+export async function renameAgency(form: FormData) {
+  const { db, orgId, user } = await workspace();
+  const name = z.string().trim().min(2).max(60).safeParse(form.get("name"));
+  if (!name.success) return { error: "Use 2 to 60 characters for your agency name." };
+
+  const { data, error } = await db.from("organizations")
+    .update({ name: name.data })
+    .eq("id", orgId)
+    .eq("owner_user_id", user.id)
+    .select("id")
+    .single();
+  if (error || !data) return { error: "Could not rename your agency. Try again." };
+  revalidatePath("/app", "layout");
+  return { error: null };
+}

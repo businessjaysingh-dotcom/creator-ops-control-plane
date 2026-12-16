@@ -47,7 +47,7 @@ export default async function ClientsView({
 
   if (costs.count !== costs.data.length) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--warning-soft)] p-5 text-[13px] text-[var(--text-2)]">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-5 text-[13px] text-[var(--text-2)]">
         Incomplete ledger query returned. Client margins are temporarily unavailable.
       </div>
     );
