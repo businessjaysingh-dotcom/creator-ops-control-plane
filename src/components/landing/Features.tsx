@@ -31,7 +31,7 @@ export default function Features({ className }: { className: string }) {
   return (
     <section id="features" className={`${className} ${s.features}`} aria-labelledby="features-title">
       <div className={s.eyebrow}>What&apos;s built <span>Sample data</span></div>
-      <h2 id="features-title">Everything between the upload and the payout</h2>
+      <h2 id="features-title">Nothing goes in the payout file until it&apos;s checked.</h2>
       <p className={s.trust}>{workspaceTrust}</p>
       <div className={s.grid} data-skip-reveal>
         {outcomes.map(({ title, detail, Diagram }) => (

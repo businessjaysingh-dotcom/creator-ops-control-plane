@@ -788,3 +788,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - L3c removes the closing pipeline and walkthrough email link. The final section has one workspace signup link. Its headline uses two lines at 1440 and 390 and wraps further on smaller phones.
 - 193 tests and production build passed for each ticket. Local desktop and mobile Lighthouse scored 100/100/100/100 with CLS 0. Chromium and WebKit checked reduced motion and page widths down to 320px. Local captures and reports are in screenshots-landing/L3/ with per-ticket folds and full pages in L3a/, L3b/ and L3c/.
 - Next step after pushing is to verify the live landing page at 1440 and 390. Payment recording still requires Jay's go-ahead for migration 009. No database, auth or operator changes in L3.
+
+## 2026-12-16 · L4-1, L4-2 and L4-3
+
+- The second hero link scrolls to #how. The closing section uses #get-started. Duplicate upload copy and FAQ structured data explain file fingerprints. The Features heading describes the payout check.
+- All 193 tests and the production build passed. Desktop and mobile Lighthouse scored 100/100/100/100 with CLS 0 locally. Chromium verified same-tab scrolling, two single-line hero actions, and a two-line desktop and three-line mobile Features heading with no page overflow or console errors. Screenshots and reports are in screenshots-landing/L4/.
+- npm run lint stops at the first-time ESLint setup prompt. No packages added. Landing TypeScript passed. Standalone repository type checking reproduces TS2345 at src/lib/__tests__/payout-db.test.ts:295 on the starting commit 389a935.
+- Next step after push is to verify the Vercel landing page at 1440 and 390, then stop. No product or database changes.
