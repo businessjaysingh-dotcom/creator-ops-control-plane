@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { browserClient } from "@/lib/browser";
-import { AlertIcon, ArrowRightIcon, CheckIcon } from "@/components/Icons";
+import { FileVideo } from "lucide-react";
+import { hook, intro, payoutRows, portal, status, totals } from "./landing/samplePayouts";
+import { ArrowRightIcon } from "@/components/Icons";
 import { passwordError, updatePasswordPath } from "@/lib/password-recovery";
 
 function AuthFrame({ heading, subtitle, children }: {
@@ -47,150 +49,151 @@ function AuthFrame({ heading, subtitle, children }: {
   );
 }
 
-export default function AuthForm({ signup = false }: { signup?: boolean }) {
-  const [notice, setNotice] = useState<{
-    tone: "error" | "success";
-    text: string;
-  } | null>(null);
-  const [busy, setBusy] = useState(false);
+function AuthPreview({ creator }: { creator: boolean }) {
+  const balances = creator
+    ? [["Pending pay", portal.pending], [status.paid, portal.paid]]
+    : [[status.ready, totals.ready], [status.held, totals.held]];
+  const clips = [
+    { title: intro, state: status.pending },
+    { title: hook.file, state: status.approved },
+  ];
+  return (
+    <aside className="hidden min-w-0 place-items-center border-l border-[var(--border)] bg-[var(--surface)] px-10 lg:grid"
+      aria-label="Product preview">
+      <section className="w-full max-w-[496px] rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+        <header className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-7 py-5">
+          <h2 className="text-lg font-semibold tracking-tight">{creator ? "Your earnings" : "Friday Payout Close"}</h2>
+          <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-2)]">Sample data</span>
+        </header>
+        <dl className="grid grid-cols-2 divide-x divide-[var(--border)] py-7">
+          {balances.map(([label, amount]) => (
+            <div key={label} className="px-7">
+              <dt className="text-sm text-[var(--text-2)]">{label}</dt>
+              <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{amount}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="mx-7 divide-y divide-[var(--border)] border-t border-[var(--border)] pb-2 text-sm">
+          {creator ? clips.map(({ title, state }) => (
+            <li className="flex items-center gap-3 py-5" key={title}>
+              <FileVideo size={18} aria-hidden className="text-[var(--text-muted)]" />
+              <span className="mr-auto font-medium">{title}</span>
+              <span className={state === status.approved ? "cr-pill-ok" : "rounded-full bg-[var(--surface-2)] px-3 py-1 text-[13px]"}>{state}</span>
+            </li>
+          )) : payoutRows.map(row => (
+            <li className="flex items-center justify-between gap-3 py-4" key={row.handle}>
+              <div>
+                <p className="font-medium">{row.handle}</p>
+                <p className="mt-1 text-[13px] text-[var(--text-2)]">
+                  {row.status === status.ready ? row.reason : row.detail === status.audit ? "Bonus needs review" : row.detail}
+                </p>
+              </div>
+              <span className={row.status === status.ready ? "cr-pill-ok" : "cr-pill-held"}>{row.status}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  );
+}
 
-  const heading = signup ? "Create your agency account" : "Sign in to Cadence Ops";
-  const subtitle = signup
-    ? "Set up an isolated workspace for draft QA, Friday payouts, and webhook logs."
-    : "Enter your work email and password to open your agency queue.";
-  const submitLabel = signup ? "Create account" : "Sign in";
+export default function AuthForm({ signup = false, destination = "/app" }: {
+  signup?: boolean; destination?: "/app" | "/portal";
+}) {
+  const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const creator = !signup && destination === "/portal";
+  const heading = creator ? "Creator portal" : signup ? "Create agency workspace" : "Sign in to Cadence Ops";
+  const subtitle = creator ? "Sign in to check your clips and weekly pay." : signup
+    ? "Review creator clips and prepare Friday payouts in your own workspace."
+    : "Sign in to review clips and manage payouts.";
+  const link = "inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-[var(--text)] hover:underline";
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const credentials = {
+      email: String(form.get("email")).trim(),
+      password: String(form.get("password")),
+    };
+    setBusy(true);
+    setNotice(null);
+    try {
+      const { auth } = browserClient();
+      const { data, error } = signup
+        ? await auth.signUp({ ...credentials, options: { emailRedirectTo: location.origin + "/auth/callback" } })
+        : await auth.signInWithPassword(credentials);
+      if (error) {
+        const text = error.code === "email_not_confirmed" ? "Confirm your email, then sign in."
+          : error.code === "invalid_credentials" ? "Check your email and password and try again."
+          : error.code === "weak_password" ? "Choose a stronger password and try again."
+          : signup ? "Could not create your account. Check your details and try again."
+          : "Could not sign in. Try again in a moment.";
+        setNotice({ tone: "error", text });
+      } else if (!data.session) {
+        setNotice({ tone: "success", text: "Check your email to confirm your account, then sign in." });
+      } else {
+        location.assign(creator ? "/portal" : "/app");
+      }
+    } catch {
+      setNotice({ tone: "error", text: "Could not connect. Check your connection and try again." });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <AuthFrame heading={heading} subtitle={subtitle}>
-      <form
-        method="post"
-        className="mt-6 space-y-4"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          const credentials = {
-            email: String(form.get("email")).trim(),
-            password: String(form.get("password")),
-          };
-          setBusy(true);
-          setNotice(null);
-          try {
-            const { auth } = browserClient();
-            const { data, error } = signup
-              ? await auth.signUp({
-                  ...credentials,
-                  options: {
-                    emailRedirectTo: location.origin + "/auth/callback",
-                  },
-                })
-              : await auth.signInWithPassword(credentials);
-            if (error) {
-              setNotice({ tone: "error", text: error.message });
-            } else if (!data.session) {
-              setNotice({
-                tone: "success",
-                text: "Check your email to confirm your account, then sign in.",
-              });
-            } else {
-              location.assign("/app");
-            }
-          } catch {
-            setNotice({
-              tone: "error",
-              text: "Sign-in is unavailable right now. Check your connection or verify your Supabase auth settings.",
-            });
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <label className="block">
-          <span className="block text-sm font-medium text-[var(--text-2)]">
-            Work email
-          </span>
-          <input
-            required
-            className="cr-input mt-1.5 w-full"
-            type="email"
-            name="email"
-            placeholder="ops@youragency.com"
-            autoComplete="email"
-          />
-        </label>
-
-        <label className="block">
-          <span className="block text-sm font-medium text-[var(--text-2)]">
-            Password
-          </span>
-          <input
-            required
-            minLength={signup ? 8 : undefined}
-            className="cr-input mt-1.5 w-full"
-            type="password"
-            name="password"
-            placeholder={signup ? "Minimum 8 characters" : "Enter your password"}
-            autoComplete={signup ? "new-password" : "current-password"}
-          />
-          {signup && (
-            <span className="mt-1.5 block text-[12px] text-[var(--text-2)]">
-              A dedicated organization workspace is created automatically on signup.
-            </span>
-          )}
-        </label>
-
-        {!signup && (
-          <div className="text-right">
-            <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text)] hover:underline">
-              Forgot password?
-            </Link>
-          </div>
-        )}
-
-        {notice && (
-          <div
-            role={notice.tone === "error" ? "alert" : "status"}
-            className={`flex items-start gap-2 rounded-lg px-3.5 py-2.5 text-[13px] leading-[1.45] ${
-              notice.tone === "error"
-                ? "cr-pill-danger"
-                : "rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
-            }`}
-          >
-            {notice.tone === "error" ? (
-              <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-            ) : (
-              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
-            )}
-            <span>{notice.text}</span>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="cr-btn w-full text-sm"
-        >
-          <span>{busy ? "Please wait…" : submitLabel}</span>
-          {!busy && <ArrowRightIcon className="h-4 w-4" />}
-        </button>
-        {signup && (
-          <p className="text-center text-[13px] text-[var(--text-2)]">
-            By creating an account you agree to the{" "}
-            <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline hover:text-[var(--text)]">Terms</Link> and{" "}
-            <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-[var(--text)]">Privacy policy</Link>.
-          </p>
-        )}
-      </form>
-
-      <div className="mt-6 border-t border-[var(--border)] pt-3 text-center text-[13px] text-[var(--text-2)]">
-        {signup ? "Already have an account?" : "New to Cadence Ops?"}{" "}
-        <Link
-          className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[var(--text)] hover:underline"
-          href={signup ? "/login" : "/signup"}
-        >
-          {signup ? "Sign in" : "Create an account"}
-        </Link>
+    <main className="cr grid lg:grid-cols-2">
+      <div className="cr-safe-x grid min-w-0 place-items-center py-8 sm:px-10">
+        <div className="w-full max-w-[380px]">
+          <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight lg:mb-10" translate="no">
+            <Image src="/cadence.svg" alt="" width={26} height={26} />
+            Cadence Ops
+          </Link>
+          <section className="cr-card p-5 lg:border-0 lg:bg-transparent lg:p-0" aria-labelledby="auth-heading">
+            <h1 id="auth-heading" className="text-2xl font-semibold tracking-tight lg:text-3xl">{heading}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-2)]">{subtitle}</p>
+            <form method="post" className="mt-6" onSubmit={submit}>
+              <label htmlFor="auth-email" className="block text-sm font-medium">{creator ? "Email" : "Work email"}</label>
+              <input id="auth-email" name="email" type="email" autoComplete="email" spellCheck={false} required
+                className="cr-input mt-2 block min-h-12 w-full" placeholder={creator ? "you@example.com" : "you@agency.com"} />
+              <div className="mt-3 flex min-h-11 items-center justify-between gap-3 text-sm">
+                <label htmlFor="auth-password" className="font-medium">Password</label>
+                {!signup && <Link href="/forgot-password" className={link + " text-[13px]"}>Forgot password?</Link>}
+              </div>
+              <input id="auth-password" name="password" type="password" required minLength={signup ? 8 : undefined}
+                aria-describedby={signup ? "password-hint" : undefined}
+                autoComplete={signup ? "new-password" : "current-password"} className="cr-input block min-h-12 w-full" />
+              {signup && <p id="password-hint" className="mt-2 text-[13px] text-[var(--text-2)]">Use at least 8 characters.</p>}
+              <div aria-live="polite">
+                {notice && <p className={"mt-4 text-sm " + (notice.tone === "error" ? "text-[var(--danger)]" : "text-[var(--text)]")}>{notice.text}</p>}
+              </div>
+              <button type="submit" disabled={busy} aria-busy={busy}
+                className="cr-btn mt-6 min-h-12 w-full bg-white text-sm motion-safe:transition-transform motion-safe:duration-[140ms] motion-safe:ease-[var(--ease-out)] motion-safe:active:enabled:scale-[0.97]">
+                {busy ? "Please wait…" : signup ? "Create workspace" : "Sign in"}
+                {!busy && <ArrowRightIcon className="size-4" />}
+              </button>
+              {signup && (
+                <p className="mt-3 text-center text-[13px] text-[var(--text-2)]">
+                  By signing up, you agree to our{" "}
+                  <span className="inline-block">
+                    <Link href="/terms" className={link + " underline"}>Terms</Link> and{" "}
+                    <Link href="/privacy" className={link + " underline"}>Privacy policy</Link>.
+                  </span>
+                </p>
+              )}
+            </form>
+            <div className="mt-5 border-t border-[var(--border)] pt-3 text-center text-[13px] text-[var(--text-2)]">
+              {creator ? <p className="py-3">Use the email your agency has on file.</p> : <>
+                {signup ? "Already have an account?" : "New to Cadence Ops?"}{" "}
+                <Link href={signup ? "/login" : "/signup"} className={link}>{signup ? "Sign in" : "Create an account"}</Link>
+              </>}
+            </div>
+          </section>
+        </div>
       </div>
-    </AuthFrame>
+      <AuthPreview creator={creator} />
+    </main>
   );
 }
 

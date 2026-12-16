@@ -31,7 +31,7 @@ interface Profile {
 
 async function saveProof(form: FormData) {
   "use server";
-  const { db } = await session();
+  const { db } = await session("/portal");
   const { data, error } = await db.rpc("cadence_proof", {
     clip: z.string().uuid().parse(form.get("clip")),
     link: z
@@ -110,7 +110,7 @@ function entryStatusPill(status: string): { label: string; cls: string } {
 }
 
 export default async function PortalPage() {
-  const { db, user } = await session();
+  const { db, user } = await session("/portal");
   const { data, error } = await db.rpc("cadence_portal");
   const profiles: Profile[] = data ?? [];
 
@@ -154,7 +154,7 @@ export default async function PortalPage() {
               </h2>
               <p className="mt-2 text-[13px] leading-[1.6] text-[var(--text-2)]">
                 Make sure your email is confirmed and ask your agency to add this exact email
-                address under <strong>Creators &amp; campaigns</strong>. Your drafts and earnings
+                address under <strong>Roster</strong>. Your drafts and earnings
                 will appear here automatically once linked.
               </p>
             </div>

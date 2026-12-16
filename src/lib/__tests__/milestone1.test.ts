@@ -31,7 +31,14 @@ describe("Milestone 1", () => {
   ])("redirects unauthenticated %s", async (path) => {
     const res = await middleware(new NextRequest("https://example.org" + path));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("https://example.org/login");
+    expect(res.headers.get("location")).toBe(
+      path === "/portal" ? "https://example.org/login?for=creator" : "https://example.org/login",
+    );
+  });
+  it("drops supplied destinations when sending signed-out creators to sign-in", async () => {
+    const res = await middleware(new NextRequest("https://example.org/portal?next=https://evil.com"));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("https://example.org/login?for=creator");
   });
   it("leaves intake POST public", async () => {
     const res = await middleware(

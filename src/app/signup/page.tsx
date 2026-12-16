@@ -1,7 +1,7 @@
 import AuthForm from "@/components/AuthForm";
 
 export const metadata = {
-  title: "Create your agency account",
+  title: "Create agency workspace",
 };
 
 export default function Page() {

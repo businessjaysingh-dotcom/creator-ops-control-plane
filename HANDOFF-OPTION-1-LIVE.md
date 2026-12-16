@@ -814,3 +814,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - The sticky workspace header and Daily QA filters have opaque backgrounds. Roster offers eight seconds to undo the latest successful W-9 toggle. Undo reverses the saved transition, including restoring Pending, under the original ownership and prior-status checks.
 - 203 Vitest tests and the production build passed. Playwright verified identical mobile header pixels with Daily QA tabs underneath, stable rows, Undo, restoration and timer replacement on local fixtures. Captures in screenshots-app/B2-safety/ at 390 and 1440.
 - Next step is B5, the agency and creator sign-in flows.
+
+## 2026-12-16 · B5 sign-in and creator portal entry
+
+- Agency sign-in and signup share a focused mobile form and a desktop Friday Payout Close preview. Creator sign-in shows sample earnings and clip statuses. The previews reuse existing sample data. Middleware and the session guard send signed-out portal visitors to /login?for=creator. The server limits sign-in destinations to /portal and /app.
+- 218 tests and the production build passed. Local Playwright with mocked auth verified portal entry, return paths, external redirect rejection, 16px inputs, 44px targets, reduced motion, equal desktop columns and no horizontal overflow. Screenshots are in screenshots-app/B5/ at 390 and 1440.
+- WebKit logged report-only CSP warnings with local fixtures. Standalone tsc still reports the existing payout-db.test.ts:295 type error. npm run lint prompts for ESLint setup. No packages, landing page changes or migrations.
+- Next step is B4 and Pacing. Stopped before starting either.

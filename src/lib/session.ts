@@ -27,12 +27,19 @@ export async function serverClient() {
   );
 }
 
-export const session = cache(async () => {
+type Destination = "/app" | "/portal";
+
+// Resolve once on the server. Never forward the supplied URL to the browser.
+export function loginDestination(query: { for?: string | string[]; next?: string | string[] }): Destination {
+  return query.for === "creator" || query.next === "/portal" ? "/portal" : "/app";
+}
+
+export const session = cache(async (destination: Destination = "/app") => {
   const db = await serverClient();
   const {
     data: { user },
   } = await db.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(destination === "/portal" ? "/login?for=creator" : "/login");
   return { db, user };
 });
 

@@ -8,8 +8,9 @@ export async function middleware(request: NextRequest) {
     request.method === "POST"
   )
     return NextResponse.next();
-  const login = () =>
-    NextResponse.redirect(new URL("/login", request.url), 303);
+  const loginPath = path === "/portal" || path.startsWith("/portal/")
+    ? "/login?for=creator" : "/login";
+  const login = () => NextResponse.redirect(new URL(loginPath, request.url), 303);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return login();
