@@ -95,7 +95,13 @@
   display: flex;
   align-items: center;
 }
-.qa-tools { justify-content: space-between; flex-wrap: wrap-reverse; }
+.qa-tools {
+  position: relative;
+  z-index: 10;
+  justify-content: space-between;
+  flex-wrap: wrap-reverse;
+}
+.qa-tools, .qa-tools .workspace-tabs, .qa-filters { background: var(--bg); }
 .qa-tools .workspace-tabs { border: 0; padding: 0; }
 .qa-tools .workspace-link { padding-inline: 8px; }
 .qa-tools .workspace-link[aria-current] { display: none; }

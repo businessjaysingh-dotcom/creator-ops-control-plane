@@ -134,7 +134,7 @@ describe("creator imports", () => {
   });
 });
 
-it.each([["verified", "missing"], ["pending", "verified"], ["missing", "verified"]])("guards %s to %s by owner, org and current status", async (previous, next) => {
+it.each([["verified", "missing"], ["verified", "pending"], ["pending", "verified"], ["missing", "verified"]])("guards %s to %s by owner, org and current status", async (previous, next) => {
   expect((await toggleW9({ id, previous, next })).ok).toBe(true);
   expect(db.update).toHaveBeenCalledWith({ w9_status: next });
   expect(db.eq.mock.calls).toEqual([["org_id", "agency"], ["owner_user_id", "owner"], ["id", id], ["w9_status", previous]]);

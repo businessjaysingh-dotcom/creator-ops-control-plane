@@ -11,17 +11,57 @@ const filters = ["All", "Ready to pay", "Held", "Portal active"] as const;
 const rails = { wise: "Wise", dots: "Dots", paypal: "PayPal", trolley: "Trolley" };
 type Editor = { kind: "creator"; record?: RosterRow } | { kind: "campaign"; record?: Campaign };
 const muted = "text-xs text-[var(--text-2)]";
-const editClass = "roster-action min-w-11 rounded-lg text-sm font-medium";
+const editClass = "roster-action shrink-0 min-w-11 rounded-lg text-sm font-medium";
+
+type TaxChange = Pick<Creator, "id" | "handle"> & {
+  previous: Creator["w9_status"];
+  next: Creator["w9_status"];
+};
+type Notice = { text: string; undo?: TaxChange; expiresAt?: number };
+
+export async function saveW9(change: TaxChange, restoring: boolean, onSaved: () => void): Promise<Notice> {
+  const { id, handle, previous, next } = change;
+  const result = await toggleW9({ id, previous, next });
+  if (!result.ok) return { text: handle + " · " + result.message };
+  onSaved();
+  if (restoring) return { text: `Restored ${handle}’s W-9 status to ${next}.` };
+  return {
+    text: handle + " · " + result.message,
+    undo: { id, handle, previous: next, next: previous },
+    expiresAt: Date.now() + 8000,
+  };
+}
+
+export function RosterToast({ notice, dismiss, restore }: {
+  notice: Notice | null; dismiss: () => void; restore: (change: TaxChange) => void;
+}) {
+  const undo = notice?.undo;
+  return (
+    <div role="status" aria-live="polite" aria-atomic="true">
+      {notice && (
+        <div className="cr-card fixed right-4 bottom-4 left-4 z-40 flex items-center gap-3 px-4 py-1 text-sm sm:left-auto sm:max-w-md">
+          <span className="mr-auto min-w-0">{notice.text}</span>
+          {undo && <button className="cr-press min-h-11 min-w-11 shrink-0 font-semibold" onClick={() => {
+            if (notice.expiresAt && Date.now() < notice.expiresAt) restore(undo);
+            else dismiss();
+          }}>Undo</button>}
+          <button className={editClass} onClick={dismiss}>Dismiss</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function RosterWorkspace({ creators: initialCreators, campaigns: initialCampaigns }: { creators: RosterRow[]; campaigns: Campaign[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<typeof filters[number]>("All");
   const [editor, setEditor] = useState<(Editor & { animate: boolean }) | null>(null);
   const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 5000);
+    const delay = notice.expiresAt ? Math.max(0, notice.expiresAt - Date.now()) : 5000;
+    const timer = setTimeout(() => setNotice(current => current === notice ? null : current), delay);
     return () => clearTimeout(timer);
   }, [notice]);
   const [busy, setBusy] = useState("");
@@ -38,7 +78,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
   function close(message?: string, saved?: Creator | Campaign | Creator[]) {
     setEditor(null);
     setImporting(false);
-    if (message) setNotice(message);
+    if (message) setNotice({ text: message });
     if (!saved) return;
     if (!Array.isArray(saved) && "client_name" in saved) {
       setCampaigns(rows => [...rows.filter(row => row.id !== saved.id), saved]
@@ -56,25 +96,24 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
       return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name));
     });
   }
-  async function changeTax(row: RosterRow) {
-    const next = row.w9_status === "verified" ? "missing" : "verified";
-    setBusy(row.id);
-    setNotice("");
+  async function changeTax(change: TaxChange, restoring = false) {
+    if (busy) return;
+    setBusy(change.id);
+    setNotice(null);
     try {
-      const result = await toggleW9({ id: row.id, previous: row.w9_status, next });
-      setNotice(row.handle + " · " + result.message);
-      if (result.ok) setCreators(rows => rows.map(item => item.id === row.id ? { ...item, w9_status: next } : item));
-    } catch { setNotice("Could not confirm the change. Refresh the roster."); }
-    finally { setBusy(""); }
+      setNotice(await saveW9(change, restoring, () => {
+        setCreators(rows => rows.map(row => row.id === change.id ? { ...row, w9_status: change.next } : row));
+      }));
+    } catch {
+      setNotice({ text: "Could not confirm the change. Refresh the roster." });
+    } finally {
+      setBusy("");
+    }
   }
 
   return (
     <>
-      {notice && (
-        <div role="status" aria-live="polite" className="cr-card fixed right-4 bottom-4 left-4 z-40 flex items-center justify-between gap-3 px-4 text-sm shadow-xl sm:left-auto">
-          {notice}<button className={editClass} onClick={() => setNotice("")}>Dismiss</button>
-        </div>
-      )}
+      <RosterToast notice={notice} dismiss={() => setNotice(null)} restore={change => changeTax(change, true)} />
       <section id="creators" className="scroll-mt-32" aria-label="Creators">
         <div className="roster-toolbar">
           <label className="roster-search">
@@ -146,7 +185,9 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                       <span className="sr-only">{ready ? ", ready" : ", held"}</span>
                     </span>
                     <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
-                      aria-label={ready ? "Mark missing W-9 for " + row.handle : "Verify W-9 for " + row.handle} onClick={() => changeTax(row)}>
+                      aria-label={ready ? "Mark missing W-9 for " + row.handle : "Verify W-9 for " + row.handle} onClick={() => changeTax({
+                        id: row.id, handle: row.handle, previous: row.w9_status, next: ready ? "missing" : "verified",
+                      })}>
                       {busy === row.id ? "Saving…" : action}
                     </button>
                   </td>

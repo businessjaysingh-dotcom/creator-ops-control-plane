@@ -11,7 +11,7 @@ export function money(cents: number) {
 
 export default function WorkspaceHeader({ name }: { name: string }) {
   return (
-    <header className="bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] sticky top-0 z-30 border-b border-[var(--border)] pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="bg-[var(--bg)] sticky top-0 z-30 border-b border-[var(--border)] pt-[env(safe-area-inset-top)]">
       <div className="cr-safe-x mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 py-2 text-sm">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" translate="no">
           <Image src="/cadence.svg" alt="" width={24} height={24} />

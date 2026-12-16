@@ -1,7 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import RosterWorkspace from "@/app/app/_views/RosterWorkspace";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { toggleW9 } from "@/app/app/roster-actions";
+import RosterWorkspace, { RosterToast, saveW9 } from "@/app/app/_views/RosterWorkspace";
 import { rosterRows } from "../roster";
 
 vi.mock("@/app/app/roster-actions", () => ({
@@ -42,4 +43,54 @@ it("keeps creator search, all filters and both creation paths available on an em
     expect(html).toContain(label);
   }
   expect(html).toContain("Add a creator or import a CSV");
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+function undoButton(node: React.ReactNode): (() => void) | undefined {
+  if (!React.isValidElement<{ children?: React.ReactNode; onClick?: () => void }>(node)) return;
+  if (node.type === "button" && node.props.children === "Undo") return node.props.onClick;
+  return React.Children.toArray(node.props.children).map(undoButton).find(Boolean);
+}
+
+it.each(["verified", "missing", "pending"] as const)("undo restores %s using the saved status as the lock", async previous => {
+  vi.useFakeTimers();
+  const confirm = vi.fn();
+  vi.stubGlobal("window", { confirm });
+  const saved = vi.fn();
+  const next = previous === "verified" ? "missing" : "verified";
+  const change = { id: "creator", handle: "@kai", previous, next } as const;
+  vi.mocked(toggleW9).mockResolvedValue({ ok: true, message: "Updated" });
+  const notice = await saveW9(change, false, saved);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(toggleW9).toHaveBeenCalledWith({ id: change.id, previous, next });
+  expect(saved).toHaveBeenCalledOnce();
+  expect(notice.expiresAt).toBe(Date.now() + 8000);
+  const restore = vi.fn((reverse: typeof notice.undo) => saveW9(reverse!, true, saved));
+  const dismiss = vi.fn();
+  const toast = RosterToast({ notice, restore, dismiss });
+  expect(renderToStaticMarkup(toast)).toMatch(/role="status" aria-live="polite".*>Undo<\/button>/);
+  vi.advanceTimersByTime(7999);
+  const click = undoButton(toast)!;
+  click();
+  const restored = await restore.mock.results[0].value;
+  expect(toggleW9).toHaveBeenLastCalledWith({ id: change.id, previous: next, next: previous });
+  expect(restored.text).toContain("Restored");
+  expect(restored.undo).toBeUndefined();
+  vi.advanceTimersByTime(1);
+  click();
+  expect(dismiss).toHaveBeenCalledOnce();
+  expect(restore).toHaveBeenCalledOnce();
+});
+
+it("does not update the row or offer Undo for a stale W-9 write", async () => {
+  vi.mocked(toggleW9).mockResolvedValueOnce({ ok: false, message: "Refresh the roster." });
+  const saved = vi.fn();
+  const notice = await saveW9({ id: "creator", handle: "@kai", previous: "missing", next: "verified" }, false, saved);
+  expect(saved).not.toHaveBeenCalled();
+  expect(notice.undo).toBeUndefined();
+  expect(notice.text).toContain("Refresh");
 });

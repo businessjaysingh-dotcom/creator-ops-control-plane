@@ -17,8 +17,11 @@ export type Campaign = {
 export const w9Change = z.object({
   id: z.string().uuid(),
   previous: creatorFields.shape.w9_status,
-  next: z.enum(["verified", "missing"]),
-}).strict().refine(({ previous, next }) => next === (previous === "verified" ? "missing" : "verified"));
+  next: creatorFields.shape.w9_status,
+}).strict().refine(({ previous, next }) =>
+  // A verified W-9 can return to pending when the operator undoes verification.
+  previous === "verified" ? next !== "verified" : next === "verified"
+);
 
 export function dollars(cents: number) {
   return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });

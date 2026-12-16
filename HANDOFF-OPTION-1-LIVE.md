@@ -808,3 +808,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Roster has one search and filter toolbar, the three existing integration marks, a flat creator table from 1024px and labeled rows on mobile. It keeps the campaign controls, CSV validation and the owner, organization and prior-status checks for W-9 updates. The W-9 action now saves in one click without the browser confirmation. The native editor uses a 220ms pointer transition and respects reduced motion.
 - npm test passed 198/198 and npm run build passed. Local Playwright verified column alignment, search and filters, editor open and close, a creator edit, W-9 changes with stable row positions, invalid and valid CSV imports, and no horizontal page overflow. Captures in screenshots-app/B2/ at 390, 1024, 1280 and 1440. WebKit still logs the report-only CSP diagnostic. Standalone tsc retains the existing test-only error at src/lib/__tests__/payout-db.test.ts:295.
 - Next is B3, simplifying Connections. Stopped before B3. No new dependencies, live data changes or migrations.
+
+## 2026-12-16 · Safety polish
+
+- The sticky workspace header and Daily QA filters have opaque backgrounds. Roster offers eight seconds to undo the latest successful W-9 toggle. Undo reverses the saved transition, including restoring Pending, under the original ownership and prior-status checks.
+- 203 Vitest tests and the production build passed. Playwright verified identical mobile header pixels with Daily QA tabs underneath, stable rows, Undo, restoration and timer replacement on local fixtures. Captures in screenshots-app/B2-safety/ at 390 and 1440.
+- Next step is B5, the agency and creator sign-in flows.

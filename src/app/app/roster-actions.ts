@@ -85,7 +85,8 @@ export async function toggleW9(input: unknown) {
   if (error || !data) return { ok: false, message: "Could not confirm this change. Refresh the roster." };
   revalidatePath("/app");
   revalidatePath("/portal");
-  return { ok: true, message: next === "verified" ? "W-9 verified." : "W-9 marked missing." };
+  const message = { verified: "W-9 verified.", missing: "W-9 marked missing.", pending: "W-9 pending review." };
+  return { ok: true, message: message[next] };
 }
 
 export async function importCreators(csv: string) {
