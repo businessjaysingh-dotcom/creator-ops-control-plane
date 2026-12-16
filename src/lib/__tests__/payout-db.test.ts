@@ -50,6 +50,7 @@ beforeAll(async () => {
     "005_portal_earnings_refresh.sql",
     "006_portal_review_note.sql",
     "007_org_connections.sql",
+    "008_portal_qa_refresh.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -241,4 +242,34 @@ it("stores connections for service role only and accepts Slack delivery logs", a
   const info = await db.query("select relrowsecurity from pg_class where oid='public.org_connections'::regclass");
   expect(info.rows).toEqual([{ relrowsecurity: true }]);
   expect((await db.query("select * from pg_policies where tablename='org_connections'")).rows).toEqual([]);
+});
+
+it("broadcasts only an empty private posted signal for changed QA status or notes", async () => {
+  await db.exec(`update video_submissions set qa_status='revision_requested',review_note='Sensitive note';
+    update video_submissions set review_note='Changed note';
+    update video_submissions set review_note=review_note,qa_status=qa_status;
+    update video_submissions set qa_status='approved';
+    reset role`);
+  expect((await db.query("select topic,event,payload,private from realtime.messages")).rows)
+    .toEqual(Array(3).fill({ topic: "cadence:earnings:" + owner, event: "posted", payload: {}, private: true }));
+  expect((await db.query("select has_function_privilege('authenticated','public.cadence_notify_portal_qa()', 'EXECUTE') as allowed")).rows)
+    .toEqual([{ allowed: false }]);
+});
+it("skips unmatched, unconfirmed, cross-organization and unassigned portal recipients", async () => {
+  const other = randomUUID();
+  await db.exec(`reset role;
+    update auth.users set email_confirmed_at=null;
+    update video_submissions set review_note='one';
+    update auth.users set email_confirmed_at=now(), email='other@example.org';
+    update video_submissions set review_note='two';
+    update auth.users set email='test@example.org';
+    insert into organizations(id,owner_user_id,name,slug) values('${other}','${owner}','Other','other');
+    update video_submissions set org_id='${other}', review_note='three';
+    update video_submissions set creator_id=null, review_note='four';`);
+  expect((await db.query("select * from realtime.messages")).rows).toEqual([]);
+});
+it("keeps the review committed within the transaction when broadcast is unavailable", async () => {
+  await db.exec(`reset role; drop function realtime.send(jsonb,text,text,boolean);
+    set role authenticated; update video_submissions set qa_status='revision_requested';`);
+  expect((await db.query("select qa_status from video_submissions")).rows).toEqual([{ qa_status: "revision_requested" }]);
 });

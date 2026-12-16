@@ -1,0 +1,50 @@
+import type { SubmissionClip } from "./submissions-store";
+
+export const statusLabels = {
+  pending_qa: "Needs review", approved: "Approved", revision_requested: "Fix requested",
+  rejected_duplicate: "Duplicate",
+};
+export type Filter = Exclude<keyof typeof statusLabels, "rejected_duplicate"> | "all";
+export const filters: Filter[] = ["pending_qa", "approved", "revision_requested", "all"];
+
+export type ReviewClip = Pick<SubmissionClip, "id" | "creatorId" | "campaignId" | "creatorHandle" |
+  "clientName" | "proof" | "clipTitle" | "durationLabel" | "qaStatus" | "reviewNote" |
+  "duplicateMatchRef" | "isDuplicateHash" | "qaResult" | "transcriptSnippet"> & {
+  submittedAt: string; playback: string | null; external: string | null;
+};
+
+type Row = Pick<ReviewClip, "id" | "qaStatus">;
+
+export function filterQueue<T extends Row & Pick<ReviewClip, "creatorHandle" | "clipTitle" | "clientName">>(
+  clips: T[], filter: Filter, query: string,
+) {
+  const needle = query.trim().toLowerCase();
+  return clips.filter(clip => (filter === "all" || clip.qaStatus === filter) &&
+    [clip.creatorHandle, clip.clipTitle, clip.clientName].some(field => field.toLowerCase().includes(needle)));
+}
+
+export function nextPending(clips: Row[], current: string) {
+  const index = clips.findIndex(clip => clip.id === current);
+  for (let i = 1; i <= clips.length; i++) {
+    const clip = clips[(index + i) % clips.length];
+    if (clip.id !== current && clip.qaStatus === "pending_qa") return clip.id;
+  }
+  return null;
+}
+
+export function queueShortcut(event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "isComposing" | "defaultPrevented">,
+  target: { tagName?: string; isContentEditable?: boolean } | null) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented ||
+    target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(target?.tagName ?? "")) return null;
+  const key = event.key.toLowerCase();
+  return ["j", "k", "f", "/"].includes(key) ? key : null;
+}
+
+export function relativeTime(iso: string, now: number) {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60000));
+  if (!Number.isFinite(minutes)) return "";
+  if (minutes < 1) return "Now";
+  if (minutes < 60) return minutes + "m ago";
+  if (minutes < 1440) return Math.floor(minutes / 60) + "h ago";
+  return Math.floor(minutes / 1440) + "d ago";
+}

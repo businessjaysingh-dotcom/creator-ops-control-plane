@@ -761,3 +761,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added shared CSV preview and server validation, capped at 200 rows. One upsert matches organization and normalized handle. Invalid rows block the entire import. Confirmed changes merge into the visible list without waiting for a refresh.
 - 166 tests and production build passed. Local Chromium 1440 and WebKit 390 checked search, filters, drawer, invalid paste, file import, update and W-9 toggle with no horizontal overflow or undersized controls. Captures in screenshots-app/W5/.
 - Next is W6, the single-player review queue and private QA refresh signal.
+
+## 2026-12-15 · W6
+
+- Daily QA shares client filters across KPIs and queue tabs. The desktop split view and mobile detail view mount one private player. Reviewers can search, use J/K, / and F, link payouts and review flagged checks. A confirmed save advances to the next matching pending clip. Delivery failures remain visible, and save failures keep the clip open.
+- Migration 008 reuses the private, empty refresh event from 005 for changes to QA status or review notes. The existing portal listener handles it. Verified repeat application, recipient scoping, no-op updates and Realtime failure handling in PGlite.
+- Final npm test passed 177/177 and npm run build passed with webpack cache size warnings. Chromium 1440 and WebKit 390 checked filtering, player count, shortcuts, save failure, successful review with simulated delivery failure, and layout using local fixtures. Captures in screenshots-app/W6/. WebKit emitted the existing report-only CSP diagnostic.
+- Next step is to apply supabase/migrations/008_portal_qa_refresh.sql to live Supabase and check a controlled QA change in a linked creator portal. No live migrations or external deliveries during W5 or W6.
