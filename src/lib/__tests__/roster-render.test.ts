@@ -2,7 +2,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { toggleW9 } from "@/app/app/roster-actions";
-import RosterWorkspace, { RosterToast, saveW9 } from "@/app/app/_views/RosterWorkspace";
+import RosterWorkspace from "@/app/app/_views/RosterWorkspace";
+import { RosterToast, saveW9 } from "@/app/app/_views/CreatorControls";
 import { rosterRows } from "../roster";
 
 vi.mock("@/app/app/roster-actions", () => ({

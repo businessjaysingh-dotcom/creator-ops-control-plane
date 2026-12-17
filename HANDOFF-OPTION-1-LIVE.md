@@ -846,3 +846,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Each saved decision offers eight seconds to restore its prior review status and note. Reopen returns a reviewed clip to Needs review. Neither action sends a notification. Daily QA and both decision routes check draft posting lines and ledger entries. Status and review time guard the write. The batch check and update are separate requests, so creating a new draft between them can race a reopen.
 - All 286 tests, the production build and standalone TypeScript passed. Local Playwright verified poster fallback, zero video downloads for queue rows, instant J/K switching, all three decisions, note restoration, timer replacement and expiry, manual reopening, locked clips and zero horizontal overflow. Screenshots are local in screenshots-app/B10-B11/ at 390, 1024, 1280 and 1440 px. WebKit still logs a report-only CSP warning.
 - Next step is Jay's approval for live migration 011_clip_thumbnails.sql. Tested in isolated PostgreSQL only. Stopped here.
+
+## 2026-12-16 · B9 Creator Detail
+
+- Roster names open a workspace-scoped creator page. Back to Roster restores the allowlisted filter and exact search. The page shares the editor, W-9 Undo, pacing logic and private poster fallback. Unpaid includes held ledger amounts.
+- All 292 tests and the production build passed. Local Playwright checked Enter navigation, edit, W-9 Undo, filter restoration and zero page overflow at 390, 1024, 1280 and 1440 px. Captures are in screenshots-app/B9-B13/. WebKit still logs the report-only CSP diagnostic.
+- Next step is B13, a single Friday preflight above the payout breakdown. No live database changes.

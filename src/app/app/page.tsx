@@ -1,3 +1,4 @@
+import type { RosterQuery } from "@/lib/roster";
 import { Suspense } from "react";
 import { viewKey } from "./_views/meta";
 import QaSummary from "./_views/QaSummary";
@@ -15,18 +16,23 @@ export const metadata = {
 };
 
 const views = {
-  payouts: PayoutsView, clients: ClientsView, roster: Roster,
+  payouts: PayoutsView, clients: ClientsView,
   connections: ConnectionsView, spark: PostsView, watch: PostsView,
 };
 
 export default async function AppPage({ searchParams }: {
-  searchParams: Promise<{ view?: string | string[]; status?: string }>;
+  searchParams: Promise<RosterQuery & { view?: string | string[]; status?: string }>;
 }) {
-  const { view, status } = await searchParams;
+  const { view, status, filter, q } = await searchParams;
   const active = viewKey(view);
   if (active === "qa") return (
     <Suspense key="qa" fallback={<Loading />}>
       <QueueView status={status} />
+    </Suspense>
+  );
+  if (active === "roster") return (
+    <Suspense key="roster" fallback={<Loading />}>
+      <Roster filter={filter} q={q} />
     </Suspense>
   );
   const View = views[active];

@@ -3,7 +3,7 @@ import { renderToStaticMarkup as render } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/videos/[id]/poster/route";
 import QueueView from "@/app/app/_views/QueueView";
-import { ClipThumbnail } from "@/app/app/_views/ReviewWorkspace";
+import { ClipThumbnail } from "@/app/app/_views/ClipThumbnail";
 import { middleware } from "@/middleware";
 import { NextRequest } from "next/server";
 

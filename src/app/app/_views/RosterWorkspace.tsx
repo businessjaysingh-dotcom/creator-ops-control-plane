@@ -1,69 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ExternalLink, ListFilter, Plus, Search, Upload } from "lucide-react";
 import RecordEditor from "@/components/RecordEditor";
-import { dollars, filterRoster, rosterFilters, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
-import { toggleW9 } from "../roster-actions";
+import { dollars, filterRoster, rosterFilters, rosterHref, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
+import { editClass, rails, TaxControl, useCreatorNotice } from "./CreatorControls";
 import CreatorImport from "./CreatorImport";
 
-const rails = { wise: "Wise", dots: "Dots", paypal: "PayPal", trolley: "Trolley" };
 type Editor = { kind: "creator"; record?: RosterRow } | { kind: "campaign"; record?: Campaign };
 const muted = "text-xs text-[var(--text-2)]";
-const editClass = "roster-action shrink-0 min-w-11 rounded-lg text-sm font-medium";
-
-type TaxChange = Pick<Creator, "id" | "handle"> & {
-  previous: Creator["w9_status"];
-  next: Creator["w9_status"];
-};
-type Notice = { text: string; undo?: TaxChange; expiresAt?: number };
-
-export async function saveW9(change: TaxChange, restoring: boolean, onSaved: () => void): Promise<Notice> {
-  const { id, handle, previous, next } = change;
-  const result = await toggleW9({ id, previous, next });
-  if (!result.ok) return { text: handle + " · " + result.message };
-  onSaved();
-  if (restoring) return { text: `Restored ${handle}’s W-9 status to ${next}.` };
-  return {
-    text: handle + " · " + result.message,
-    undo: { id, handle, previous: next, next: previous },
-    expiresAt: Date.now() + 8000,
-  };
-}
-
-export function RosterToast({ notice, dismiss, restore }: {
-  notice: Notice | null; dismiss: () => void; restore: (change: TaxChange) => void;
-}) {
-  const undo = notice?.undo;
-  return (
-    <div role="status" aria-live="polite" aria-atomic="true">
-      {notice && (
-        <div className="cr-card fixed right-4 bottom-4 left-4 z-40 flex items-center gap-3 px-4 py-1 text-sm sm:left-auto sm:max-w-md">
-          <span className="mr-auto min-w-0">{notice.text}</span>
-          {undo && <button className="cr-press min-h-11 min-w-11 shrink-0 font-semibold" onClick={() => {
-            if (notice.expiresAt && Date.now() < notice.expiresAt) restore(undo);
-            else dismiss();
-          }}>Undo</button>}
-          <button className={editClass} onClick={dismiss}>Dismiss</button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function RosterWorkspace({ creators: initialCreators, campaigns: initialCampaigns }: { creators: RosterRow[]; campaigns: Campaign[] }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<RosterFilter>("All");
+export default function RosterWorkspace({ creators: initialCreators, campaigns: initialCampaigns, initial }: {
+  initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
+  const [query, setQuery] = useState(initial?.q ?? "");
+  const [filter, setFilter] = useState<RosterFilter>(initial?.filter ?? "All");
   const [editor, setEditor] = useState<(Editor & { animate: boolean }) | null>(null);
   const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  useEffect(() => {
-    if (!notice) return;
-    const delay = notice.expiresAt ? Math.max(0, notice.expiresAt - Date.now()) : 5000;
-    const timer = setTimeout(() => setNotice(current => current === notice ? null : current), delay);
-    return () => clearTimeout(timer);
-  }, [notice]);
-  const [busy, setBusy] = useState("");
   const [creators, setCreators] = useState(initialCreators);
   const [campaigns, setCampaigns] = useState(initialCampaigns);
   // The streamed Roster can mount after the router has already looked for the anchor.
@@ -98,24 +50,13 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
       return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name));
     });
   }
-  async function changeTax(change: TaxChange, restoring = false) {
-    if (busy) return;
-    setBusy(change.id);
-    setNotice(null);
-    try {
-      setNotice(await saveW9(change, restoring, () => {
-        setCreators(rows => rows.map(row => row.id === change.id ? { ...row, w9_status: change.next } : row));
-      }));
-    } catch {
-      setNotice({ text: "Could not confirm the change. Refresh the roster." });
-    } finally {
-      setBusy("");
-    }
-  }
+  const { toast, busy, changeTax, setNotice } = useCreatorNotice((id, next) => {
+    setCreators(rows => rows.map(row => row.id === id ? { ...row, w9_status: next } : row));
+  });
 
   return (
     <>
-      <RosterToast notice={notice} dismiss={() => setNotice(null)} restore={change => changeTax(change, true)} />
+      {toast}
       <section id="creators" className="scroll-mt-32" aria-label="Creators">
         <div className="roster-toolbar">
           <label className="roster-search">
@@ -168,19 +109,16 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
           </thead>
           <tbody>
             {visible.map(row => {
-              const ready = row.w9_status === "verified";
-              const status = ready ? "Verified" : row.w9_status === "pending" ? "Pending" : "Missing";
-              const action = ready ? "Mark missing" : "Verify W-9";
               return (
                 <tr key={row.id}>
                   <th scope="row" className="roster-person">
                     <span aria-hidden="true" className="roster-avatar">
                       {row.display_name.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase()}
                     </span>
-                    <span className="min-w-0">
+                    <Link className="creator-link flex min-w-0 flex-col justify-center" prefetch={false} href={rosterHref({ filter, q: query }, row.id)}>
                       <span className="block truncate font-semibold" title={row.handle}>{row.handle}</span>
                       <span className="block truncate text-[var(--text-2)]" title={row.display_name}>{row.display_name}</span>
-                    </span>
+                    </Link>
                   </th>
                   <td><span className="roster-label">Pays via</span>{rails[row.payout_rail]}</td>
                   <td className="roster-week">
@@ -211,16 +149,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                     {row.held > 0 && <p className="text-xs text-[var(--warning)]">{dollars(row.held)} held</p>}
                   </td>
                   <td className="roster-tax">
-                    <span className="roster-paperwork" data-state={ready ? "ready" : "held"}>
-                      <span className="lg:sr-only">W-9 </span>{status}
-                      <span className="sr-only">{ready ? ", ready" : ", held"}</span>
-                    </span>
-                    <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
-                      aria-label={ready ? "Mark missing W-9 for " + row.handle : "Verify W-9 for " + row.handle} onClick={() => changeTax({
-                        id: row.id, handle: row.handle, previous: row.w9_status, next: ready ? "missing" : "verified",
-                      })}>
-                      {busy === row.id ? "Saving…" : action}
-                    </button>
+                    <TaxControl row={row} busy={busy} changeTax={changeTax} />
                   </td>
                   <td className="roster-portal">
                     <span>{row.portal ? "Portal email saved" : "Email needed"}</span>

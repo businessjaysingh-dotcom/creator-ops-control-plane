@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useTransition } from "react";
 import { ChartBarIcon, LedgerIcon, PlayFrameIcon, PlugIcon } from "@/components/Icons";
 import { viewKey, viewMeta, type ViewKey } from "./meta";
@@ -23,7 +23,8 @@ export default function WorkspaceNav({ counts, tabs = false }: {
 }) {
   const router = useRouter();
   const query = useSearchParams();
-  const [active, select] = useOptimistic(viewKey(query.get("view")));
+  const detail = usePathname().startsWith("/app/creators/");
+  const [active, select] = useOptimistic(detail ? "roster" : viewKey(query.get("view")));
   const [pending, startTransition] = useTransition();
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function WorkspaceNav({ counts, tabs = false }: {
 
 export function ViewHeader({ path }: { path: string }) {
   const view = viewKey(useSearchParams().get("view"));
+  if (usePathname().startsWith("/app/creators/")) return null;
   const meta = viewMeta[view];
   return (
     <header data-view={view} className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">

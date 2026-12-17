@@ -132,3 +132,19 @@ export function filterRoster(rows: RosterRow[], filter: RosterFilter, query: str
       (value ?? "").toLowerCase().includes(search));
   });
 }
+
+export type RosterQuery = { filter?: string | string[]; q?: string | string[] };
+
+export function rosterState({ filter, q }: RosterQuery) {
+  return { filter: rosterFilters.find(value => value === filter) ?? "All", q: typeof q === "string" ? q : "" };
+}
+
+export function rosterHref(input: RosterQuery, creatorId?: string) {
+  const { filter, q } = rosterState(input);
+  const params = new URLSearchParams();
+  if (!creatorId) params.set("view", "roster");
+  if (filter !== "All") params.set("filter", filter);
+  if (q) params.set("q", q);
+  const path = creatorId ? "/app/creators/" + encodeURIComponent(creatorId) : "/app";
+  return params.size ? path + "?" + params : path;
+}

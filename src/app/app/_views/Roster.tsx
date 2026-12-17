@@ -5,37 +5,17 @@ import { workspace } from "@/lib/session";
 import { intakePath } from "@/lib/intake";
 import { orgConnections } from "@/lib/org-connections";
 import { readPages } from "@/lib/read-pages";
-import { missingTargetColumns, rosterRows, weekStart, type Creator, type Campaign } from "@/lib/roster";
+import { rosterRows, rosterState, weekStart, type RosterQuery } from "@/lib/roster";
+import { rosterProfiles } from "./roster-profiles";
 import RosterWorkspace from "./RosterWorkspace";
 
-export default async function Roster() {
-  const { db, orgId } = await workspace();
+export default async function Roster(query: RosterQuery = {}) {
+  const context = await workspace();
+  const { db, orgId } = context;
+  const initial = rosterState(query);
   const now = new Date();
-  const profiles = (targets: boolean) => Promise.all([
-    readPages<Creator>((a, b) => {
-      const table = db.from("creators");
-      const query = targets
-        ? table.select("id,display_name,handle,email,w9_status,payout_rail,weekly_clip_target,default_campaign_id", { count: "exact" })
-        : table.select("id,display_name,handle,email,w9_status,payout_rail", { count: "exact" });
-      return query.eq("org_id", orgId).order("display_name").order("id").range(a, b);
-    }),
-    readPages<Campaign>((a, b) => {
-      const table = db.from("campaigns");
-      const query = targets
-        ? table.select("id,client_name,monthly_retainer_cents,base_rate_cents,streak_bonus_cents,weekly_clip_target", { count: "exact" })
-        : table.select("id,client_name,monthly_retainer_cents,base_rate_cents,streak_bonus_cents", { count: "exact" });
-      return query.eq("org_id", orgId).order("client_name").order("id").range(a, b);
-    }),
-  ]);
   const results = await Promise.all([
-    profiles(true).catch(async error => {
-      if (!missingTargetColumns(error.cause)) throw error;
-      const [creators, campaigns] = await profiles(false);
-      return [
-        creators.map(row => ({ ...row, weekly_clip_target: null, default_campaign_id: null })),
-        campaigns.map(row => ({ ...row, weekly_clip_target: 0 })),
-      ] as const;
-    }),
+    rosterProfiles(context),
     readPages((a, b) => db.from("video_submissions")
       .select("creator_id,campaign_id,qa_status,submitted_at,reviewed_at,live_post_url", { count: "exact" })
       .eq("org_id", orgId).gte("submitted_at", weekStart(now).toISOString()).lte("submitted_at", now.toISOString())
@@ -62,7 +42,7 @@ export default async function Roster() {
         </Link>
         <CopyIntakeLinkBar intakePath={intakePath(orgId)} compact />
       </div>
-      <RosterWorkspace creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
+      <RosterWorkspace key={JSON.stringify(initial)} initial={initial} creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
     </div>
   );
 }

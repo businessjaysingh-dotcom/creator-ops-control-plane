@@ -1,0 +1,159 @@
+import CreatorDetailClient from "@/app/app/creators/[id]/CreatorDetailClient";
+import { TaxControl, RosterToast, saveW9 } from "@/app/app/_views/CreatorControls";
+import { toggleW9 } from "@/app/app/roster-actions";
+import RecordEditor from "@/components/RecordEditor";
+import React from "react";
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import CreatorDetail from "@/app/app/creators/[id]/page";
+import RosterWorkspace from "@/app/app/_views/RosterWorkspace";
+import { rosterHref, rosterRows, rosterState, type RosterQuery } from "../roster";
+
+vi.mock("../session", () => ({ workspace: async () => ({ db, orgId }) }));
+vi.mock("../submissions-store", () => ({ missingPosterColumn: (e: { code: string }) => e.code === "42703" }));
+vi.mock("@/app/app/roster-actions", () => ({ toggleW9: vi.fn(), saveRecord: vi.fn() }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw Error("404"); } }));
+
+const id = "11111111-1111-4111-8111-111111111111";
+const other = "22222222-2222-4222-8222-222222222222";
+const orgId = "mine";
+const creator = { id, org_id: orgId, display_name: "Kai Lee", handle: "@kai", email: "kai@example.org",
+  w9_status: "pending", payout_rail: "wise", weekly_clip_target: 4 } as const;
+const now = new Date().toISOString();
+const scoped = { org_id: orgId, creator_id: id };
+const tables: Record<string, object[]> = {
+  creators: [creator, { ...creator, id: other, org_id: "theirs" }],
+  campaigns: [{ id: "c", org_id: orgId, client_name: "Studio" }],
+  video_submissions: [
+    { ...scoped, id: "a", clip_title: "Unboxing", qa_status: "approved", campaign_id: "c",
+      submitted_at: now, reviewed_at: now, poster_url: "private", live_post_url: "https://example.org/post" },
+    { ...scoped, id: "b", clip_title: "Packing", qa_status: "revision_requested",
+      review_note: "Show the label", live_post_url: "http://unsafe.test" },
+    { ...scoped, id: "c", clip_title: "Opener", qa_status: "pending_qa" },
+    { ...scoped, id: "d", clip_title: "Copy", qa_status: "rejected_duplicate" },
+    { ...scoped, creator_id: other, clip_title: "Unrelated" },
+  ],
+  ledger_entries: [
+    { ...scoped, id: "1", payout_batches: { period_label: "Week of 2026-12-07" },
+      entry_type: "base_video", status: "approved", amount_cents: 2500 },
+    { ...scoped, id: "2", entry_type: "view_milestone", status: "hold_for_audit", amount_cents: 1000, hold_reason: "Review spike" },
+    { ...scoped, id: "3", entry_type: "streak_bonus", status: "paid", amount_cents: 1200 },
+    { ...scoped, org_id: "theirs", amount_cents: 99999 },
+  ],
+};
+let failure = "";
+const db = { from: vi.fn((table: string) => {
+  let rows = tables[table];
+  let fields = "";
+  return {
+    select(value: string) { fields = value; return this; },
+    eq(key: string, value: string) {
+      if (!key.includes(".")) rows = rows.filter(row => Reflect.get(row, key) === value);
+      return this;
+    },
+    order(key: string, options?: { ascending: boolean }) {
+      if (["created_at", "submitted_at"].includes(key)) expect(options?.ascending).toBe(false);
+      return this;
+    },
+    async range() {
+      if (failure && /poster_url|weekly_clip_target/.test(fields)) return { error: { code: failure } };
+      return { count: rows.length, data: rows.map(row => Object.fromEntries(Object.entries(row)
+        .filter(([key]) => fields.includes(key)))) };
+    },
+  };
+}) };
+const page = (value = id, query: RosterQuery = {}) =>
+  CreatorDetail({ params: Promise.resolve({ id: value }), searchParams: Promise.resolve(query) });
+beforeEach(() => { vi.stubGlobal("React", React); failure = ""; });
+afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+it("returns 404 before loading histories for invalid and foreign IDs", async () => {
+  await expect(page("bad")).rejects.toThrow("404");
+  expect(db.from).not.toHaveBeenCalled();
+  await expect(page(other)).rejects.toThrow("404");
+  expect(db.from).not.toHaveBeenCalledWith("ledger_entries");
+  expect(db.from).not.toHaveBeenCalledWith("video_submissions");
+});
+
+it("round trips only known filters and preserves the original search", async () => {
+  const query = { filter: "Behind pace", q: " Kai " };
+  const roster = render(React.createElement(RosterWorkspace, { initial: rosterState(query),
+    creators: rosterRows([creator], [], []), campaigns: [] }));
+  expect(roster).toContain('/app/creators/' + id + '?filter=Behind+pace&amp;q=+Kai+');
+  expect(render(await page(id, query))).toContain("/app?view=roster&amp;filter=Behind+pace&amp;q=+Kai+");
+  expect(rosterHref({ filter: "__proto__", q: "a+b&c" })).toBe("/app?view=roster&q=a%2Bb%26c");
+  expect(rosterState({ filter: ["Held"], q: ["x"] })).toEqual({ filter: "All", q: "" });
+});
+
+it("renders scoped history, notes, real balances and the creator controls", async () => {
+  const html = render(await page());
+  expect(html).toMatch(/@kai.*Edit creator.*Wise.*1 \/ 4.*kai@example.org.*Verify W-9 for @kai/);
+  expect(html).toMatch(/Unpaid.*\$35\.00.*Held.*\$10\.00.*Paid.*\$12\.00/);
+  expect(html).toMatch(/Unboxing.*Studio.*Approved.*Live post.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
+  expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
+  expect(html).toContain("/api/videos/a/poster");
+  expect(html).toContain("/app?view=qa");
+  expect(html).not.toMatch(/unsafe.test|Unrelated|<video|private|999\.99/);
+});
+
+it("retries absent 010 and 011 fields but surfaces other read failures", async () => {
+  failure = "42703";
+  const html = render(await page());
+  expect(html).toContain("1 approved");
+  expect(html).not.toContain("/poster");
+  failure = "42501";
+  await expect(page()).rejects.toThrow("consistent workspace");
+});
+
+function find(node: React.ReactNode, type: React.ElementType): React.ReactElement | undefined {
+  if (!React.isValidElement<{ children?: React.ReactNode }>(node)) return;
+  if (node.type === type) return node;
+  for (const child of React.Children.toArray(node.props.children)) {
+    const match = find(child, type);
+    if (match) return match;
+  }
+}
+
+it("uses the shared eight-second W-9 Undo on the detail page", async () => {
+  vi.useFakeTimers();
+  try {
+    const [row] = rosterRows([creator], [], []);
+    const changeTax = vi.fn();
+    function Detail() {
+      const section = CreatorDetailClient({ creator: row, campaigns: [], paid: 0 });
+      expect(find(section, RosterToast)).toBeDefined();
+      const control = find(section, TaxControl) as React.ReactElement<React.ComponentProps<typeof TaxControl>>;
+      const toggle = TaxControl({ ...control.props, changeTax });
+      toggle.props.children[1].props.onClick();
+      return section;
+    }
+    render(React.createElement(Detail));
+    vi.mocked(toggleW9).mockResolvedValue({ ok: true, message: "Saved" });
+    const result = await saveW9(changeTax.mock.calls[0][0], false, vi.fn());
+    expect(result.expiresAt).toBe(Date.now() + 8000);
+    expect(result.undo).toEqual({ id, handle: creator.handle, previous: "verified", next: "pending" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("opens RecordEditor for the current creator and applies saved changes without losing balances", () => {
+  const [row] = rosterRows([creator], [], [{ ...scoped, status: "approved", amount_cents: 2500 }]);
+  let step = 0;
+  // Exercise the detail callbacks in React's server renderer, without a DOM dependency.
+  function EditFlow() {
+    const section = CreatorDetailClient({ creator: row, campaigns: [], paid: 0 });
+    if (step++ === 0) {
+      const edit = find(section, "button") as React.ReactElement<React.ComponentProps<"button">>;
+      edit.props.onClick!({ detail: 0 } as React.MouseEvent<HTMLButtonElement>);
+    } else if (step === 2) {
+      const editor = find(section, RecordEditor) as React.ReactElement<React.ComponentProps<typeof RecordEditor>>;
+      expect(editor.type).toBe(RecordEditor);
+      expect(editor.props.record?.id).toBe(id);
+      expect(editor.props.animate).toBe(false);
+      editor.props.onClose("Changes saved.", { ...creator, weekly_clip_target: 5 });
+    }
+    return section;
+  }
+  expect(render(React.createElement(EditFlow))).toMatch(/Changes saved.*0 \/ 5.*\$25\.00/);
+});
