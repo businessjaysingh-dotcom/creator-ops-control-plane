@@ -864,3 +864,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Connections now shows outcomes and local times. Details opens the delivery summary, response code, attempt, latency and any suggested retry time. Failed rows keep the fix and Retry visible. Disconnected providers must reconnect before retrying.
 - All 305 tests and the production build passed. Local Playwright verified collapsed and expanded rows, keyboard toggling, Toronto time, reduced motion and no horizontal overflow at 390 and 1440 px. No live messages sent.
 - Next step is B8, the Privacy Policy and Terms of Service.
+
+## 2026-12-16 · B8 Privacy Policy and Terms of Service
+
+- Replaced the draft banner and placeholders with seven privacy sections and ten terms sections. Both pages include the confirmed operator, Ontario location, email and date. The policy describes the 30-day request window. The terms explain agency obligations and payment limits.
+- All 309 tests and the production build passed. Playwright checked the Contact links and zero horizontal overflow. Local Lighthouse scored 100 accessibility and 100 SEO on both pages at 390 and 1440 px. Reports and screenshots are in screenshots-app/Stage1-final/.
+- Next step is the final intake and workspace wording pass. No changes to the landing page.
