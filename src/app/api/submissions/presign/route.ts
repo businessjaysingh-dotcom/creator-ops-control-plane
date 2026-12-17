@@ -3,10 +3,10 @@ import { intakeLimit } from "@/lib/intake-limit";
 import { z } from "zod";
 import { intakeContext } from "@/lib/intake";
 import { issueUpload, uploadsEnabled } from "@/lib/r2";
-import { videoSpec } from "@/lib/video-upload";
+import { posterSize, videoSpec } from "@/lib/video-upload";
 
 const requestSchema = videoSpec
-  .extend({ agency: z.string().max(128).optional() })
+  .extend({ posterSize: posterSize.optional(), agency: z.string().max(128).optional() })
   .strict();
 
 export async function POST(request: Request) {

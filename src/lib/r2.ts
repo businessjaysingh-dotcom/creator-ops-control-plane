@@ -8,13 +8,14 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { canSign, signIntake, validSignature } from "./intake";
-import { videoSpec } from "./video-upload";
+import { posterSize, videoSpec } from "./video-upload";
 
 type Spec = z.infer<typeof videoSpec>;
 const ticketSchema = videoSpec.extend({
   id: z.string().uuid(),
   org: z.string().uuid(),
   expires: z.number().int(),
+  posterSize: posterSize.optional(),
 });
 export class InvalidUpload extends Error {}
 
@@ -47,7 +48,7 @@ function bucket() {
   return { client, Bucket: process.env.R2_BUCKET_NAME! };
 }
 
-export async function issueUpload(org: string, spec: Spec) {
+export async function issueUpload(org: string, spec: Spec & { posterSize?: number }) {
   const { client, Bucket } = bucket();
   const ticket = ticketSchema.parse({
     ...spec,
@@ -63,15 +64,32 @@ export async function issueUpload(org: string, spec: Spec) {
     ContentLength: ticket.size,
     IfNoneMatch: "*",
   });
-  const url = await getSignedUrl(client, put, {
+  const options = {
     expiresIn: 900,
-    signableHeaders: new Set([
-      "content-type",
-      "content-length",
-      "if-none-match",
-    ]),
-  });
-  return { url, receipt: body + "." + signIntake("upload:" + body) };
+    signableHeaders: new Set(["content-type", "content-length", "if-none-match"]),
+  };
+  const url = await getSignedUrl(client, put, options);
+  const upload = { url, receipt: body + "." + signIntake("upload:" + body) };
+  if (!ticket.posterSize) return upload;
+  const posterKey = org + "/posters/" + ticket.id + ".jpg";
+  try {
+    const posterUrl = await getSignedUrl(client, new PutObjectCommand({
+      Bucket, Key: posterKey, ContentType: "image/jpeg", ContentLength: ticket.posterSize, IfNoneMatch: "*",
+    }), options);
+    return { ...upload, posterKey, posterUrl };
+  } catch {
+    return upload;
+  }
+}
+
+export async function posterPreviewUrl(org: string, uri: string) {
+  const prefix = "r2://" + org + "/posters/";
+  if (!uri.startsWith(prefix) || !uri.endsWith(".jpg") ||
+      !z.string().uuid().safeParse(uri.slice(prefix.length, -4)).success) return null;
+  const { client, Bucket } = bucket();
+  return getSignedUrl(client, new GetObjectCommand({
+    Bucket, Key: uri.slice(5), ResponseCacheControl: "private, no-store", ResponseContentType: "image/jpeg",
+  }), { expiresIn: 300 });
 }
 
 export function readReceipt(org: string, receipt: string) {
@@ -107,8 +125,11 @@ export async function hashVideo(stream: AsyncIterable<Uint8Array>, spec: Spec) {
   return hash.digest("hex");
 }
 
-export async function archiveVideo(org: string, receipt: string) {
+export async function archiveVideo(org: string, receipt: string, posterKey?: string) {
   const ticket = readReceipt(org, receipt);
+  if (posterKey !== undefined && (!ticket.posterSize || posterKey !== org + "/posters/" + ticket.id + ".jpg")) {
+    throw new InvalidUpload();
+  }
   const { client, Bucket } = bucket();
   const Key = "incoming/" + org + "/" + ticket.id;
   const file = await client.send(new GetObjectCommand({ Bucket, Key }));

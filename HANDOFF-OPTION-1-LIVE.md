@@ -834,3 +834,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Live post appears only for a valid HTTPS live_post_url from this week. The portal currently saves analytics_proof_url separately. No social tracking or proof conversion was added.
 - 251 tests, the production build and standalone TypeScript passed. Playwright with local fixtures verified the campaign deep link, counts, filtered rows, editor saves, W-9 Undo, read-only margin reporting and Connections at 390, 1024, 1280 and 1440 px with zero horizontal overflow. Screenshots are local in screenshots-app/B4-pacing/. WebKit still logs its report-only CSP warning.
 - Next step is Jay or Finley’s approval for live migration 010_weekly_clip_targets.sql. It has only run in isolated PostgreSQL. Stopped here.
+
+## 2026-12-16 · B10 Daily QA thumbnails
+
+- Local video selection captures a 360 by 640 JPEG up to 250 KiB. The private poster PUT is scoped to the agency and signed upload receipt. The operator endpoint signs a five-minute read after the workspace check. Queue rows use lazy images or an icon with the recorded duration. Missing 011 columns, failed decoding and failed poster uploads leave video intake usable.
+- 266 Vitest tests, the production build and standalone TypeScript passed. New submissions without a known duration hide the database default. Isolated PostgreSQL verified 011 and submission RLS. Local Playwright tested real WebM and MP4 decoding, broken input and failed JPEG PUTs with simulated upload endpoints. Migration 011 has not run on live Supabase.
+- Next step is B11, Daily QA Undo and Reopen with payout checks.

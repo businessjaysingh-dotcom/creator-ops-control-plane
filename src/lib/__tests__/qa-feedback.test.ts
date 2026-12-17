@@ -68,7 +68,7 @@ it.each(["request_fix", "reject_duplicate"])("blocks missing or short %s feedbac
       id: clipId, clipTitle: clip.clip_title, qaStatus: "pending_qa", creatorId: "", campaignId: null,
       creatorHandle: "@kai", clientName: "Studio", proof: null, durationLabel: "0:10", reviewNote: null,
       duplicateMatchRef: undefined, isDuplicateHash: false, transcriptSnippet: "", submittedAt: "",
-      playback: null, external: clip.video_url,
+      poster: null, playback: null, external: clip.video_url,
       qaResult: { checks: [], totalChecks: 0, passedCount: 0, hasBlockingFlag: false, suggestedDiscordReply: "" },
     },
     creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },

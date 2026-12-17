@@ -46,3 +46,14 @@ it("suppresses legacy midpoint flags but keeps a real timed check including seco
   });
   expect(read("Opening hook", 0, "0:00")).toMatchObject({ flaggedSeconds: 0, flaggedTimestamp: "0:00" });
 });
+
+it("does not present the database default as a real duration when decoding failed", async () => {
+  insert.mockImplementationOnce(row => ({
+    select: () => ({ single: () => ({ data: { duration_seconds: 30, ...row } }) }),
+  }));
+  const result = await insertLiveSubmission({
+    creatorHandle: "@kai", socialHandle: "", clientName: "Studio", briefRef: "",
+    clipTitle: "Morning", videoUrl: "https://example.org/clip", transcriptSnippet: "Notes",
+  });
+  expect(result.submission).toMatchObject({ durationLabel: "", durationSeconds: null });
+});

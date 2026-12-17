@@ -18,6 +18,13 @@ export function isUuid(value: string | null | undefined): boolean {
   return Boolean(value && UUID_RE.test(value));
 }
 
+export const submissionFields = "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at";
+
+export function missingPosterColumn(error: unknown) {
+  return !!error && typeof error === "object" && "code" in error &&
+    (error.code === "42703" || error.code === "PGRST204");
+}
+
 export interface VideoSubmissionDbRow {
   id: string;
   creator_id: string | null;
@@ -29,6 +36,7 @@ export interface VideoSubmissionDbRow {
   brief_ref: string | null;
   clip_title: string;
   video_url: string;
+  poster_url?: string | null;
   duration_seconds: number;
   qa_status:
     | "pending_qa"
@@ -70,7 +78,8 @@ export interface WebhookDeliveryDbRow {
 }
 
 function formatDuration(sec: number): string {
-  const safe = Math.max(1, Math.floor(sec));
+  if (!Number.isFinite(sec) || sec < 1) return "";
+  const safe = Math.floor(sec);
   const m = Math.floor(safe / 60);
   const s = safe % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
@@ -87,7 +96,11 @@ export function mapDbSubmissionToClip(row: VideoSubmissionDbRow) {
     row.transcript_snippet ||
     "No creator notes provided.";
 
-  const parsedQa = VideoQaResultSchema.safeParse(row.qa_flags_json);
+  // Older schemas require a duration and default to 30 even if the creator left it blank.
+  const flags = row.qa_flags_json;
+  const duration = flags && typeof flags === "object" && "durationKnown" in flags && flags.durationKnown === false
+    ? null : row.duration_seconds;
+  const parsedQa = VideoQaResultSchema.safeParse(flags);
   const qaResult: VideoQaResult = parsedQa.success
     ? normalizeStoredQa(parsedQa.data)
     : {
@@ -114,10 +127,11 @@ export function mapDbSubmissionToClip(row: VideoSubmissionDbRow) {
     briefRef: row.brief_ref || "Intake Form",
     clipTitle: row.clip_title,
     videoUrl: row.video_url,
+    poster: row.poster_url ? "/api/videos/" + row.id + "/poster" : null,
     airtableRecordId: row.airtable_record_id,
     reviewNote: row.review_note,
-    durationLabel: formatDuration(row.duration_seconds),
-    durationSeconds: row.duration_seconds,
+    durationLabel: duration === null ? "" : formatDuration(duration),
+    durationSeconds: duration,
 
     videoSha256:
       row.video_sha256 ||
@@ -161,8 +175,9 @@ export interface CreateSubmissionInput {
   clipTitle: string;
   videoUrl?: string;
   receipt?: string;
+  posterKey?: string;
   agency?: string;
-  durationSeconds: number;
+  durationSeconds?: number;
   transcriptSnippet: string;
 }
 
@@ -178,7 +193,7 @@ export async function insertLiveSubmission(
   if (!context) return { ok: false, error: "This intake link is unavailable." };
   const { supabase, org } = context;
   const upload = input.receipt
-    ? await archiveVideo(org.id, input.receipt)
+    ? await archiveVideo(org.id, input.receipt, input.posterKey)
     : null;
   const videoUrl = upload?.url ?? input.videoUrl?.trim();
   if (!videoUrl) return { ok: false, error: "Choose a video or enter a link." };
@@ -228,28 +243,28 @@ export async function insertLiveSubmission(
         .digest("hex")
         .slice(0, 24);
 
-  const { data, error } = await supabase
-    .from("video_submissions")
-    .insert({
-      org_id: org.id,
-      owner_user_id: org.owner_user_id,
-      creator_handle: normalizedHandle,
-      social_handle: normalizedSocial,
-      client_name: input.clientName.trim(),
-      brief_ref: input.briefRef.trim() || "Intake Form",
-      clip_title: input.clipTitle.trim(),
-      video_url: videoUrl,
-      duration_seconds: input.durationSeconds,
-      qa_status: "pending_qa",
-      qa_flags_json: qaResult,
-      transcript_snippet: input.transcriptSnippet.trim(),
-      video_sha256: videoSha256,
-      idempotency_key: idempotencyKey,
-    })
-    .select(
-      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
-    )
-    .single();
+  const record = {
+    org_id: org.id,
+    owner_user_id: org.owner_user_id,
+    creator_handle: normalizedHandle,
+    social_handle: normalizedSocial,
+    client_name: input.clientName.trim(),
+    brief_ref: input.briefRef.trim() || "Intake Form",
+    clip_title: input.clipTitle.trim(),
+    video_url: videoUrl,
+    ...(input.durationSeconds === undefined ? {} : { duration_seconds: input.durationSeconds }),
+    qa_status: "pending_qa",
+    qa_flags_json: input.durationSeconds === undefined ? { ...qaResult, durationKnown: false } : qaResult,
+    transcript_snippet: input.transcriptSnippet.trim(),
+    video_sha256: videoSha256,
+    idempotency_key: idempotencyKey,
+  };
+  const insert = (poster?: string) => supabase.from("video_submissions")
+    .insert({ ...record, ...(poster ? { poster_url: "r2://" + poster } : {}) })
+    .select(submissionFields).single();
+  let result = await insert(upload ? input.posterKey : undefined);
+  if (input.posterKey && missingPosterColumn(result.error)) result = await insert();
+  const { data, error } = result;
 
   if (error || !data) {
     return {
@@ -279,9 +294,7 @@ export async function fetchLiveSubmissions(): Promise<{
 
   const { data, error } = await supabase
     .from("video_submissions")
-    .select(
-      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
-    )
+    .select(submissionFields)
     .eq("org_id", orgId)
     .order("submitted_at", { ascending: false })
     .limit(50);
@@ -318,9 +331,7 @@ export async function getLiveSubmissionById(
 
   const { data, error } = await supabase
     .from("video_submissions")
-    .select(
-      "id, creator_id, campaign_id, analytics_proof_url, creator_handle, social_handle, client_name, brief_ref, clip_title, video_url, duration_seconds, qa_status, qa_flags_json, transcript_snippet, video_sha256, airtable_record_id, review_note, reviewed_at, submitted_at",
-    )
+    .select(submissionFields)
     .eq("org_id", orgId)
     .eq("id", id)
     .single();

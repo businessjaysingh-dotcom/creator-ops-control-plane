@@ -55,6 +55,7 @@ beforeAll(async () => {
     "008_portal_qa_refresh.sql",
     "009_mark_batch_paid.sql",
     "010_weekly_clip_targets.sql",
+    "011_clip_thumbnails.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -377,4 +378,12 @@ it("010 bounds weekly targets, clears deleted defaults and preserves owner isola
   await db.exec(`set local app.uid='${owner}'`);
   await db.query("delete from campaigns where id = $1", [extra]);
   expect((await db.query("select default_campaign_id from creators")).rows).toEqual([{ default_campaign_id: null }]);
+});
+
+it("011 leaves existing submissions without posters and preserves owner RLS", async () => {
+  expect((await db.query("select poster_url from video_submissions")).rows).toEqual([{ poster_url: null }]);
+  await db.query("update video_submissions set poster_url = $1", ["r2://" + org + "/posters/" + video + ".jpg"]);
+  await db.exec(`set local app.uid='${randomUUID()}'`);
+  expect((await db.query("select poster_url from video_submissions")).rows).toEqual([]);
+  expect((await db.query("update video_submissions set poster_url = null returning id")).rows).toEqual([]);
 });

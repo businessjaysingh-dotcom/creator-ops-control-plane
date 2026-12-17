@@ -1,5 +1,6 @@
 "use client";
 
+import { Film, Link2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +14,24 @@ import QueueMetrics from "./QueueMetrics";
 
 const decisions = { approve: "approved", request_fix: "revision_requested", reject_duplicate: "rejected_duplicate" } as const;
 type Notice = { warning: boolean; text: string; delivery?: boolean };
+
+export function ClipThumbnail({ clip }: { clip: Pick<ReviewClip, "poster" | "external" | "durationLabel"> }) {
+  const [failed, setFailed] = useState(false);
+  const Icon = clip.external ? Link2 : Film;
+  return (
+    <span className="qa-thumbnail">
+      {clip.poster && !failed ? (
+        <img src={clip.poster} width={40} height={72} alt="" loading="lazy" decoding="async"
+          className="object-cover" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          <Icon aria-hidden size={16} />
+          {clip.durationLabel && <span className="tabular-nums">{clip.durationLabel}</span>}
+        </>
+      )}
+    </span>
+  );
+}
 
 export default function ReviewWorkspace({ initial, initialStatus, now, spark, creators, campaigns }: AssignmentOptions & {
   initial: ReviewClip[]; initialStatus?: string; now: number; spark: number;
@@ -191,15 +210,18 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
             <div ref={list} className="qa-list">
               {visible.map(clip => (
                 <button key={clip.id} disabled={busy} onClick={() => pick(clip.id)} aria-current={active.id === clip.id}>
-                  <span className="flex justify-between gap-2 text-xs text-[var(--text-2)]">
-                    <span className="truncate">{clip.creatorHandle}</span>
-                    <time className="shrink-0 tabular-nums" dateTime={clip.submittedAt}>{relativeTime(clip.submittedAt, clock)}</time>
-                  </span>
-                  <span className="my-1.5 line-clamp-2 font-semibold">{clip.clipTitle}</span>
-                  <span className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>
-                    {clip.isDuplicateHash && clip.qaStatus !== "rejected_duplicate" && <span>Same file</span>}
-                    {clip.qaResult.hasBlockingFlag && <span className="text-[var(--danger)]">Flagged</span>}
+                  <ClipThumbnail key={clip.poster} clip={clip} />
+                  <span className="min-w-0">
+                    <span className="flex justify-between gap-2 text-xs text-[var(--text-2)]">
+                      <span className="truncate">{clip.creatorHandle}</span>
+                      <time className="shrink-0 tabular-nums" dateTime={clip.submittedAt}>{relativeTime(clip.submittedAt, clock)}</time>
+                    </span>
+                    <span className="my-1.5 line-clamp-2 font-semibold">{clip.clipTitle}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>
+                      {clip.isDuplicateHash && clip.qaStatus !== "rejected_duplicate" && <span>Same file</span>}
+                      {clip.qaResult.hasBlockingFlag && <span className="text-[var(--danger)]">Flagged</span>}
+                    </span>
                   </span>
                 </button>
               ))}

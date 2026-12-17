@@ -34,6 +34,7 @@ const CreateSubmissionSchema = z
         }
       })
       .optional(),
+    posterKey: z.string().min(1).max(128).optional(),
     receipt: z.string().min(1).max(1024).optional(),
     agency: z.string().max(128).optional(),
     durationSeconds: z
@@ -45,7 +46,7 @@ const CreateSubmissionSchema = z
           .transform(Number),
       ])
       .pipe(z.number().int().min(3).max(600))
-      .default(30),
+      .optional(),
     transcriptSnippet: z.string().trim().min(4).max(2000),
   })
   .strict()
@@ -55,6 +56,7 @@ const CreateSubmissionSchema = z
         (v) => typeof v === "string" && v.includes("\0"),
       ),
   )
+  .refine(data => !data.posterKey || !!data.receipt)
   .refine((data) => Boolean(data.receipt) !== Boolean(data.videoUrl));
 
 export async function GET() {

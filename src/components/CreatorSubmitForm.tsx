@@ -3,9 +3,9 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertIcon, ArrowRightIcon, CheckIcon, LockIcon, PlayFrameIcon } from "@/components/Icons";
-import { videoSpec, videoTypes } from "@/lib/video-upload";
+import { capturePoster, uploadPoster, videoSpec, videoTypes } from "@/lib/video-upload";
 import type { SubmissionClip } from "@/lib/submissions-store";
 
 function formatFileSize(bytes: number): string {
@@ -41,7 +41,18 @@ export default function CreatorSubmitForm({
   const [briefRef, setBriefRef] = useState("");
   const [clipTitle, setClipTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
-  const [durationSeconds, setDurationSeconds] = useState("34");
+  const [durationSeconds, setDurationSeconds] = useState("");
+  const poster = useRef<Blob | null>(null);
+  useEffect(() => {
+    poster.current = null;
+    if (!file) return;
+    try {
+      return capturePoster(file, seconds => setDurationSeconds(value => value || String(seconds)),
+        blob => { poster.current = blob; });
+    } catch {
+      // Some mobile browsers cannot decode a local file offscreen.
+    }
+  }, [file]);
   const [transcriptSnippet, setTranscriptSnippet] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -61,6 +72,7 @@ export default function CreatorSubmitForm({
       setErrorMsg("Choose an MP4, MOV, or WebM video up to 250 MiB.");
       return;
     }
+    setDurationSeconds("");
     setFile(candidate);
   }
 
@@ -106,6 +118,7 @@ export default function CreatorSubmitForm({
     try {
       setCreated(null);
       let receipt: string | undefined;
+      let posterKey: string | undefined;
       if (mode === "file") {
         if (
           !file ||
@@ -116,10 +129,11 @@ export default function CreatorSubmitForm({
         }
         setStage("Step 1/3 · Preparing private upload…");
         setProgressPct(25);
+        const frame = poster.current;
         const presign = await fetch("/api/submissions/presign", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ agency, size: file.size, type: file.type }),
+          body: JSON.stringify({ agency, size: file.size, type: file.type, posterSize: frame?.size }),
         });
         const signed = await presign.json();
         if (!presign.ok) {
@@ -128,6 +142,7 @@ export default function CreatorSubmitForm({
         }
         setStage("Step 2/3 · Uploading video to private archive…");
         setProgressPct(60);
+        const uploadingPoster = frame && signed.posterUrl ? uploadPoster(signed.posterUrl, frame) : null;
         const put = await fetch(signed.url, {
           method: "PUT",
           headers: { "Content-Type": file.type, "If-None-Match": "*" },
@@ -139,6 +154,9 @@ export default function CreatorSubmitForm({
           return;
         }
         receipt = signed.receipt;
+        if (uploadingPoster && await Promise.race([uploadingPoster, new Promise(resolve => setTimeout(resolve, 750))])) {
+          posterKey = signed.posterKey;
+        }
       }
       setStage(
         receipt
@@ -157,8 +175,9 @@ export default function CreatorSubmitForm({
           clipTitle,
           agency,
           receipt,
+          posterKey,
           videoUrl: receipt ? undefined : videoUrl,
-          durationSeconds: Number(durationSeconds) || 30,
+          durationSeconds: durationSeconds || undefined,
           transcriptSnippet,
         }),
       });
@@ -282,6 +301,7 @@ export default function CreatorSubmitForm({
                 onClick={() => {
                   setCreated(null);
                   setFile(null);
+                  setDurationSeconds("");
                   setVideoUrl("");
                   setTranscriptSnippet("");
                   setClipTitle("");
@@ -346,6 +366,7 @@ export default function CreatorSubmitForm({
                     aria-pressed={mode === "link"}
                     onClick={() => {
                       setMode("link");
+                      setDurationSeconds("");
                       setFile(null);
                       setErrorMsg(null);
                     }}
@@ -447,6 +468,7 @@ export default function CreatorSubmitForm({
                     type="button"
                     onClick={() => {
                       setMode("link");
+                      setDurationSeconds("");
                       setFile(null);
                     }}
                     className="min-h-11 font-semibold hover:underline"

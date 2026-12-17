@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { S3Client } from "@aws-sdk/client-s3";
 import {
+  archiveVideo,
   hashVideo,
   InvalidUpload,
   issueUpload,
@@ -85,6 +86,9 @@ describe("private video intake", () => {
     { ...spec, type: "text/html" },
     { ...spec, org_id: other },
     { ...spec, key: "manual" },
+    { ...spec, posterSize: 256001 },
+    { ...spec, posterSize: 0 },
+    { ...spec, posterSize: 2.5 },
   ])("rejects malformed presigns", async (data) => {
     expect((await presign(request(data))).status).toBe(400);
     expect(admin).not.toHaveBeenCalled();
@@ -131,6 +135,7 @@ describe("private video intake", () => {
     for (const input of [
       { videoUrl: "https://example.org", receipt: "a" },
       { videoUrl: "r2://videos/test" },
+      { videoUrl: "https://example.org", posterKey: "a.jpg" },
       { receipt: "a", video_sha256: digest },
     ])
       expect((await submit(request({ ...draft, ...input }))).status).toBe(400);
@@ -146,7 +151,24 @@ describe("private video intake", () => {
       (await presign(request({ ...spec, agency: "unknown" }))).status,
     ).toBe(403);
   });
-  it("archives by digest and rejects identical bytes submitted under another title", async () => {
+  it("binds private JPEG PUTs to the exact signed receipt, length and org", async () => {
+    const result = await issueUpload(org, { ...spec, posterSize: 256000 });
+    if (!("posterKey" in result)) throw new Error("No poster");
+    const { receipt, posterKey, posterUrl } = result;
+    const url = new URL(posterUrl);
+    const ticket = readReceipt(org, receipt);
+    expect(ticket.posterSize).toBe(256000);
+    expect(posterKey).toBe(org + "/posters/" + ticket.id + ".jpg");
+    expect(url.pathname).toBe("/test-bucket/" + posterKey);
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toContain("content-length;content-type");
+    const send = vi.spyOn(S3Client.prototype, "send").mockRejectedValue(new Error("Unexpected storage read"));
+    for (const key of [posterKey.replace(org, other), org + "/posters/../video", posterKey + "/x",
+      org + "/posters/" + other + ".jpg", posterKey.replace(".jpg", ".mp4")]) {
+      await expect(archiveVideo(org, receipt, key)).rejects.toThrow(InvalidUpload);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+  it.each([null, "42703", "PGRST204"])("archives the video and handles poster column availability (%s)", async missing => {
     const keys = new Set<string>();
     const db = {
       from: vi.fn().mockReturnThis(),
@@ -159,6 +181,7 @@ describe("private video intake", () => {
       insert: vi.fn((row) => ({
         select: () => ({
           single: () => {
+            if (missing && row.poster_url) return { error: { code: missing } };
             if (keys.has(row.idempotency_key))
               return { error: { code: "23505" } };
             keys.add(row.idempotency_key);
@@ -181,13 +204,15 @@ describe("private video intake", () => {
         return {};
       });
     for (const [index, status] of [201, 409].entries()) {
-      const response = await presign(request(spec));
+      const response = await presign(request({ ...spec, posterSize: 100 }));
       expect(response.status).toBe(200);
-      const { receipt } = await response.json();
+      const { receipt, posterKey } = await response.json();
       const result = await submit(
-        request({ ...draft, receipt, clipTitle: "Version " + index }),
+        request({ ...draft, receipt, posterKey, clipTitle: "Version " + index }),
       );
       expect(result.status).toBe(status);
+      expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ poster_url: "r2://" + posterKey }));
+      if (missing) expect(db.insert.mock.calls.at(-1)![0]).not.toHaveProperty("poster_url");
     }
     expect(db.insert).toHaveBeenCalledWith(
       expect.objectContaining({

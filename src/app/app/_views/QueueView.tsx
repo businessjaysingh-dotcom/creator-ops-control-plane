@@ -1,7 +1,7 @@
 import { workspace } from "@/lib/session";
 import { intakePath } from "@/lib/intake";
 import { readPages } from "@/lib/read-pages";
-import { mapDbSubmissionToClip, type VideoSubmissionDbRow } from "@/lib/submissions-store";
+import { mapDbSubmissionToClip, missingPosterColumn, submissionFields, type VideoSubmissionDbRow } from "@/lib/submissions-store";
 import type { ReviewClip } from "@/lib/qa-queue";
 import EmptyStateCard from "./EmptyStateCard";
 import WorkspaceNav from "./WorkspaceNav";
@@ -20,6 +20,7 @@ function reviewRows(rows: VideoSubmissionDbRow[]): ReviewClip[] {
       submittedAt: row.submitted_at, qaStatus: clip.qaStatus, reviewNote: clip.reviewNote,
       durationLabel: clip.durationLabel, transcriptSnippet: clip.transcriptSnippet, qaResult: clip.qaResult,
       isDuplicateHash: !!duplicateMatchRef, duplicateMatchRef,
+      poster: clip.poster,
       playback: clip.videoUrl.startsWith("r2://") ? "/api/videos/" + clip.id : null,
       external: clip.videoUrl.startsWith("https://") ? clip.videoUrl : null,
       proof: clip.proof?.startsWith("https://") ? clip.proof : null,
@@ -29,10 +30,18 @@ function reviewRows(rows: VideoSubmissionDbRow[]): ReviewClip[] {
 
 export default async function QueueView({ status }: { status?: string }) {
   const { db, orgId } = await workspace();
+  const submissions = (posters: boolean) => readPages<VideoSubmissionDbRow>((a, b) => {
+    const table = db.from("video_submissions");
+    const query = posters
+      ? table.select(`${submissionFields}, poster_url`, { count: "exact" })
+      : table.select(submissionFields, { count: "exact" });
+    return query.eq("org_id", orgId).order("submitted_at", { ascending: false }).order("id").range(a, b);
+  });
   const results = await Promise.all([
-    readPages<VideoSubmissionDbRow>((a, b) => db.from("video_submissions")
-      .select("id,creator_id,campaign_id,analytics_proof_url,creator_handle,social_handle,client_name,brief_ref,clip_title,video_url,duration_seconds,qa_status,qa_flags_json,transcript_snippet,video_sha256,airtable_record_id,review_note,reviewed_at,submitted_at", { count: "exact" })
-      .eq("org_id", orgId).order("submitted_at", { ascending: false }).order("id").range(a, b)),
+    submissions(true).catch(error => {
+      if (!missingPosterColumn(error.cause)) throw error;
+      return submissions(false);
+    }),
     readPages((a, b) => db.from("creators").select("id,handle", { count: "exact" })
       .eq("org_id", orgId).order("handle").order("id").range(a, b)),
     readPages((a, b) => db.from("campaigns").select("id,client_name", { count: "exact" })

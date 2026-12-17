@@ -17,7 +17,7 @@ export type Filter = keyof typeof statusLabels | "all";
 export const filters: Filter[] = ["pending_qa", "revision_requested", "approved", "rejected_duplicate", "all"];
 
 export type ReviewClip = Pick<SubmissionClip, "id" | "creatorId" | "campaignId" | "creatorHandle" |
-  "clientName" | "proof" | "clipTitle" | "durationLabel" | "qaStatus" | "reviewNote" |
+  "clientName" | "poster" | "proof" | "clipTitle" | "durationLabel" | "qaStatus" | "reviewNote" |
   "duplicateMatchRef" | "isDuplicateHash" | "qaResult" | "transcriptSnippet"> & {
   submittedAt: string; playback: string | null; external: string | null;
 };
