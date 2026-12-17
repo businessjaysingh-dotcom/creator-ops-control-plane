@@ -59,8 +59,7 @@ it("retries the queue without 011 and renders a fallback without media downloads
     .mockResolvedValueOnce({ error: { code: "42703" } });
   const view = await QueueView({});
   expect(db.select.mock.calls[0][0]).toContain("poster_url");
-  expect(db.select.mock.calls.at(-1)![0]).toContain("video_url");
-  expect(db.select.mock.calls.at(-1)![0]).not.toContain("poster_url");
+  expect(db.select.mock.calls.some(([fields]) => fields.includes("video_url") && !fields.includes("poster_url"))).toBe(true);
   expect(view.props.role).not.toBe("alert");
   const html = render(React.createElement(ClipThumbnail, {
     clip: { poster: null, external: "https://example.org", durationLabel: "0:12" },

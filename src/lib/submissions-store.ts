@@ -1,4 +1,5 @@
 import { airtableHint } from "./delivery";
+import { readPages } from "./read-pages";
 import { workspace } from "./session";
 import { createHash } from "crypto";
 
@@ -340,31 +341,65 @@ export async function getLiveSubmissionById(
   return data as VideoSubmissionDbRow;
 }
 
+// Drafts store posting lines before the close RPC creates ledger entries. Read drafts
+// first so a concurrent close cannot make a submission disappear between the two reads.
+export async function batchedSubmissionIds(
+  db: Awaited<ReturnType<typeof workspace>>["db"], orgId: string, clipId?: string,
+) {
+  const locked = new Set<string>();
+  const drafts = await readPages((a, b) => {
+    const query = db.from("payout_batches").select("posting_lines", { count: "exact" })
+      .eq("org_id", orgId).eq("status", "draft");
+    if (clipId) query.contains("posting_lines", JSON.stringify([{ submission_id: clipId }]));
+    return query.order("id").range(a, b);
+  });
+  for (const { posting_lines } of drafts) {
+    if (!Array.isArray(posting_lines)) continue;
+    for (const line of posting_lines) {
+      if (typeof line?.submission_id === "string") locked.add(line.submission_id);
+    }
+  }
+  const entries = await readPages((a, b) => {
+    const query = db.from("ledger_entries").select("submission_id", { count: "exact" }).eq("org_id", orgId);
+    if (clipId) query.eq("submission_id", clipId);
+    return query.order("id").range(a, b);
+  });
+  for (const { submission_id } of entries) if (submission_id) locked.add(submission_id);
+  return locked;
+}
+
 export async function updateLiveSubmissionDecision(params: {
   id: string;
   qaStatus: "approved" | "revision_requested" | "rejected_duplicate";
   reviewNote: string | null;
+  expectedStatus: VideoSubmissionDbRow["qa_status"];
+  previousReviewTime: string | null;
+  reviewedAt: string;
   airtableRecordId?: string;
 }): Promise<{ updated: boolean; error?: string }> {
   if (!isUuid(params.id)) return { updated: false };
   const { db: supabase, orgId } = await workspace();
 
+  if ((await batchedSubmissionIds(supabase, orgId, params.id)).has(params.id)) {
+    return { updated: false, error: "Included in a payout batch" };
+  }
   const patch: Record<string, unknown> = {
     qa_status: params.qaStatus,
     review_note: params.reviewNote,
-    reviewed_at: new Date().toISOString(),
+    reviewed_at: params.reviewedAt,
   };
   if (params.airtableRecordId) {
     patch.airtable_record_id = params.airtableRecordId;
   }
 
-  const { error } = await supabase
+  const update = supabase
     .from("video_submissions")
     .update(patch)
     .eq("org_id", orgId)
     .eq("id", params.id)
-    .select("id")
-    .single();
+    .eq("qa_status", params.expectedStatus);
+  if (params.previousReviewTime) update.eq("reviewed_at", params.previousReviewTime);
+  const { error } = await update.select("id").single();
 
   if (error) {
     return { updated: false, error: error.message };

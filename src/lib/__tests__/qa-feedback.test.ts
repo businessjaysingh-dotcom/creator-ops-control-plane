@@ -14,9 +14,11 @@ vi.mock("../org-connections", () => ({ orgConnections: async () => ({ slack, dis
 vi.mock("../session", () => ({ workspace: async () => ({ orgId: "owned", db }) }));
 
 const clipId = "11111111-1111-4111-8111-111111111111";
-const clip = { id: clipId, clip_title: "Morning routine", creator_handle: "@kai", video_url: "https://example.org" };
+const clip = { id: clipId, qa_status: "pending_qa", review_note: null, clip_title: "Morning routine", creator_handle: "@kai", video_url: "https://example.org" };
 const db = {
   from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+  order: vi.fn().mockReturnThis(), contains: vi.fn().mockReturnThis(),
+  range: vi.fn().mockResolvedValue({ data: [], count: 0 }),
   update, insert: vi.fn().mockReturnThis(), single: vi.fn().mockResolvedValue({ data: clip }),
 };
 beforeEach(() => {
@@ -68,14 +70,22 @@ it.each(["request_fix", "reject_duplicate"])("blocks missing or short %s feedbac
       id: clipId, clipTitle: clip.clip_title, qaStatus: "pending_qa", creatorId: "", campaignId: null,
       creatorHandle: "@kai", clientName: "Studio", proof: null, durationLabel: "0:10", reviewNote: null,
       duplicateMatchRef: undefined, isDuplicateHash: false, transcriptSnippet: "", submittedAt: "",
-      poster: null, playback: null, external: clip.video_url,
+      batched: false, poster: null, playback: null, external: clip.video_url,
       qaResult: { checks: [], totalChecks: 0, passedCount: 0, hasBlockingFlag: false, suggestedDiscordReply: "" },
     },
     creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
-    message: "", feedbackError: feedbackHint, onMessage: vi.fn(), onDecision: vi.fn(), onAssign: vi.fn(), back: vi.fn(),
+    message: "", feedbackError: feedbackHint, onMessage: vi.fn(), onDecision: vi.fn(), onReopen: vi.fn(), onAssign: vi.fn(), back: vi.fn(),
   }));
   expect(html).toContain("Optional for Approve");
   expect(html).toContain('aria-invalid="true"');
   expect(html).toContain('aria-describedby="review-hint review-error"');
   expect(html).toMatch(/id="review-error" aria-live="polite"[^>]*>Enter at least 4 characters/);
+});
+
+it("blocks a direct decision on a batched clip before notifications", async () => {
+  db.range.mockResolvedValueOnce({ data: [], count: 0 })
+    .mockResolvedValueOnce({ data: [{ submission_id: clipId }], count: 1 });
+  expect((await review("request_fix", "Trim clip")).status).toBe(409);
+  expect(update).not.toHaveBeenCalled();
+  for (const send of [slack, discord, airtable]) expect(send).not.toHaveBeenCalled();
 });

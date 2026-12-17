@@ -12,10 +12,11 @@ export type AssignmentOptions = {
 };
 export type Decision = "approve" | "request_fix" | "reject_duplicate";
 
-export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, back }: AssignmentOptions & {
+export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, onReopen, back }: AssignmentOptions & {
   clip: ReviewClip; busy: boolean; setBusy: (value: boolean) => void;
   feedback: RefObject<HTMLTextAreaElement | null>; message: string; feedbackError: string;
   onMessage: (value: string) => void; onDecision: (decision: Decision) => void;
+  onReopen: () => void;
   onAssign: (creator: string, campaign: string) => void; back: () => void;
 }) {
   const player = useRef<HTMLVideoElement>(null);
@@ -77,7 +78,7 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
             <p className="whitespace-pre-wrap pb-3 text-[var(--text-2)]">{clip.transcriptSnippet}</p>
           </details>
         </section>
-        <details ref={assignment} open={!linked}>
+        {!clip.batched && <details ref={assignment} open={!linked}>
           <summary>
             {linked ? "Payout assignment · Linked" : "Link a creator and campaign for payouts"}
           </summary>
@@ -111,29 +112,37 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
               {notice && <p role="alert">{notice}</p>}
             </form>
           ) : <Link className="underline" href="/app?view=roster">Add a creator and campaign</Link>}
-        </details>
+        </details>}
         {clip.reviewNote && (
           <p className="whitespace-pre-wrap text-xs text-[var(--text-2)]">Previous note · {clip.reviewNote}</p>
         )}
-        <div className="qa-note">
-          <label htmlFor="review-note" className="block font-medium">Review note</label>
-          <p id="review-hint" className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">
-            Optional for Approve. For fixes or duplicates, enter 4+ characters excluding spaces.
-          </p>
-          <textarea id="review-note" name="message" autoComplete="off" ref={feedback} disabled={busy}
-            value={message} onChange={e => onMessage(e.target.value)} aria-invalid={!!feedbackError}
-            aria-describedby={feedbackError ? "review-hint review-error" : "review-hint"}
-            className="cr-input mt-2 block w-full scroll-mt-32 aria-invalid:border-[var(--danger)]"
-            maxLength={1200} rows={2} />
-          <p id="review-error" aria-live="polite" className="mt-2 text-sm text-[var(--danger)] empty:mt-0">
-            {feedbackError}
-          </p>
-        </div>
-        <div className="qa-decisions">
-          <button className="cr-btn cr-press" disabled={busy} onClick={() => onDecision("approve")}>Approve</button>
-          <button className="cr-btn-secondary cr-press" disabled={busy} onClick={() => onDecision("request_fix")}>Request fix</button>
-          <button className="cr-btn-secondary cr-press qa-reject" disabled={busy} onClick={() => onDecision("reject_duplicate")}>Reject duplicate</button>
-        </div>
+        {clip.batched ? (
+          <p className="qa-note text-[var(--text-2)]">Included in a payout batch</p>
+        ) : <>
+          {clip.qaStatus !== "pending_qa" && (
+            <button type="button" className="cr-btn-secondary cr-press my-3 text-sm"
+              disabled={busy} onClick={onReopen}>Reopen for review</button>
+          )}
+          <div className="qa-note">
+            <label htmlFor="review-note" className="block font-medium">Review note</label>
+            <p id="review-hint" className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">
+              Optional for Approve. For fixes or duplicates, enter 4+ characters excluding spaces.
+            </p>
+            <textarea id="review-note" name="message" autoComplete="off" ref={feedback} disabled={busy}
+              value={message} onChange={e => onMessage(e.target.value)} aria-invalid={!!feedbackError}
+              aria-describedby={feedbackError ? "review-hint review-error" : "review-hint"}
+              className="cr-input mt-2 block w-full scroll-mt-32 aria-invalid:border-[var(--danger)]"
+              maxLength={1200} rows={2} />
+            <p id="review-error" aria-live="polite" className="mt-2 text-sm text-[var(--danger)] empty:mt-0">
+              {feedbackError}
+            </p>
+          </div>
+          <div className="qa-decisions">
+            <button className="cr-btn cr-press" disabled={busy} onClick={() => onDecision("approve")}>Approve</button>
+            <button className="cr-btn-secondary cr-press" disabled={busy} onClick={() => onDecision("request_fix")}>Request fix</button>
+            <button className="cr-btn-secondary cr-press qa-reject" disabled={busy} onClick={() => onDecision("reject_duplicate")}>Reject duplicate</button>
+          </div>
+        </>}
       </div>
     </article>
   );

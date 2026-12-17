@@ -16,6 +16,7 @@ import type { WebhookDeliveryLogItem } from "@/lib/submissions-store";
 
 const QaFeedbackRequestSchema = z.object({
   clipId: z.string().min(1),
+  expectedStatus: z.enum(["pending_qa", "approved", "revision_requested", "rejected_duplicate"]).optional(),
   creatorHandle: z.string().min(1),
   socialHandle: z.string().optional(),
   clientName: z.string().optional(),
@@ -73,7 +74,14 @@ export async function POST(req: Request) {
         { error: "Submission not found" },
         { status: 404 },
       );
+    if (input.expectedStatus && input.expectedStatus !== existingRow.qa_status) {
+      return NextResponse.json({ error: "This review changed. Refresh and check the clip." }, { status: 409 });
+    }
     const reviewedAt = new Date().toISOString();
+    const decision = {
+      clipId: input.clipId, action: input.action, reviewedAt,
+      previous: { qaStatus: existingRow.qa_status, reviewNote: existingRow.review_note },
+    };
 
     const newWebhookLogs: WebhookDeliveryLogItem[] = [];
 
@@ -83,6 +91,7 @@ export async function POST(req: Request) {
     if (submissionUuid && qaStatus) {
       const res = await updateLiveSubmissionDecision({
         id: submissionUuid,
+        expectedStatus: existingRow.qa_status, previousReviewTime: existingRow.reviewed_at, reviewedAt,
         qaStatus,
         reviewNote: input.message || null,
       });
@@ -90,7 +99,9 @@ export async function POST(req: Request) {
       dbError = res.error;
       if (!dbUpdated)
         return NextResponse.json(
-          { error: "Could not save review" },
+          { error: res.error === "Included in a payout batch"
+            ? "This clip is already in a payout batch and cannot be changed."
+            : "Could not save this review. Refresh and check the clip." },
           { status: 409 },
         );
     }
@@ -117,7 +128,7 @@ export async function POST(req: Request) {
     const connections = await orgConnections().catch(() => null);
     if (!connections) {
       return NextResponse.json({
-        ok: dbUpdated, dbUpdated, newWebhookLogs,
+        ...decision, ok: dbUpdated, dbUpdated, newWebhookLogs,
         deliveryWarning: dbUpdated ? "Review saved. Connections could not be loaded." : "Connections could not be loaded.",
       });
     }
@@ -217,8 +228,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: !dbError,
       error: dbError,
-      clipId: input.clipId,
-      action: input.action,
+      ...decision,
       channelName: input.channelName,
       dbUpdated,
       dbError,

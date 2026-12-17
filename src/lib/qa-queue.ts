@@ -1,5 +1,6 @@
 import type { SubmissionClip } from "./submissions-store";
 
+export const batchLockMessage = "This clip is already in a payout batch and cannot be reopened.";
 export const feedbackHint = "Enter at least 4 characters, excluding spaces.";
 
 export function validFeedback(action: string, message: string) {
@@ -19,7 +20,7 @@ export const filters: Filter[] = ["pending_qa", "revision_requested", "approved"
 export type ReviewClip = Pick<SubmissionClip, "id" | "creatorId" | "campaignId" | "creatorHandle" |
   "clientName" | "poster" | "proof" | "clipTitle" | "durationLabel" | "qaStatus" | "reviewNote" |
   "duplicateMatchRef" | "isDuplicateHash" | "qaResult" | "transcriptSnippet"> & {
-  submittedAt: string; playback: string | null; external: string | null;
+  batched: boolean; submittedAt: string; playback: string | null; external: string | null;
 };
 
 type Row = Pick<ReviewClip, "id" | "qaStatus">;

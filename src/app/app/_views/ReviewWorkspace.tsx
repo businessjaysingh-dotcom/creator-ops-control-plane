@@ -13,7 +13,11 @@ import WorkspaceNav from "./WorkspaceNav";
 import QueueMetrics from "./QueueMetrics";
 
 const decisions = { approve: "approved", request_fix: "revision_requested", reject_duplicate: "rejected_duplicate" } as const;
-type Notice = { warning: boolean; text: string; delivery?: boolean };
+type Undo = {
+  clipId: string; expectedStatus: ReviewClip["qaStatus"]; expectedReviewedAt?: string;
+  restoreStatus: ReviewClip["qaStatus"]; restoreNote: string | null;
+};
+type Notice = { text: string; warning?: string; undo?: Undo; expiresAt?: number };
 
 export function ClipThumbnail({ clip }: { clip: Pick<ReviewClip, "poster" | "external" | "durationLabel"> }) {
   const [failed, setFailed] = useState(false);
@@ -65,6 +69,12 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
   const showDetail = !!active && (desktop || detail);
 
   useEffect(() => setClips(initial), [initial]);
+  useEffect(() => {
+    if (!notice?.expiresAt) return;
+    const timer = setTimeout(() => setNotice(current => current === notice ? null : current),
+      Math.max(0, notice.expiresAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [notice]);
   useEffect(() => setFeedbackError(""), [active?.id]);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -118,7 +128,7 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
   }, [visible, active, busy]);
 
   async function review(action: Decision) {
-    if (!active || busy) return;
+    if (!active || active.batched || busy) return;
     const note = message.trim();
     if (!validFeedback(action, note)) {
       setFeedbackError(feedbackHint);
@@ -131,26 +141,28 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
     try {
       const response = await fetch("/api/qa/feedback", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, message: note, clipId: active.id, clipTitle: active.clipTitle, creatorHandle: active.creatorHandle }),
+        body: JSON.stringify({ action, message: note, clipId: active.id, expectedStatus: active.qaStatus, clipTitle: active.clipTitle, creatorHandle: active.creatorHandle }),
       });
       if (response.redirected) return location.assign("/login");
       const result = await response.json();
       if (!response.ok || result.dbUpdated !== true || result.clipId !== active.id || result.action !== action) {
-        setNotice({ warning: true, text: result.error ?? "Could not confirm the review. Refresh before retrying." });
+        setNotice({ text: result.error ?? "Could not confirm the review. Refresh before retrying." });
+        if (response.status === 409) router.refresh();
         focusPane();
         return;
       }
       const failed = result.newWebhookLogs?.some((log: { status: string }) => log.status === "failed");
       const warning = result.deliveryWarning || result.dbError || (failed && "Delivery failed.");
       const status = decisions[action];
-      const saved = action === "approve"
-        ? (note ? `Approved “${active.clipTitle}”.` : `Approved “${active.clipTitle}” without a note.`)
-        : action === "request_fix"
-          ? `Requested a fix for “${active.clipTitle}”.`
-          : `Rejected “${active.clipTitle}” as a duplicate.`;
+      const previous = result.previous ?? active;
       setNotice({
-        warning: !!warning, delivery: !!warning,
-        text: warning ? saved + " " + warning : saved,
+        text: active.creatorHandle + " · " + statusLabels[status],
+        warning: warning || undefined,
+        expiresAt: Date.now() + 8000,
+        undo: {
+          clipId: active.id, expectedStatus: status, expectedReviewedAt: result.reviewedAt,
+          restoreStatus: previous.qaStatus, restoreNote: previous.reviewNote,
+        },
       });
       setClips(rows => rows.map(row => row.id === active.id ? { ...row, qaStatus: status, reviewNote: note || null } : row));
       setDrafts(previous => ({ ...previous, [active.id]: "" }));
@@ -173,8 +185,48 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
       });
       router.refresh();
     } catch {
-      setNotice({ warning: true, text: "Could not confirm the review. Refresh before retrying." });
+      setNotice({ text: "Could not confirm the review. Refresh before retrying." });
       focusPane();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reopen(change: Undo, undo = false) {
+    if (busy) return;
+    if (undo && (!notice?.expiresAt || Date.now() >= notice.expiresAt)) {
+      setNotice(null);
+      return;
+    }
+    const clip = clips.find(row => row.id === change.clipId);
+    if (!clip) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/qa/reopen", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change),
+      });
+      if (response.redirected) return location.assign("/login");
+      const result = await response.json();
+      if (!response.ok || !result.ok || result.clipId !== clip.id) {
+        setNotice({ text: result.error ?? "Could not reopen the clip. Refresh and try again." });
+        router.refresh();
+        return;
+      }
+      setClips(rows => rows.map(row => row.id === clip.id ?
+        { ...row, qaStatus: change.restoreStatus, reviewNote: change.restoreNote } : row));
+      setQuery("");
+      setFilter(change.restoreStatus);
+      pick(clip.id);
+      setNotice({
+        text: clip.creatorHandle + (undo ? " · Review undone." : " · Reopened for review."),
+        expiresAt: Date.now() + 4000,
+      });
+      if (desktop) requestAnimationFrame(() => list.current?.querySelector('[aria-current="true"]')
+        ?.scrollIntoView({ block: "nearest", behavior: "instant" }));
+      router.refresh();
+    } catch {
+      setNotice({ text: "Could not confirm the change. Refresh and check the clip." });
     } finally {
       setBusy(false);
     }
@@ -187,14 +239,21 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
         <WorkspaceNav tabs counts={{ spark }} />
       </div>
       <div ref={pane} className="scroll-mt-28 lg:scroll-mt-20">
-        <div aria-live="polite">
-          {(notice || busy) && (
-            <div className="qa-notice flex flex-wrap items-center gap-x-4 px-4 text-sm">
-              <span className={notice?.warning ? "text-[var(--danger)]" : undefined}>{busy ? "Saving…" : notice?.text}</span>
-              {notice?.delivery && <Link href="/app?view=connections" className="underline">Connections &amp; Rules</Link>}
-              {!busy && <button className="ml-auto min-w-11 text-xs" onClick={() => setNotice(null)}>Dismiss</button>}
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {notice && (
+            <div className="cr-card qa-toast">
+              <span className="min-w-0 flex-1">
+                {notice.text}
+                {notice.warning && <span className="block text-xs text-[var(--text-2)]">
+                  {notice.warning} <Link href="/app?view=connections" className="underline">Connections &amp; Rules</Link>
+                </span>}
+              </span>
+              {notice.undo && <button className="cr-press min-w-11 font-semibold" disabled={busy}
+                onClick={() => notice.undo && reopen(notice.undo, true)}>Undo</button>}
+              <button className="cr-press min-w-11 text-[var(--text-2)]" onClick={() => setNotice(null)}>Dismiss</button>
             </div>
           )}
+          {busy && <span className="sr-only">Saving…</span>}
         </div>
         <div className="qa-desk">
           <section className={"qa-queue " + (detail && active ? "hidden lg:flex" : "flex")} aria-label="Daily QA clips">
@@ -239,6 +298,8 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
               setDrafts(previous => ({ ...previous, [active.id]: text }));
             }}
             back={() => { setDetail(false); focusPane(); }} onDecision={review}
+            onReopen={() => reopen({ clipId: active.id, expectedStatus: active.qaStatus,
+              restoreStatus: "pending_qa", restoreNote: null })}
             onAssign={(creatorId, campaignId) => setClips(rows => rows.map(row => row.id === active.id ? { ...row, creatorId, campaignId } : row))} />}
         </div>
       </div>

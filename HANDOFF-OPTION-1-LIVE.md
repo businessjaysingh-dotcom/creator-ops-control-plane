@@ -840,3 +840,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Local video selection captures a 360 by 640 JPEG up to 250 KiB. The private poster PUT is scoped to the agency and signed upload receipt. The operator endpoint signs a five-minute read after the workspace check. Queue rows use lazy images or an icon with the recorded duration. Missing 011 columns, failed decoding and failed poster uploads leave video intake usable.
 - 266 Vitest tests, the production build and standalone TypeScript passed. New submissions without a known duration hide the database default. Isolated PostgreSQL verified 011 and submission RLS. Local Playwright tested real WebM and MP4 decoding, broken input and failed JPEG PUTs with simulated upload endpoints. Migration 011 has not run on live Supabase.
 - Next step is B11, Daily QA Undo and Reopen with payout checks.
+
+## 2026-12-16 · B11 Daily QA Undo and Reopen
+
+- Each saved decision offers eight seconds to restore its prior review status and note. Reopen returns a reviewed clip to Needs review. Neither action sends a notification. Daily QA and both decision routes check draft posting lines and ledger entries. Status and review time guard the write. The batch check and update are separate requests, so creating a new draft between them can race a reopen.
+- All 286 tests, the production build and standalone TypeScript passed. Local Playwright verified poster fallback, zero video downloads for queue rows, instant J/K switching, all three decisions, note restoration, timer replacement and expiry, manual reopening, locked clips and zero horizontal overflow. Screenshots are local in screenshots-app/B10-B11/ at 390, 1024, 1280 and 1440 px. WebKit still logs a report-only CSP warning.
+- Next step is Jay's approval for live migration 011_clip_thumbnails.sql. Tested in isolated PostgreSQL only. Stopped here.
