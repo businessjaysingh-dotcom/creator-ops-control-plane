@@ -38,7 +38,7 @@ function FridayPreflight({ items, saved, hasEarnings }: {
                 </div>
                 <p className="mt-1 max-w-[70ch] text-[13px] text-[var(--text-2)]">{item.reason}</p>
               </div>
-              <Link href={item.href} className="inline-flex min-h-11 items-center justify-self-start font-medium underline underline-offset-4 hover:no-underline">
+              <Link href={item.href} className="inline-flex min-h-11 items-center justify-self-start font-medium underline underline-offset-4 pointer-fine:hover:no-underline">
                 {item.action}
               </Link>
             </li>

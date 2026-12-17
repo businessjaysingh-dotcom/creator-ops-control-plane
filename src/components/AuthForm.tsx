@@ -35,10 +35,10 @@ function AuthFrame({ heading, subtitle, children }: {
 
         <footer className="mt-4 text-xs text-[var(--text-muted)]">
           <div className="flex flex-wrap justify-between gap-x-3">
-            <Link href="/" className="inline-flex min-h-11 items-center hover:text-[var(--text)] hover:underline">
+            <Link href="/" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)] pointer-fine:hover:underline">
               Back to overview
             </Link>
-            <Link href="/submit" className="inline-flex min-h-11 items-center hover:text-[var(--text)] hover:underline">
+            <Link href="/submit" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)] pointer-fine:hover:underline">
               Creator intake form
             </Link>
           </div>
@@ -107,7 +107,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
   const subtitle = creator ? "Sign in to check your clips and weekly pay." : signup
     ? "Review creator clips and prepare Friday payouts in your own workspace."
     : "Sign in to review clips and manage payouts.";
-  const link = "inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-[var(--text)] hover:underline";
+  const link = "inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-[var(--text)] pointer-fine:hover:underline";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -176,7 +176,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
                 {notice && <p className={"mt-4 text-sm " + (notice.tone === "error" ? "text-[var(--danger)]" : "text-[var(--text)]")}>{notice.text}</p>}
               </div>
               <button type="submit" disabled={busy} aria-busy={busy}
-                className="cr-btn mt-6 min-h-12 w-full bg-white text-sm motion-safe:transition-transform motion-safe:duration-[140ms] motion-safe:ease-[var(--ease-out)] motion-safe:active:enabled:scale-[0.97]">
+                className="cr-btn mt-6 min-h-12 w-full text-sm">
                 {busy ? "Please wait…" : signup ? "Create workspace" : "Sign in"}
                 {!busy && <ArrowRightIcon className="size-4" />}
               </button>
@@ -204,7 +204,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
   );
 }
 
-const backLink = "mt-4 inline-flex min-h-11 w-full items-center justify-center text-sm font-medium text-[var(--text-2)] hover:text-[var(--text)] hover:underline";
+const backLink = "mt-4 inline-flex min-h-11 w-full items-center justify-center text-sm font-medium text-[var(--text-2)] pointer-fine:hover:text-[var(--text)] pointer-fine:hover:underline";
 
 export function PasswordRecovery({ mode }: { mode: "request" | "update" | "expired" }) {
   const [sent, setSent] = useState(false);

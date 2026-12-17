@@ -81,7 +81,7 @@ export function TaxControl({ row, busy, changeTax }: {
   const action = ready ? "Mark missing" : "Verify W-9";
   return (
     <>
-      <span className="roster-paperwork" data-state={ready ? "ready" : "held"}>
+      <span className="roster-paperwork">
         <span className="lg:sr-only">W-9 </span>{status}
         <span className="sr-only">{ready ? ", ready" : ", held"}</span>
       </span>

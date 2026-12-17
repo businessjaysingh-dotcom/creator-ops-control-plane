@@ -882,3 +882,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Archived migration 012 byte for byte from Jay's download, including its historical draft comment. Jay confirmed live version 20261217012655. Only isolated PostgreSQL ran the file and replay, verifying the restrictive policies and revoked client privileges.
 - Signup and password recovery require ten characters with letters and numbers. Login still accepts legacy passwords. Roster and Creator Detail use a validated HTTPS portal link when the live post field is null. Updated the portal prompt and Field Notes examples across source and tests.
 - All 318 tests and the production build passed. No old brand or brief references remain in src. Next step is S2-2 interaction, focus and responsive verification.
+
+## 2026-12-17 · S2-2 Shared controls and motion polish
+
+- Shared control-room styles now apply indigo keyboard focus, tabular numerals, white primary buttons and 140ms press feedback with reduced motion support. Hover requires a fine pointer. Paperwork uses neutral badges and the portal spells out held earnings.
+- All 319 Vitest tests, npm run build and npx tsc --noEmit passed. Local Playwright Chromium with fixture data checked ten screens at 390, 1024, 1280 and 1440 px. No horizontal page overflow or console errors. Verified focus, 44px controls, 16px mobile inputs, numerals, press timing, reduced motion and instant Daily QA J/K plus slash and F.
+- Fold and full-page screenshots remain local in screenshots-app/Stage2-polish/. No new packages or landing edits. Stage 2 stops here. Next step after deployment is hosted acceptance in an isolated test workspace, including a portal link save and readback. Do not reapply 012.

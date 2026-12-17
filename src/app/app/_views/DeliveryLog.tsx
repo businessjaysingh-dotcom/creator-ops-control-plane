@@ -65,7 +65,7 @@ export default function DeliveryLog({ log, connected }: { log: Delivery; connect
             </OperatorAction>
           )}
           <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}
-            className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-[var(--text-2)] hover:text-[var(--text)]">
+            className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-[var(--text-2)] pointer-fine:hover:text-[var(--text)]">
             Details
             <ChevronDown size={15} aria-hidden className="group-aria-expanded:rotate-180 motion-safe:transition-transform motion-safe:duration-[180ms] motion-safe:ease-out" />
           </button>

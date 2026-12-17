@@ -39,7 +39,7 @@ export default function ConnectionDisconnectButton({
         <button
           type="button"
           onClick={() => setConfirmed(false)}
-          className="font-semibold text-[var(--text)] hover:underline"
+          className="font-semibold text-[var(--text)] pointer-fine:hover:underline"
         >
           Cancel
         </button>
@@ -52,7 +52,7 @@ export default function ConnectionDisconnectButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-11 text-[12px] font-medium text-[var(--text-2)] hover:text-[var(--danger)] hover:underline"
+        className="min-h-11 text-[12px] font-medium text-[var(--text-2)] pointer-fine:hover:text-[var(--danger)] pointer-fine:hover:underline"
       >
         Disconnect
       </button>
@@ -103,7 +103,7 @@ export default function ConnectionDisconnectButton({
                   setConfirmed(true);
                   setOpen(false);
                 }}
-                className="cr-btn bg-[var(--danger)] text-sm hover:brightness-110"
+                className="cr-btn bg-[var(--danger)] text-sm pointer-fine:hover:brightness-110"
               >
                 Yes, disconnect
               </button>

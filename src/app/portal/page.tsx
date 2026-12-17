@@ -99,12 +99,12 @@ function entryStatusPill(status: string): { label: string; cls: string } {
   }
   if (status === "approved" || status === "ready") {
     return {
-      label: "Approved · payable",
+      label: status === "ready" ? "Ready" : "Approved · payable",
       cls: "cr-pill-ok",
     };
   }
   return {
-    label: status.replaceAll("_", " "),
+    label: status === "missing_w9" ? "Held · W-9 needed" : "Held · Under review",
     cls: "cr-pill-held",
   };
 }
@@ -126,8 +126,7 @@ export default async function PortalPage() {
             Your earnings
             </h1>
             <p className="mt-1 text-[14px] text-[var(--text-2)]">
-              Track your submitted drafts, upload analytics proof links, and view posted weekly
-              earnings. To submit a new draft, use the intake link your agency shared with you.
+              Check your clips and weekly earnings, or add a link to a live post or analytics clip. To submit a new draft, use the intake link your agency shared with you.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-2)]">
@@ -259,7 +258,7 @@ export default async function PortalPage() {
                 <div className="mt-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-[14px] font-semibold text-[var(--text)]">
-                      Submitted drafts &amp; analytics proof
+                      Submitted drafts
                     </h2>
                     <span className="font-mono text-[11px] text-[var(--text-2)]">
                       {profile.clips.length} draft{profile.clips.length === 1 ? "" : "s"}
@@ -294,9 +293,9 @@ export default async function PortalPage() {
                                   href={clip.proof}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex min-h-11 items-center text-sm hover:underline"
+                                  className="inline-flex min-h-11 items-center text-sm pointer-fine:hover:underline"
                                 >
-                                  Saved proof ↗
+                                  Saved link ↗
                                 </a>
                               )}
                             </div>
@@ -334,7 +333,7 @@ export default async function PortalPage() {
                               </label>
                               <button
                                 type="submit"
-                                className="cr-btn min-h-[46px] text-sm"
+                                className="cr-btn shrink-0 min-h-[46px] text-sm"
                               >
                                 {clip.proof ? "Update link" : "Save link"}
                               </button>
@@ -384,7 +383,7 @@ export default async function PortalPage() {
                             </div>
                             <div className="contents">
                               <span
-                                className={`col-span-2 w-fit capitalize ${ePill.cls}`}
+                                className={`col-span-2 w-fit ${ePill.cls}`}
                               >
                                 {ePill.label}
                               </span>

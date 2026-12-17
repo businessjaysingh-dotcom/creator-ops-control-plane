@@ -5,7 +5,7 @@
   color: var(--text);
 }
 .ops { min-height: 100dvh; }
-.workspace-shell :is(a, button, summary) { min-height: 44px; }
+.workspace-shell :is(a, summary) { min-width: 44px; min-height: 44px; }
 .workspace-shell a:not([class*="flex"]):not(.workspace-link):not(.cr-card):not(.cr-btn):not(.cr-btn-secondary) {
   display: inline-flex;
   align-items: center;
@@ -37,10 +37,6 @@
 @media (hover: hover) and (pointer: fine) {
   .workspace-link:hover { color: var(--text); background: var(--surface-2); }
 }
-.workspace-link[aria-current="page"] {
-  background: var(--surface-2);
-  color: var(--text);
-}
 @media (min-width: 1024px) {
   .workspace-nav { flex-direction: column; padding: 12px; mask-image: none; }
   .workspace-nav .workspace-link { border-radius: var(--radius-control); }
@@ -66,28 +62,15 @@
   border-radius: 14px;
 }
 .workspace-link[aria-current="page"] {
-  color: #7B8CFF;
+  color: var(--focus);
   background: rgb(123 140 255 / 9%);
 }
 @media (min-width: 1024px) {
-  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 #7B8CFF; }
+  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 var(--focus); }
 }
 
-.workspace-shell .cr-press {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.workspace-shell .cr-press.cr-btn { background: #fff; }
 @media (hover: hover) and (pointer: fine) {
-  .workspace-shell .cr-press:hover:not(:disabled) { opacity: .88; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .workspace-shell .cr-press:not(:focus-visible) {
-    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .workspace-shell .cr-press:active:not(:disabled):not(:focus-visible) {
-    transform: scale(0.97);
-  }
+  .workspace-shell .cr-press:not(.cr-btn, .cr-btn-secondary):hover:not(:disabled) { opacity: .88; }
 }
 
 /* Daily QA */
@@ -379,14 +362,14 @@
 .roster-tax { display: flex; flex-direction: column; align-items: flex-start; }
 .roster-paperwork {
   display: inline-block;
+  background: var(--surface-2);
+  color: var(--text);
   border-radius: 999px;
   padding: 3px 9px;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
-.roster-paperwork[data-state="ready"] { background: var(--success-soft); color: var(--success); }
-.roster-paperwork[data-state="held"] { background: var(--warning-soft); color: var(--warning); }
 .roster-tax button {
   display: block;
   margin-bottom: -8px;
@@ -458,7 +441,6 @@
 
 .creator-link, .detail-link { min-height: 44px; border-radius: 4px; }
 .detail-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-.creator-link:focus-visible, .detail-link:focus-visible { outline: 2px solid #7B8CFF; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .creator-link:hover .font-semibold, .detail-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 }

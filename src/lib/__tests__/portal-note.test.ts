@@ -44,3 +44,21 @@ it.each(["approved", "rejected_duplicate", "pending_qa", "APPROVED", "DUPLICATE"
 it.each([undefined, null, "", "  \n "])("omits missing or empty notes (%s)", async note => {
   expect(await renderClip("FIX_REQUESTED", note)).not.toContain("Fix requested note");
 });
+
+it("labels optional HTTPS links and distinguishes held earnings from ready ones", async () => {
+  rpc.mockResolvedValueOnce({
+    data: [{
+      id: "creator", agency: "Sample data", handle: "@example", tax: "pending",
+      days: 1, target: 21, clips: [{ id: "draft", title: "Draft", status: "approved" }],
+      entries: ["missing_w9", "hold_for_audit", "ready"].map(status => ({
+        id: status, type: "base_video", amount: 100, status,
+      })),
+    }],
+  });
+  const html = renderToStaticMarkup(await PortalPage());
+  expect(html).toContain("Optional link to your live post or analytics clip (https://)");
+  expect(html).toContain('placeholder="https://..."');
+  expect(html).toContain('cr-pill-held">Held · W-9 needed');
+  expect(html).toContain('cr-pill-held">Held · Under review');
+  expect(html).toContain('cr-pill-ok">Ready');
+});

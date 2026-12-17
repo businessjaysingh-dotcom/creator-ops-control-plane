@@ -78,7 +78,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
           className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)]"
           key={fingerprint(parsed.data)}
         >
-          <summary className="cursor-pointer px-4 py-2.5 text-[12px] font-semibold text-[var(--text)] hover:bg-[var(--surface)]/60">
+          <summary className="cursor-pointer px-4 py-2.5 text-[12px] font-semibold text-[var(--text)] pointer-fine:hover:bg-[var(--surface)]/60">
             {draft ? "Review recipients & approve batch" : "View posted earnings"} ·{" "}
             {rows.length} recipient{rows.length === 1 ? "" : "s"}
           </summary>
@@ -227,7 +227,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
       )}
 
       {hasHeldPayee && (
-        <p className="rounded-lg bg-[var(--warning-soft)] px-3 py-2 text-xs text-[var(--warning)]">
+        <p className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-2)]">
           The CSV excludes creators with any hold. Their approved earnings still count toward the payment total.
         </p>
       )}

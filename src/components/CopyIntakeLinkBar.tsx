@@ -56,7 +56,7 @@ export default function CopyIntakeLinkBar({
         <Link
           href={intakePath}
           target="_blank"
-          className="inline-flex min-h-11 items-center gap-1 text-[12px] font-semibold text-[var(--text)] hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-[12px] font-semibold text-[var(--text)] pointer-fine:hover:underline"
         >
           <span>Open form</span>
           <ArrowRightIcon className="h-3 w-3" />

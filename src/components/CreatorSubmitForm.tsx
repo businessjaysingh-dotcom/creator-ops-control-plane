@@ -397,7 +397,7 @@ export default function CreatorSubmitForm({
                     if (!submitting) fileInputRef.current?.click();
                   }}
                   className={`min-h-[120px] cursor-pointer rounded-xl border border-dashed p-4 text-center focus-within:outline-2 focus-within:outline-[var(--focus)] sm:p-6 ${
-                    dragActive ? "border-[var(--focus)] bg-[var(--surface-2)]" : "border-[var(--border-control)] bg-[var(--bg)] hover:border-[var(--text-2)]"
+                    dragActive ? "border-[var(--focus)] bg-[var(--surface-2)]" : "border-[var(--border-control)] bg-[var(--bg)] pointer-fine:hover:border-[var(--text-2)]"
                   }`}
                 >
                   <input
@@ -471,7 +471,7 @@ export default function CreatorSubmitForm({
                       setDurationSeconds("");
                       setFile(null);
                     }}
-                    className="min-h-11 font-semibold hover:underline"
+                    className="min-h-11 font-semibold pointer-fine:hover:underline"
                   >
                     Switch to Google Drive / URL link →
                   </button>
@@ -502,7 +502,7 @@ export default function CreatorSubmitForm({
                         setMode("file");
                         setVideoUrl("");
                       }}
-                      className="min-h-11 font-semibold hover:underline"
+                      className="min-h-11 font-semibold pointer-fine:hover:underline"
                     >
                       Switch to file upload →
                     </button>
@@ -659,8 +659,8 @@ export default function CreatorSubmitForm({
             )}
             <p className="w-full text-[13px] text-[var(--text-2)]">
               By submitting, you agree to the{" "}
-              <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline hover:text-[var(--text)]">Terms</Link> and{" "}
-              <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-[var(--text)]">Privacy policy</Link>.
+              <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline pointer-fine:hover:text-[var(--text)]">Terms</Link> and{" "}
+              <Link href="/privacy" className="inline-flex min-h-11 items-center underline pointer-fine:hover:text-[var(--text)]">Privacy policy</Link>.
             </p>
             <button
               type="submit"

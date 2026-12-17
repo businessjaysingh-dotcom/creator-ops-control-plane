@@ -19,8 +19,8 @@ export default function WorkspaceHeader({ name }: { name: string }) {
         </Link>
         {name && <span className="mr-auto hidden max-w-[32ch] truncate text-[var(--text-2)] md:block">{name}</span>}
         <nav className="order-last flex w-full gap-5 text-[var(--text-2)] sm:order-none sm:w-auto" aria-label="Account">
-          <Link href="/app" className="inline-flex min-h-11 items-center hover:text-[var(--text)]">Workspace</Link>
-          <Link href="/portal" className="inline-flex min-h-11 items-center hover:text-[var(--text)]">Creator portal</Link>
+          <Link href="/app" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)]">Workspace</Link>
+          <Link href="/portal" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)]">Creator portal</Link>
         </nav>
         <form action={signOut}>
           <button type="submit" className="cr-btn-secondary min-h-11 px-3 text-xs">

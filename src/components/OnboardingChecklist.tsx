@@ -137,7 +137,7 @@ export default function OnboardingChecklist({
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="inline-flex min-h-11 items-center gap-1 font-medium text-[var(--text-2)] hover:text-[var(--text)]"
+            className="inline-flex min-h-11 items-center gap-1 font-medium text-[var(--text-2)] pointer-fine:hover:text-[var(--text)]"
           >
             <span>{collapsed ? "Show steps" : "Collapse"}</span>
             <ChevronDownIcon rotated={!collapsed} className="h-3.5 w-3.5" />
@@ -147,7 +147,7 @@ export default function OnboardingChecklist({
             <button
               type="button"
               onClick={handleDismiss}
-              className="cr-btn-secondary text-xs text-[var(--text)] hover:border-[var(--border)]"
+              className="cr-btn-secondary text-xs text-[var(--text)] pointer-fine:hover:border-[var(--border)]"
             >
               Dismiss
             </button>
@@ -198,8 +198,8 @@ export default function OnboardingChecklist({
                       href={step.href}
                       className={`inline-flex min-h-11 items-center gap-1 text-[12px] font-semibold ${
                         step.done
-                          ? "text-[var(--text-2)] hover:text-[var(--text)]"
-                          : "text-[var(--text)] hover:underline"
+                          ? "text-[var(--text-2)] pointer-fine:hover:text-[var(--text)]"
+                          : "text-[var(--text)] pointer-fine:hover:underline"
                       }`}
                     >
                       <span>{step.cta} →</span>
