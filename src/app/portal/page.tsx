@@ -318,7 +318,7 @@ export default async function PortalPage() {
                             >
                               <input type="hidden" name="clip" value={clip.id} />
                               <label className="min-w-0 grow text-sm text-[var(--text-2)]">
-                                Analytics proof link
+                                Optional link to your live post or analytics clip (https://)
                                 <input
                                   type="url"
                                   inputMode="url"
@@ -328,8 +328,7 @@ export default async function PortalPage() {
                                   pattern="https://.*"
                                   maxLength={2048}
                                   defaultValue={clip.proof ?? ""}
-                                  aria-label="Analytics proof link"
-                                  placeholder="https://drive.google.com/... (15s live TikTok Analytics recording)"
+                                  placeholder="https://..."
                                   className="cr-input mt-1 block w-full"
                                 />
                               </label>
@@ -337,7 +336,7 @@ export default async function PortalPage() {
                                 type="submit"
                                 className="cr-btn min-h-[46px] text-sm"
                               >
-                                {clip.proof ? "Update proof" : "Save analytics proof"}
+                                {clip.proof ? "Update link" : "Save link"}
                               </button>
                             </form>
                           </div>

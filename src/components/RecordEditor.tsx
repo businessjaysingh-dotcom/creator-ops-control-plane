@@ -172,7 +172,7 @@ export default function RecordEditor(props: Props) {
                     required
                     name="client_name"
                     maxLength={120}
-                    placeholder="CalAI"
+                    placeholder="Field Notes"
                     defaultValue={campaign?.client_name}
                     className="cr-input mt-1.5 block w-full"
                   />

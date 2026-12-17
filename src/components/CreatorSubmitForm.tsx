@@ -86,9 +86,9 @@ export default function CreatorSubmitForm({
     if (kind === "clean") {
       setCreatorHandle("@sofia.ugc");
       setSocialHandle("@sofia.macros");
-      setClientName("CalAI");
-      setBriefRef("Airtable Brief #CA-412");
-      setClipTitle(`CalAI · Morning Macro Scan #${suffix}`);
+      setClientName("Field Notes");
+      setBriefRef("Brief #FN-104");
+      setClipTitle("Field Notes · Opening Hook");
       setVideoUrl(`https://drive.google.com/file/d/demo-clean-${suffix}/view`);
       setDurationSeconds("29");
       setTranscriptSnippet(
@@ -559,7 +559,7 @@ export default function CreatorSubmitForm({
                 <input
                   type="text"
                   required
-                  placeholder="CalAI"
+                  placeholder="Field Notes"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   className="cr-input mt-1.5 w-full"
@@ -572,7 +572,7 @@ export default function CreatorSubmitForm({
                 </span>
                 <input
                   type="text"
-                  placeholder="Airtable Brief #CA-412"
+                  placeholder="Brief #FN-104"
                   value={briefRef}
                   onChange={(e) => setBriefRef(e.target.value)}
                   className="cr-input mt-1.5 w-full"
@@ -586,7 +586,7 @@ export default function CreatorSubmitForm({
                 <input
                   type="text"
                   required
-                  placeholder="CalAI · Hook Variant C"
+                  placeholder="Field Notes · Hook Variant C"
                   value={clipTitle}
                   onChange={(e) => setClipTitle(e.target.value)}
                   className="cr-input mt-1.5 w-full"

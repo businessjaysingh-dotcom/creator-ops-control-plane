@@ -2,6 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import Login from "@/app/login/page";
+import { PasswordRecovery } from "@/components/AuthForm";
 import Signup from "@/app/signup/page";
 import { loginDestination, session } from "../session";
 
@@ -51,6 +52,15 @@ it("uses the workspace destination and a Friday preview on agency sign-in", asyn
   expect(html).not.toContain("evil.com");
   expect(html).toContain("Friday Payout Close");
   expect(html).toContain("current-password");
+  expect(html).not.toMatch(/minlength/i);
+});
+
+it("enforces the minimum on signup and both new password fields", () => {
+  const signup = renderToStaticMarkup(Signup());
+  const update = renderToStaticMarkup(React.createElement(PasswordRecovery, { mode: "update" }));
+  for (const html of [signup, update]) expect(html).toContain("Use at least 10 characters with letters and numbers.");
+  expect(signup.match(/minlength="10"/gi)).toHaveLength(1);
+  expect(update.match(/minlength="10"/gi)).toHaveLength(2);
 });
 
 it("keeps agency signup plain and labels the sample payout preview", () => {

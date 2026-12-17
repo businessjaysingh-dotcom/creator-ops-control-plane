@@ -7,7 +7,7 @@ describe("Pre-Publish Video Brief Compliance Gate & Discord Integration", () => 
   it("flags prohibited FTC / wellness claims at the exact timestamp and drafts a Discord fix note", () => {
     const result = evaluateVideoBriefCompliance({
       creatorHandle: "@sofia.ugc",
-      clientName: "CalAI",
+      clientName: "Field Notes",
       transcriptSnippet:
         "This app is clinically guaranteed to melt 10 lbs in two weeks if you scan every meal.",
       flaggedTimestamp: "0:14",
@@ -31,9 +31,9 @@ describe("Pre-Publish Video Brief Compliance Gate & Discord Integration", () => 
   it("passes clean clips 4/4 when hook lands under 3 seconds and claims are compliant", () => {
     const result = evaluateVideoBriefCompliance({
       creatorHandle: "@kai.tok",
-      clientName: "CalAI",
+      clientName: "Field Notes",
       transcriptSnippet:
-        "Point your camera at your post-workout bowl and CalAI logs protein and calories in two seconds.",
+        "Point your camera at your post-workout bowl and Field Notes logs protein and calories in two seconds.",
       flaggedTimestamp: "0:10",
       flaggedSeconds: 10,
       hookLandedSeconds: 1.2,
@@ -61,7 +61,7 @@ describe("Pre-Publish Video Brief Compliance Gate & Discord Integration", () => 
     const sandbox = await sendDiscordQaMessage({
       channelName: "#submissions",
       creatorHandle: "@sofia.ugc",
-      clipTitle: "CalAI · Hook Variant B",
+      clipTitle: "Field Notes · Hook Variant B",
       message: "Quick fix at 0:14",
       webhookUrl: null,
     });
@@ -71,7 +71,7 @@ describe("Pre-Publish Video Brief Compliance Gate & Discord Integration", () => 
     const live = await sendDiscordQaMessage({
       channelName: "#submissions",
       creatorHandle: "@sofia.ugc",
-      clipTitle: "CalAI · Hook Variant B",
+      clipTitle: "Field Notes · Hook Variant B",
       message: "Quick fix at 0:14",
       webhookUrl: "https://discord.com/api/webhooks/123456/token",
       fetchImpl: mockFetch as unknown as typeof fetch,

@@ -88,9 +88,9 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
       creatorId: "cr-sofia",
       creatorHandle: "@sofia.ugc",
       socialHandle: "@sofia.macros",
-      clientName: "CalAI",
-      briefRef: "Airtable Brief #CA-412",
-      clipTitle: "CalAI · Hook Variant B",
+      clientName: "Field Notes",
+      briefRef: "Brief #FN-104",
+      clipTitle: "Field Notes · Hook Variant B",
       durationLabel: "0:34",
       durationSeconds: 34,
       r2ObjectKey: "r2://cadence-raw/wk49/sofia_ca412_v2.mp4",
@@ -140,9 +140,9 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
       creatorId: "cr-maya",
       creatorHandle: "@maya.creates",
       socialHandle: "@maya.wellness",
-      clientName: "CalAI",
+      clientName: "Field Notes",
       briefRef: "Airtable Brief #CA-418",
-      clipTitle: "CalAI · Meal Prep Cut #04",
+      clipTitle: "Field Notes · Meal Prep Cut #04",
       durationLabel: "0:29",
       durationSeconds: 29,
       r2ObjectKey: "r2://cadence-raw/wk49/maya_ca418_reup.mp4",
@@ -153,7 +153,7 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
       flaggedTimestamp: "0:00",
       flaggedSeconds: 0,
       transcriptSnippet:
-        "Here is how I scan every Sunday meal prep bowl in three seconds with CalAI.",
+        "Here is how I scan every Sunday meal prep bowl in three seconds with Field Notes.",
       hookLandedSeconds: 1.5,
       appScreenVisibleSeconds: 2,
       audioClear: true,
@@ -194,9 +194,9 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
       creatorId: "cr-kai",
       creatorHandle: "@kai.tok",
       socialHandle: "@kai.macros4",
-      clientName: "CalAI",
+      clientName: "Field Notes",
       briefRef: "Airtable Brief #CA-415",
-      clipTitle: "CalAI · Gym POV #07",
+      clipTitle: "Field Notes · Gym POV #07",
       durationLabel: "0:22",
       durationSeconds: 22,
       r2ObjectKey: "r2://cadence-raw/wk49/kai_ca415_v1.mp4",
@@ -205,7 +205,7 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
       flaggedTimestamp: "0:10",
       flaggedSeconds: 10,
       transcriptSnippet:
-        "Point your camera at your post-workout bowl and CalAI logs protein and calories in two seconds.",
+        "Point your camera at your post-workout bowl and Field Notes logs protein and calories in two seconds.",
       hookLandedSeconds: 1.2,
       appScreenVisibleSeconds: 2,
       audioClear: true,
@@ -235,9 +235,9 @@ export function buildInitialQaSubmissions(): DemoSubmissionClip[] {
 export const INITIAL_SPARK_RADAR: SparkCodeRadarItem[] = [
   {
     id: "spk-1",
-    clientName: "CalAI",
+    clientName: "Field Notes",
     creatorHandle: "@sofia.ugc",
-    clipTitle: "CalAI · Macro Scanner POV #14",
+    clipTitle: "Field Notes · Macro Scanner POV #14",
     sparkCode: "#7419820411892301a4f",
     activeSpendLabel: "$1,450/day live TikTok spend",
     daysRemaining: 2,
@@ -268,9 +268,9 @@ export const INITIAL_SPARK_RADAR: SparkCodeRadarItem[] = [
   },
   {
     id: "spk-4",
-    clientName: "CalAI",
+    clientName: "Field Notes",
     creatorHandle: "@kai.tok",
-    clipTitle: "CalAI · Gym POV #07",
+    clipTitle: "Field Notes · Gym POV #07",
     sparkCode: "#991230485710293d88",
     activeSpendLabel: "$1,120/day live TikTok spend",
     daysRemaining: 24,
@@ -292,7 +292,7 @@ export const INITIAL_SAMPLE_WATCHLIST: SampleWatchlistItem[] = [
   {
     id: "wl-2",
     creatorHandle: "@elena.tok",
-    clientName: "CalAI (Daily Burner Fleet)",
+    clientName: "Field Notes (Daily Burner Fleet)",
     itemType: "streak_missed",
     daysElapsed: 2,
     detail: "Missed 2 consecutive daily posts on @elena.macros2 (3/day commitment).",
@@ -411,7 +411,7 @@ export const INITIAL_WEBHOOK_LOGS: WebhookDeliveryLogItem[] = [
 export const CLIENT_RETAINERS_DEMO = [
   {
     clientId: "cli-calai",
-    clientName: "CalAI",
+    clientName: "Field Notes",
     monthlyRetainerCents: 3_600_000, // $36,000/mo
     weeklyRetainerEquivalentCents: 900_000, // $9,000/wk
     additionalCommittedPayCents: 340_000,
@@ -533,8 +533,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
     videos: [
       {
         id: "sof-1",
-        clipTitle: "CalAI · Macro Scanner POV #14",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Macro Scanner POV #14",
+        clientName: "Field Notes",
         socialHandle: "@sofia.macros",
         videoSha256: "119a89f0be01",
         qaStatus: "approved",
@@ -550,8 +550,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
       },
       {
         id: "sof-2",
-        clipTitle: "CalAI · Late Night Snack #11",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Late Night Snack #11",
+        clientName: "Field Notes",
         socialHandle: "@sofia.ugc",
         videoSha256: "dd9ebe41e902",
         qaStatus: "approved",
@@ -584,8 +584,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
       },
       {
         id: "sof-4",
-        clipTitle: "CalAI · Weekly Base Clips (18 clips across 3 accounts)",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Weekly Base Clips (18 clips across 3 accounts)",
+        clientName: "Field Notes",
         socialHandle: "@sofia.macros",
         videoSha256: "3970f9d24504",
         qaStatus: "approved",
@@ -601,8 +601,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
       },
       {
         id: "sof-5",
-        clipTitle: "CalAI · Hook Variant B (Draft)",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Hook Variant B (Draft)",
+        clientName: "Field Notes",
         socialHandle: "@sofia.macros",
         videoSha256: "e8a14c9b22f0",
         qaStatus: "revision_requested",
@@ -688,8 +688,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
     videos: [
       {
         id: "may-1",
-        clipTitle: "CalAI · Clip #88 (Multi-Signal Anomaly)",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Clip #88 (Multi-Signal Anomaly)",
+        clientName: "Field Notes",
         socialHandle: "@maya.wellness",
         videoSha256: "77aa9012f011",
         qaStatus: "approved",
@@ -786,8 +786,8 @@ export const DEMO_CREATOR_ROSTER: CreatorPayoutInput[] = [
     videos: [
       {
         id: "kai-1",
-        clipTitle: "CalAI · Gym POV Series (24 clips across 4 accounts)",
-        clientName: "CalAI",
+        clipTitle: "Field Notes · Gym POV Series (24 clips across 4 accounts)",
+        clientName: "Field Notes",
         socialHandle: "@kai.macros4",
         videoSha256: "54bc11e90fa2",
         qaStatus: "approved",

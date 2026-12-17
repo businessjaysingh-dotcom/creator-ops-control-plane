@@ -45,12 +45,15 @@ describe("recovery redirect", () => {
 });
 
 describe("new password", () => {
-  it("requires at least eight characters", () => {
-    expect(passwordError("short", "short")).toMatch(/8 characters/);
-    expect(passwordError("abcdefgh", "abcdefgh")).toBeNull();
+  it.each(["abcdefgh1", "abcdefghij", "1234567890", "123456789!"])("rejects weak password %s", password => {
+    expect(passwordError(password, password)).toBe("Use at least 10 characters with letters and numbers.");
+  });
+  it("accepts ten characters with letters and digits for signup and recovery", () => {
+    expect(passwordError("abcdefghi1")).toBeNull();
+    expect(passwordError("abcdefghi1", "abcdefghi1")).toBeNull();
   });
   it("requires an exact match, including whitespace", () => {
-    expect(passwordError("abcdefgh", "abcdefgh ")).toMatch(/match/);
-    expect(passwordError("abcdefgh", "")).toMatch(/match/);
+    expect(passwordError("abcdefghi1", "abcdefghi1 ")).toMatch(/match/);
+    expect(passwordError("abcdefghi1", "")).toMatch(/match/);
   });
 });

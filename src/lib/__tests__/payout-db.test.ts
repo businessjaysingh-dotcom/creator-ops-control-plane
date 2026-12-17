@@ -56,6 +56,7 @@ beforeAll(async () => {
     "009_mark_batch_paid.sql",
     "010_weekly_clip_targets.sql",
     "011_clip_thumbnails.sql",
+    "012_security_hardening.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -82,6 +83,18 @@ beforeEach(async () => {
 afterEach(async () => {
   await db.exec("rollback");
 });
+it("denies all client access to both server tables after replaying 012", async () => {
+  await db.exec("reset role");
+  const policies = await db.query(`
+    select tablename, permissive, cmd, roles, qual, with_check from pg_policies
+    where schemaname = 'public' and tablename in ('cadence_intake_limits', 'org_connections')
+      and not has_table_privilege('anon', tablename, 'SELECT, INSERT, UPDATE, DELETE')
+      and not has_table_privilege('authenticated', tablename, 'SELECT, INSERT, UPDATE, DELETE')
+    order by tablename`);
+  const deny = { permissive: "RESTRICTIVE", cmd: "ALL", roles: ["anon", "authenticated"], qual: "false", with_check: "false" };
+  expect(policies.rows).toEqual([{ tablename: "cadence_intake_limits", ...deny }, { tablename: "org_connections", ...deny }]);
+});
+
 afterAll(async () => {
   await db.close();
 });
@@ -246,7 +259,6 @@ it("stores connections for service role only and accepts Slack delivery logs", a
   await db.exec("reset role");
   const info = await db.query("select relrowsecurity from pg_class where oid='public.org_connections'::regclass");
   expect(info.rows).toEqual([{ relrowsecurity: true }]);
-  expect((await db.query("select * from pg_policies where tablename='org_connections'")).rows).toEqual([]);
 });
 
 it("broadcasts only an empty private posted signal for changed QA status or notes", async () => {

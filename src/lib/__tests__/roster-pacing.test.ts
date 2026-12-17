@@ -63,6 +63,15 @@ it("chooses the latest valid posted link independently of the latest campaign", 
   expect(rosterRows([creator], [{ ...clip, submitted_at: sunday }], [], campaigns, now)[0].livePost).toBeNull();
 });
 
+it("shows safe portal links when a live post is absent", () => {
+  const proof = { ...clip, live_post_url: null, analytics_proof_url: "https://example.org/proof" };
+  const creators = rosterRows([creator], [proof], [], campaigns, now);
+  const html = renderToStaticMarkup(React.createElement(RosterWorkspace, { creators, campaigns }));
+  expect(html).toContain('href="https://example.org/proof"');
+  expect(rosterRows([creator], [{ ...proof, analytics_proof_url: "http://unsafe.test" }], [], campaigns, now)[0].livePost).toBeNull();
+  expect(rosterRows([creator], [{ ...proof, live_post_url: clip.live_post_url }], [], campaigns, now)[0].livePost).toBe(clip.live_post_url);
+});
+
 it("renders real ratios, pending counts, one safe link and the same count as the behind filter", () => {
   const rows = rosterRows([creator,
     { ...creator, id: "b", handle: "@bee", default_campaign_id: "1" },

@@ -90,7 +90,7 @@ export async function loadSampleData() {
       .insert({
         org_id: orgId,
         owner_user_id: user.id,
-        client_name: "CalAI",
+        client_name: "Field Notes",
         monthly_retainer_cents: 1800000,
         base_rate_cents: 1000,
         streak_bonus_cents: 30000,
@@ -156,7 +156,7 @@ export async function loadSampleData() {
 
   const flaggedQa = evaluateVideoBriefCompliance({
     creatorHandle: sofia.handle,
-    clientName: "CalAI",
+    clientName: "Field Notes",
     transcriptSnippet: flaggedTranscript,
     flaggedTimestamp: "0:14",
     flaggedSeconds: 14,
@@ -168,7 +168,7 @@ export async function loadSampleData() {
 
   const cleanQa = evaluateVideoBriefCompliance({
     creatorHandle: maya.handle,
-    clientName: "CalAI",
+    clientName: "Field Notes",
     transcriptSnippet: cleanTranscript,
     flaggedTimestamp: "0:08",
     flaggedSeconds: 8,
@@ -191,9 +191,9 @@ export async function loadSampleData() {
         creator_id: sofia.id,
         creator_handle: sofia.handle,
         social_handle: "@sofia.macros",
-        client_name: "CalAI",
-        brief_ref: "Brief #CA-412",
-        clip_title: "CalAI · Hook Variant B (Sample)",
+        client_name: "Field Notes",
+        brief_ref: "Brief #FN-104",
+        clip_title: "Field Notes · Hook Variant B (Sample)",
         video_url: "https://example.com/sample/sofia-hook-b",
         duration_seconds: 34,
         qa_status: "pending_qa",
@@ -215,9 +215,9 @@ export async function loadSampleData() {
         creator_id: maya.id,
         creator_handle: maya.handle,
         social_handle: "@maya.wellness",
-        client_name: "CalAI",
-        brief_ref: "Brief #CA-412",
-        clip_title: "CalAI · Morning Macro Scan (Sample)",
+        client_name: "Field Notes",
+        brief_ref: "Brief #FN-104",
+        clip_title: "Field Notes · Opening Hook (Sample)",
         video_url: "https://example.com/sample/maya-macro-scan",
         duration_seconds: 28,
         qa_status: "approved",

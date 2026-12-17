@@ -81,7 +81,7 @@ describe("Deterministic Creator Payout, Burner-Fleet & Multi-Signal Anti-Fraud E
             {
               id: "lv-1",
               clipTitle: "Curiosity Hook Viral",
-              clientName: "CalAI",
+              clientName: "Field Notes",
               qaStatus: "approved",
               views: 120_000,
               views4hDelta: 35_000, // natural organic ramp (not 80k+ step spike)
@@ -117,7 +117,7 @@ describe("Deterministic Creator Payout, Burner-Fleet & Multi-Signal Anti-Fraud E
             {
               id: "dup-1",
               clipTitle: "Clip Copy 1",
-              clientName: "CalAI",
+              clientName: "Field Notes",
               videoSha256: "same_hash_123",
               qaStatus: "approved",
               views: 60_000,
@@ -143,7 +143,7 @@ describe("Deterministic Creator Payout, Burner-Fleet & Multi-Signal Anti-Fraud E
             {
               id: "dup-2",
               clipTitle: "Clip Copy 2",
-              clientName: "CalAI",
+              clientName: "Field Notes",
               videoSha256: "same_hash_123",
               qaStatus: "approved",
               views: 55_000,
@@ -199,7 +199,7 @@ describe("Deterministic Creator Payout, Burner-Fleet & Multi-Signal Anti-Fraud E
     });
     const margins = computeClientMargins(summary.creators);
     expect(margins).toHaveLength(3);
-    expect(margins[0].clientName).toBe("CalAI");
+    expect(margins[0].clientName).toBe("Field Notes");
     expect(margins[0].grossMarginPct).toBeGreaterThan(0);
     expect(margins[0].trueEcpmCents).toBeGreaterThan(0);
 

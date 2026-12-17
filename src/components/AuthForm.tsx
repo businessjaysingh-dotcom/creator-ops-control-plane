@@ -7,7 +7,7 @@ import { browserClient } from "@/lib/browser";
 import { FileVideo } from "lucide-react";
 import { hook, intro, payoutRows, portal, status, totals } from "./landing/samplePayouts";
 import { ArrowRightIcon } from "@/components/Icons";
-import { passwordError, updatePasswordPath } from "@/lib/password-recovery";
+import { passwordError, passwordHint, updatePasswordPath } from "@/lib/password-recovery";
 
 function AuthFrame({ heading, subtitle, children }: {
   heading: string;
@@ -116,6 +116,13 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
       email: String(form.get("email")).trim(),
       password: String(form.get("password")),
     };
+    if (signup) {
+      const problem = passwordError(credentials.password);
+      if (problem) {
+        setNotice({ tone: "error", text: problem });
+        return;
+      }
+    }
     setBusy(true);
     setNotice(null);
     try {
@@ -161,10 +168,10 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
                 <label htmlFor="auth-password" className="font-medium">Password</label>
                 {!signup && <Link href="/forgot-password" className={link + " text-[13px]"}>Forgot password?</Link>}
               </div>
-              <input id="auth-password" name="password" type="password" required minLength={signup ? 8 : undefined}
+              <input id="auth-password" name="password" type="password" required minLength={signup ? 10 : undefined}
                 aria-describedby={signup ? "password-hint" : undefined}
                 autoComplete={signup ? "new-password" : "current-password"} className="cr-input block min-h-12 w-full" />
-              {signup && <p id="password-hint" className="mt-2 text-[13px] text-[var(--text-2)]">Use at least 8 characters.</p>}
+              {signup && <p id="password-hint" className="mt-2 text-[13px] text-[var(--text-2)]">{passwordHint}</p>}
               <div aria-live="polite">
                 {notice && <p className={"mt-4 text-sm " + (notice.tone === "error" ? "text-[var(--danger)]" : "text-[var(--text)]")}>{notice.text}</p>}
               </div>
@@ -229,7 +236,7 @@ export function PasswordRecovery({ mode }: { mode: "request" | "update" | "expir
       heading={request ? "Reset your password" : "Choose a new password"}
       subtitle={request
         ? "Enter your work email. Open the reset link in this browser to choose a new password."
-        : "Use at least 8 characters."}
+        : passwordHint}
     >
       <form
         method="post"
@@ -282,12 +289,12 @@ export function PasswordRecovery({ mode }: { mode: "request" | "update" | "expir
             <label className="block text-sm font-medium text-[var(--text-2)]">
               New password
               <input type="password" name="password" autoComplete="new-password" required
-                minLength={8} className="cr-input mt-1.5 w-full" />
+                minLength={10} className="cr-input mt-1.5 w-full" />
             </label>
             <label className="block text-sm font-medium text-[var(--text-2)]">
               Confirm new password
               <input type="password" name="confirmation" autoComplete="new-password" required
-                minLength={8} className="cr-input mt-1.5 w-full" />
+                minLength={10} className="cr-input mt-1.5 w-full" />
             </label>
           </>
         )}

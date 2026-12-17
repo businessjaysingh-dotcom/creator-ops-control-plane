@@ -13,9 +13,9 @@ import CreatorDetailClient from "./CreatorDetailClient";
 
 export const metadata = { title: "Creator details", robots: { index: false } };
 
-const fields = "id,creator_id,campaign_id,client_name,clip_title,qa_status,submitted_at,reviewed_at,review_note,live_post_url";
+const fields = "id,creator_id,campaign_id,client_name,clip_title,qa_status,submitted_at,reviewed_at,review_note,live_post_url,analytics_proof_url";
 type Clip = Pick<VideoSubmissionDbRow, "id" | "creator_id" | "campaign_id" | "client_name" | "clip_title" |
-  "qa_status" | "submitted_at" | "reviewed_at" | "review_note" | "poster_url"> & { live_post_url: string | null };
+  "qa_status" | "submitted_at" | "reviewed_at" | "review_note" | "analytics_proof_url" | "poster_url"> & { live_post_url: string | null };
 const types = { base_video: "Base pay", view_milestone: "View milestone", streak_bonus: "Streak bonus", adjustment: "Adjustment" };
 const statuses = { ready: "Ready", approved: "Approved", paid: "Paid", missing_w9: "Held", hold_for_audit: "Held" };
 type Period = { period_label: string };
@@ -65,7 +65,7 @@ export default async function CreatorDetail({ params, searchParams }: {
         </div>
         {!clips.length && <p className="detail-empty">No clips submitted yet.</p>}
         <ul>{clips.map(clip => {
-          const live = livePostUrl(clip.live_post_url);
+          const live = livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
           return (
             <li key={clip.id} className="creator-clip">
               <ClipThumbnail clip={{ poster: clip.poster_url ? "/api/videos/" + clip.id + "/poster" : null, durationLabel: "", external: null }} />

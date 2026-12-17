@@ -57,7 +57,7 @@ export function livePostUrl(value: string | null | undefined) {
 
 type WeeklyClip = {
   creator_id: string | null; qa_status: string; campaign_id: string | null;
-  submitted_at: string; reviewed_at: string | null; live_post_url: string | null;
+  submitted_at: string; reviewed_at: string | null; live_post_url: string | null; analytics_proof_url?: string | null;
 };
 
 type Activity = Creator & {
@@ -101,7 +101,7 @@ export function rosterRows(
     if (!row.weeklyCampaignId && clip.campaign_id && campaignsById.has(clip.campaign_id)) {
       row.weeklyCampaignId = clip.campaign_id;
     }
-    row.livePost ??= livePostUrl(clip.live_post_url);
+    row.livePost ??= livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
     if (clip.qa_status === "approved" && clip.reviewed_at) {
       const reviewed = Date.parse(clip.reviewed_at);
       if (reviewed >= start && reviewed <= now.getTime()) row.approved++;
