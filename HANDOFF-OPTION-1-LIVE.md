@@ -896,3 +896,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Portal form names use a server lookup limited to profiles returned by cadence_portal and matched by email, ID, handle and organization. It falls back to “Tax form” when the lookup is unavailable. There were no live database changes.
 - All 332 tests including isolated PostgreSQL, npm run build and npx tsc --noEmit passed. Playwright with local fixtures checked Roster, Creator Detail, editing, Undo, CSV preview and payouts at 390, 1024, 1280 and 1440 px with zero page overflow and console errors. Screenshots are in screenshots-app/S2-3/. No quoted w9 literals remain under src/app.
 - Next step after deployment is to check the portal label and tax form readback with a confirmed test creator in an isolated workspace.
+
+## 2026-12-17 · S3-1 Agency guides
+
+- Built the public guide index and four static articles from the approved field-data draft. Shared editorial layout, section navigation, primary sources, related guides, signup link, canonical URLs, Open Graph and Article JSON-LD use plain TypeScript and TSX.
+- All 338 Vitest tests and the production build passed. The local production server returned 200 for the index and all four articles, and 404 for an unknown slug. Playwright matched article text with the draft, checked metadata and found zero horizontal overflow at 390 and 1440 px. The guide index and 1099-NEC article each scored 100 accessibility and 100 SEO in Lighthouse at both widths.
+- Next step is S3-2, the approved changelog, Product footer links and sitemap additions.
