@@ -20,16 +20,16 @@ export default async function ConnectionsView() {
           Connections are temporarily unavailable. Try again later.
         </p>
       )}
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-4 has-[form]:items-start min-[1152px]:grid-cols-3">
         {summaries.map(summary => (
           <ConnectionCard key={summary.provider} summary={summary} available={available} />
         ))}
       </div>
 
       <div className="cr-card overflow-hidden bg-[var(--surface)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-4">
           <h2 className="text-sm font-semibold">Event delivery log</h2>
-          <span className="font-mono text-[11px] text-[var(--text-2)]">
+          <span className="text-xs tabular-nums text-[var(--text-2)]">
             {logs.length} event{logs.length === 1 ? "" : "s"}
           </span>
         </div>

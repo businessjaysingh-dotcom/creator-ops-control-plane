@@ -77,7 +77,8 @@ export function useCreatorNotice(onTaxSaved: (id: string, next: Creator["w9_stat
   return { busy, changeTax, toast, setNotice };
 }
 
-export function TaxControl({ row, busy, changeTax }: {
+export function TaxControl({ row, busy, changeTax, variant }: {
+  variant: "roster" | "detail";
   row: Creator; busy: string; changeTax: (change: TaxChange) => void;
 }) {
   const ready = row.w9_status === "verified";
@@ -90,12 +91,14 @@ export function TaxControl({ row, busy, changeTax }: {
   }
   return (
     <>
-      <TaxFormSelect label={`Tax form for ${row.handle}`} value={form} disabled={!!busy}
-        onChange={value => save("missing", value)} />
-      <span className="roster-paperwork">{status}<span className="sr-only">{ready ? ", ready" : ", held"}</span></span>
+      {variant === "detail" && <TaxFormSelect label={`Tax form for ${row.handle}`} value={form} disabled={!!busy}
+        onChange={value => save("missing", value)} />}
+      <span className={ready ? "cr-pill-ok" : "cr-pill-held"}>
+        {variant === "roster" && name + " · "}{status}<span className="sr-only">{ready ? ", ready" : ", held"}</span>
+      </span>
       <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
         aria-label={`${action} for ${row.handle}`} onClick={() => save(ready ? "missing" : "verified")}>
-        {busy === row.id ? "Saving…" : action}
+        {busy === row.id ? "Saving…" : ready ? "Mark missing" : "Verify"}
       </button>
     </>
   );

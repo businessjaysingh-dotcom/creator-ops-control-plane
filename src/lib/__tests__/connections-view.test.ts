@@ -3,6 +3,7 @@ import { renderToStaticMarkup as render } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import DeliveryLog from "@/app/app/_views/DeliveryLog";
+import ConnectionCard from "@/app/app/_views/ConnectionCard";
 import ConnectionsView from "@/app/app/_views/ConnectionsView";
 import { viewMeta } from "@/app/app/_views/meta";
 
@@ -65,4 +66,13 @@ it("keeps navigation, operator messages and the empty log in plain language", as
     "components/OperatorAction.tsx", "app/api/payouts/approve/route.ts", "app/api/webhooks/simulate/route.ts"]) {
     expect(readFileSync("src/" + file, "utf8")).not.toMatch(/Connections & Rules|migration 007|Daily QA & Radar/);
   }
+});
+
+it("exposes scoped connection actions and shows only a masked hint when connected", () => {
+  const card = (connected: boolean) => render(React.createElement(ConnectionCard, { available: true,
+    summary: { provider: "slack", connected, enabled: connected, updatedAt: null, maskedHint: "•••• test" },
+  }));
+  expect(card(true)).toMatch(/Connected.*•••• test.*>Test<.*>Update<.*>Disconnect</);
+  expect(card(false)).toContain('aria-label="Connect Slack"');
+  expect(card(false)).not.toMatch(/•••• test|>Test<|>Disconnect</);
 });

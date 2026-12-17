@@ -155,3 +155,17 @@ it.each(["w8ben", "w8bene"] as const)("uses the recorded %s form without changin
   expect(html).toContain(`@kai (${name})`);
   expect(html).not.toContain("W-9");
 });
+
+it("groups totals and omits zero views and zero milestones independently", async () => {
+  const clip = current.summary.creators[0].videos[0];
+  clip.views = 0;
+  const html = render(await PayoutsView());
+  expect(html.match(/class="cr-money /g)).toHaveLength(3);
+  expect(html).toContain('class="cents">.00');
+  expect(html).toContain(">$10.00 base</span>");
+  expect(html).not.toMatch(/0 views|0.00 milestone/);
+  clip.views = 10;
+  expect(render(await PayoutsView())).toContain("10 views · $10.00 base</span>");
+  clip.milestoneCents = 250;
+  expect(render(await PayoutsView())).toContain("10 views · $10.00 base · $2.50 milestone");
+});

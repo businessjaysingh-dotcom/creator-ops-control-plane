@@ -93,6 +93,8 @@ it("renders scoped history, notes, real balances and the creator controls", asyn
   expect(html).toMatch(/Unboxing.*Studio.*Approved.*Live post.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
   expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
   expect(html).toContain("/api/videos/a/poster");
+  expect(html).toContain('class="cr-pill-held">Pending');
+  expect(html).toMatch(/<select[^>]+Tax form for @kai/);
   expect(html).toContain("/app?view=qa");
   expect(html).toContain('href="https://example.org/post"');
   expect(html).toContain('href="https://example.org/proof"');

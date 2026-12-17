@@ -11,6 +11,7 @@ vi.mock("@/lib/session", () => ({
 vi.mock("@/components/WorkspaceHeader", () => ({
   default: ({ portalOnly }: { portalOnly: boolean }) => portalOnly ? null : "Workspace",
   money: (amount: number) => String(amount),
+  Money: ({ cents }: { cents: number }) => String(cents),
 }));
 vi.mock("@/app/portal/EarningsRefresh", () => ({ default: () => null }));
 
@@ -84,4 +85,12 @@ it("shows the switch for either kind of owned record, independent of the creator
   expect(await renderClip("approved")).toContain("Workspace");
   owned.mockReturnValueOnce({ data: [] }).mockReturnValueOnce({ data: ["creator"] });
   expect(await renderClip("approved")).toContain("Workspace");
+});
+
+it("shows money without an empty streak for new creators", async () => {
+  rpc.mockResolvedValueOnce({ data: [{ id: "creator", days: 0, clips: [], entries: [] }] });
+  const html = renderToStaticMarkup(await PortalPage());
+  expect(html.match(/class="cr-money /g)).toHaveLength(2);
+  expect(html).not.toMatch(/Posting streak|Day 0/);
+  expect(await renderClip("approved")).toContain("Posting streak");
 });

@@ -32,7 +32,8 @@ it("leads with the creator, labels balances and shows each W-9 state once per pe
   const html = render();
   expect(html).toMatch(/<thead.*Creator.*Pays via.*Clips this week.*Unpaid.*Tax form.*Portal email.*<\/thead>/);
   expect(html.match(/scope="row"/g)).toHaveLength(3);
-  expect(html.match(/class="roster-paperwork"/g)).toHaveLength(3);
+  expect(html.match(/class="cr-pill-(ok|held)">W-9 · /g)).toHaveLength(3);
+  expect(html).not.toMatch(/<tbody>.*<select/);
   expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*Mark W-9 missing.*Portal email saved.*kai@example.org.*Edit @kai0/);
   expect(html).toMatch(/@kai1.*Missing.*Verify W-9.*Email needed/);
   expect(html).toMatch(/@kai2.*Pending.*Verify W-9/);
@@ -96,4 +97,13 @@ it("does not update the row or offer Undo for a stale W-9 write", async () => {
   expect(saved).not.toHaveBeenCalled();
   expect(notice.undo).toBeUndefined();
   expect(notice.text).toContain("Refresh");
+});
+
+it("combines each tax form and status into a single semantic pill", () => {
+  const html = render(creators.map((row, i) => ({ ...row, tax_form_type: (["w9", "w8ben", "w8bene"] as const)[i] })));
+  expect(html).toContain('class="cr-pill-ok">W-9 · Verified');
+  expect(html).toContain('class="cr-pill-held">W-8BEN · Missing');
+  expect(html).toContain('class="cr-pill-held">W-8BEN-E · Pending');
+  expect(html).toContain(">Mark missing</button>");
+  expect(html).toContain(">Verify</button>");
 });

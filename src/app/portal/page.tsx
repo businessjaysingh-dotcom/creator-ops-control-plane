@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { taxFormName, taxFormTypes } from "@/lib/tax-forms";
 import { portalEarnings } from "@/lib/portal-earnings";
 import { session } from "@/lib/session";
-import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
+import WorkspaceHeader, { Money, money } from "@/components/WorkspaceHeader";
 import { AlertIcon, CheckIcon, LockIcon } from "@/components/Icons";
 import EarningsRefresh from "./EarningsRefresh";
 
@@ -135,7 +135,7 @@ export default async function PortalPage() {
               Check your clips and weekly earnings, or add a link to a live post or analytics clip. To submit a new draft, use the intake link your agency shared with you.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-2)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-2)]">
             <LockIcon className="h-3.5 w-3.5 text-[var(--text)]" />
             <span>Email-verified portal</span>
           </span>
@@ -185,9 +185,9 @@ export default async function PortalPage() {
               >
                 {/* Top Summary: Earnings + Streak */}
                 <div className="grid grid-cols-1 gap-6 border-b border-[var(--border)] pb-6 lg:grid-cols-12">
-                  <div className="lg:col-span-7">
+                  <div className={profile.days > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[15px] font-bold text-[var(--text)]">
+                      <span className="text-[15px] font-bold text-[var(--text)]">
                         {profile.handle}
                       </span>
                       <span className="text-[13px] text-[var(--text-2)]">· {profile.agency}</span>
@@ -196,14 +196,14 @@ export default async function PortalPage() {
                       </span>
                     </div>
 
-                    <dl className="mt-4 grid grid-cols-2 gap-3">
-                      <div className="cr-card p-3 sm:p-5">
+                    <dl className="cr-card mt-4 grid grid-cols-2 divide-x divide-[var(--border)]">
+                      <div className="min-w-0 p-3 sm:p-5">
                         <dt className="text-sm text-[var(--text-2)]">Pending</dt>
-                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(pendingTotal)}</dd>
+                        <dd className="cr-money mt-1 text-2xl sm:text-[32px]"><Money cents={pendingTotal} /></dd>
                       </div>
-                      <div className="cr-card p-3 sm:p-5">
+                      <div className="min-w-0 p-3 sm:p-5">
                         <dt className="text-sm text-[var(--text-2)]">Paid</dt>
-                        <dd className="mt-2 font-mono text-lg tabular-nums sm:text-2xl">{money(paidTotal)}</dd>
+                        <dd className="cr-money mt-1 text-2xl sm:text-[32px]"><Money cents={paidTotal} /></dd>
                       </div>
                     </dl>
 
@@ -215,11 +215,10 @@ export default async function PortalPage() {
                     )}
                   </div>
 
-                  {/* Posting Streak Card */}
-                  <div className="cr-card p-4 lg:col-span-5">
+                  {profile.days > 0 && <div className="cr-card p-4 lg:col-span-5">
                     <div className="flex items-center justify-between text-[12px]">
                       <span className="font-semibold text-[var(--text)]">Posting streak</span>
-                      <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
+                      <span className="font-semibold tabular-nums text-[var(--text)]">
                       Day {profile.days} of {targetDays}
                       </span>
                     </div>
@@ -255,7 +254,7 @@ export default async function PortalPage() {
                         </>
                       )}
                     </p>
-                  </div>
+                  </div>}
                 </div>
 
                 {/* Drafts & Analytics Proof */}
@@ -264,7 +263,7 @@ export default async function PortalPage() {
                     <h2 className="text-[14px] font-semibold text-[var(--text)]">
                       Submitted drafts
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--text-2)]">
+                    <span className="text-[11px] text-[var(--text-2)]">
                       {profile.clips.length} draft{profile.clips.length === 1 ? "" : "s"}
                     </span>
                   </div>
@@ -379,7 +378,7 @@ export default async function PortalPage() {
                               <div className="font-medium text-[var(--text)]">
                                 {clipTitle ?? entry.type.replaceAll("_", " ")}
                               </div>
-                              <div className="col-span-2 row-start-2 font-mono text-xs text-[var(--text-muted)]">
+                              <div className="col-span-2 row-start-2 text-xs text-[var(--text-muted)]">
                                 {[entry.period, entry.type.replaceAll("_", " ")]
                                   .filter(Boolean)
                                   .join(" · ")}
@@ -391,7 +390,7 @@ export default async function PortalPage() {
                               >
                                 {ePill.label}
                               </span>
-                              <span className="col-start-2 row-start-1 text-right font-mono tabular-nums">
+                              <span className="col-start-2 row-start-1 text-right tabular-nums">
                                 {money(entry.amount)}
                               </span>
                             </div>

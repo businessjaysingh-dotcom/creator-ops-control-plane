@@ -149,7 +149,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                     {row.held > 0 && <p className="text-xs text-[var(--warning)]">{dollars(row.held)} held</p>}
                   </td>
                   <td className="roster-tax">
-                    <TaxControl row={row} busy={busy} changeTax={changeTax} />
+                    <TaxControl variant="roster" row={row} busy={busy} changeTax={changeTax} />
                   </td>
                   <td className="roster-portal">
                     <span>{row.portal ? "Portal email saved" : "Email needed"}</span>
@@ -172,7 +172,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
       </section>
       <section id="campaigns" className="mt-6 scroll-mt-32">
         <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-          <h2 className="text-lg font-semibold">Client campaigns <span className="font-mono text-sm text-[var(--text-muted)]">{campaigns.length}</span></h2>
+          <h2 className="text-lg font-semibold">Client campaigns <span className="text-sm tabular-nums text-[var(--text-muted)]">{campaigns.length}</span></h2>
           <button className="cr-btn-secondary text-sm" onClick={event => setEditor({ animate: event.detail > 0, kind: "campaign" })}>+ Add campaign</button>
         </div>
         {campaigns.map(row => (
@@ -184,7 +184,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                 : "No weekly target"}</p>
             </div>
             {([["Monthly retainer", row.monthly_retainer_cents], ["Base per clip", row.base_rate_cents], ["Streak bonus", row.streak_bonus_cents]] as const).map(([label, value]) =>
-              <div key={label}><p className={muted}>{label}</p><span className="font-mono tabular-nums">{dollars(value)}</span></div>)}
+              <div key={label}><p className={muted}>{label}</p><span className="font-medium tabular-nums">{dollars(value)}</span></div>)}
             <button className={editClass + " col-span-2 sm:col-span-1"} aria-label={"Edit " + row.client_name}
               onClick={event => setEditor({ animate: event.detail > 0, kind: "campaign", record: row })}>Edit</button>
           </article>

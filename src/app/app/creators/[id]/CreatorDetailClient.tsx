@@ -35,7 +35,7 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
         </dd></div>
         <div><dt>Portal email</dt><dd>{row.portal ? row.email : "Email needed"}</dd></div>
         <div><dt>Tax form</dt>
-          <dd className="roster-tax"><TaxControl row={row} busy={busy} changeTax={changeTax} /></dd>
+          <dd className="roster-tax"><TaxControl variant="detail" row={row} busy={busy} changeTax={changeTax} /></dd>
         </div>
       </dl>
       <dl className="creator-balances">

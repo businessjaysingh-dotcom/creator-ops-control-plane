@@ -909,3 +909,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - All 340 Vitest tests, npm run build and npx tsc --noEmit passed. Playwright checked the local production routes, approved text, metadata, footer and sitemap. No horizontal overflow at 390, 768, 1024 or 1440 px.
 - At 390 and 1440 px, Lighthouse scored 100 for performance, accessibility, best practices and SEO on the homepage and 100 for accessibility and SEO on Guides, the 1099-NEC article and Changelog. Local screenshots and reports are in screenshots-landing/Stage3-content/.
 - Stage 3 ends here. After deployment, check the hosted footer links, guide URLs, changelog and sitemap.xml.
+
+## 2026-12-17 · V1 to V3 workspace and creator access
+
+- V1 introduced the obsidian control room, 236px desktop rail and creator signup. Confirmed creator signups return to /portal. The portal shows Workspace only when the signed-in user owns a campaign or creator. The callback accepts only /app, /portal and /auth/update-password.
+- V2 added keyboard and pointer video controls, retained poster and signed media routes, and separated connected tools from confirmed deliveries and failures. V3 unified payout totals, hid zero-value clip details and empty streaks, restored tax status colors and tightened Roster and Connections. Form switching remains in Edit creator and Creator Detail.
+- All 355 tests, npx tsc --noEmit and npm run build passed. Local production Playwright with isolated fixtures checked playback, seeking, mute, fullscreen, queue shortcuts, partial delivery feedback, tax Undo and creator navigation. All seven requested views had zero horizontal page overflow and no browser errors at 390 and 1440 px. The 14 PNGs are local in screenshots-app/V-overhaul/. No live accounts, provider sends, migrations, dependency changes or public content edits.
+- Next step after deployment is to confirm a test creator email in an isolated workspace, check the /portal return and role switch, then verify signed R2 playback and delivery feedback against test destinations.

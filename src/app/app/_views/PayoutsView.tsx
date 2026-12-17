@@ -5,7 +5,7 @@ import EmptyStateCard from "./EmptyStateCard";
 import { Check } from "lucide-react";
 import { readPages } from "@/lib/read-pages";
 import { payoutPreflight, type PreflightItem } from "@/lib/payout-preflight";
-import { money } from "@/components/WorkspaceHeader";
+import { Money, money } from "@/components/WorkspaceHeader";
 import { workspace } from "@/lib/session";
 import { weeklyAudit } from "@/lib/audit";
 
@@ -84,36 +84,26 @@ export default async function PayoutsView() {
 
   return (
     <div className="space-y-5">
-      {/* KPI summary strip */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div className="cr-card p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">Ready total</div>
-          <div className="mt-1 font-mono text-[28px] tabular-nums">
-            {money(summary.verifiedReadyCents)}
-          </div>
-          <div className="mt-1 text-[12px] text-[var(--text-2)]">
+      <dl className="cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-5">
+          <dt className="text-[13px] font-medium text-[var(--text-2)]">Ready total</dt>
+          <dd className="cr-money mt-1 text-[32px]"><Money cents={summary.verifiedReadyCents} /></dd>
+          <dd className="mt-1 text-xs text-[var(--text-2)]">
             {summary.approvedVideoCount} linked {summary.approvedVideoCount === 1 ? "approval" : "approvals"} this week
-          </div>
+          </dd>
         </div>
-
-        <div className="cr-card p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">Held for review</div>
-          <div className="mt-1 font-mono text-[28px] tabular-nums">
-            {money(totalHeld)}
-          </div>
-          <div className="mt-1 text-[12px] text-[var(--text-2)]">
-            Creators with holds stay out of CSV exports.
-          </div>
+        <div className="p-5">
+          <dt className="text-[13px] font-medium text-[var(--text-2)]">Held for review</dt>
+          <dd className="cr-money mt-1 text-[32px]"><Money cents={totalHeld} /></dd>
+          <dd className="mt-1 text-xs text-[var(--text-2)]">Creators with holds stay out of CSV exports.</dd>
         </div>
-
-        <div className="cr-card p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">Creators in batch</div>
-          <div className="mt-1 font-mono text-[28px] tabular-nums">{summary.creatorCount}</div>
-          <div className="mt-1.5 text-[12px] text-[var(--text-2)]">
-            {summary.periodLabel}. Live estimates can change. Saved batches below show payment status. No transfers are sent.
-          </div>
+        <div className="p-5">
+          <dt className="text-[13px] font-medium text-[var(--text-2)]">Creators in batch</dt>
+          <dd className="cr-money mt-1 text-[32px]">{summary.creatorCount}</dd>
+          <dd className="mt-1 text-xs text-[var(--text-2)]">{summary.periodLabel}. Live estimates can change.</dd>
         </div>
-      </div>
+      </dl>
+      <p className="text-xs text-[var(--text-2)]">Saved batches below show payment status. No transfers are sent.</p>
 
       {preflight}
 
@@ -139,14 +129,14 @@ export default async function PayoutsView() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-                      <span className="font-mono text-sm font-medium">{c.handle}</span>
+                      <span className="text-sm font-medium">{c.handle}</span>
                       {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
                     </div>
                     {c.taxHeldCents + c.fraudHeldCents > 0 && (
                       <p className="mt-1 text-xs tabular-nums text-[var(--text-2)]">{money(c.taxHeldCents + c.fraudHeldCents)} held</p>
                     )}
                   </div>
-                  <div className="font-mono tabular-nums sm:text-right">
+                  <div className="tabular-nums sm:text-right">
                     <div className="text-[16px] font-semibold text-[var(--text)]">
                       {money(c.readyToPayCents)}
                     </div>
@@ -162,9 +152,10 @@ export default async function PayoutsView() {
                         className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
                       >
                         <span className="font-medium text-[var(--text)]">{v.clipTitle}</span>
-                        <span className="font-mono tabular-nums text-[var(--text-2)]">
-                          {v.views.toLocaleString("en-US")} views · {money(v.baseCents)} base ·{" "}
-                          {money(v.milestoneCents)} milestone
+                        <span className="tabular-nums text-[var(--text-2)]">
+                          {v.views > 0 && `${v.views.toLocaleString("en-US")} views · `}
+                          {money(v.baseCents)} base
+                          {v.milestoneCents > 0 && ` · ${money(v.milestoneCents)} milestone`}
                         </span>
                       </div>
                     ))}
@@ -200,7 +191,7 @@ export default async function PayoutsView() {
                     {b.status === "disbursed" ? "Paid" : b.status === "approved" ? "Approved" : "Draft"}
                   </span>
                 </div>
-                <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
+                <span className="font-semibold tabular-nums text-[var(--text)]">
                   <span className="font-sans text-xs font-normal text-[var(--text-2)]">Total </span>{money(b.total_cents)}
                 </span>
                 <BatchClose batch={b} />

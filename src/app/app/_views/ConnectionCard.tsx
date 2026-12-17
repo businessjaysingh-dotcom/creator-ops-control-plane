@@ -7,9 +7,9 @@ import type { ConnectionSummary } from "@/lib/org-connections";
 import { changeConnection } from "../connection-actions";
 
 const services = {
-  slack: ["Slack", "Send clip decisions and Friday payout summaries to a channel."],
-  discord: ["Discord", "Share approvals and fix requests in your creator channel."],
-  airtable: ["Airtable", "Create or update a record for each reviewed clip."],
+  slack: ["Slack", "Share reviews and Friday payouts."],
+  discord: ["Discord", "Send approvals and fix requests."],
+  airtable: ["Airtable", "Sync each reviewed clip to a record."],
 } as const;
 
 export default function ConnectionCard({ summary, available }: {
@@ -27,6 +27,7 @@ export default function ConnectionCard({ summary, available }: {
   const [notice, setNotice] = useState("");
   const router = useRouter();
   const table = provider === "airtable";
+  const quiet = "cr-press text-[var(--text-2)] pointer-fine:hover:text-white disabled:opacity-50";
 
   async function test() {
     setBusy(true);
@@ -52,12 +53,15 @@ export default function ConnectionCard({ summary, available }: {
       <div className="flex items-center gap-2">
         <IntegrationMark name={provider} />
         <h2 className="font-semibold">{label}</h2>
-        <span className="ml-auto text-xs text-[var(--text-2)]">
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-[var(--text-2)]">
+          <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[var(--focus)]" : "bg-[var(--text-muted)]")} />
           {connected ? "Connected" : current.enabled ? "Update required" : "Not connected"}
         </span>
       </div>
       <p className="mt-3 grow text-[13px] text-[var(--text-2)]">{description}</p>
-      {connected && <p className="mt-2 font-mono text-xs">{table ? "Token" : "Webhook"} {maskedHint}</p>}
+      {connected && maskedHint && <p className="mt-2 text-xs text-[var(--text-muted)]">
+        {table ? "Token" : "Webhook"} <span className="ml-1 tracking-wide text-[var(--text-2)]">{maskedHint}</span>
+      </p>}
       {mode ? (
         <form className="mt-3 space-y-3" onSubmit={async event => {
           event.preventDefault();
@@ -102,17 +106,19 @@ export default function ConnectionCard({ summary, available }: {
           </div>
         </form>
       ) : (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium">
           {connected && (
-            <button className="cr-btn-secondary w-full" disabled={busy} onClick={test}>
-              {table ? "Create test record" : "Send test message"}
+            <button className="cr-btn-secondary px-3" disabled={busy} onClick={test}
+              aria-label={table ? "Test Airtable by creating a record" : "Test " + label + " by sending a message"}>
+              Test
             </button>
           )}
-          <button className={connected ? "font-medium" : "cr-btn w-full"} disabled={!available || busy}
+          <button className={connected ? quiet : "cr-btn"} disabled={!available || busy}
+            aria-label={(connected ? "Update " : "Connect ") + label}
             onClick={() => { setMode("save"); setNotice(""); }}>
-            {connected ? "Update" : "Connect " + label}
+            {connected ? "Update" : "Connect"}
           </button>
-          {connected && <button className="text-[var(--text-2)]" disabled={!available || busy}
+          {connected && <button className={quiet} aria-label={"Disconnect " + label} disabled={!available || busy}
             onClick={() => { setMode("disconnect"); setNotice(""); }}>Disconnect</button>}
         </div>
       )}
