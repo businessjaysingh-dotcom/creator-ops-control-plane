@@ -852,3 +852,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Roster names open a workspace-scoped creator page. Back to Roster restores the allowlisted filter and exact search. The page shares the editor, W-9 Undo, pacing logic and private poster fallback. Unpaid includes held ledger amounts.
 - All 292 tests and the production build passed. Local Playwright checked Enter navigation, edit, W-9 Undo, filter restoration and zero page overflow at 390, 1024, 1280 and 1440 px. Captures are in screenshots-app/B9-B13/. WebKit still logs the report-only CSP diagnostic.
 - Next step is B13, a single Friday preflight above the payout breakdown. No live database changes.
+
+## 2026-12-16 · B13 Friday preflight
+
+- Friday Payout Close shows one checklist above creator payouts. Rate conflicts, unlinked approvals and duplicate clips block the new draft button. W-9 and audit holds and odd amounts do not block saving. Duplicate detection includes unlinked approvals and saved ledger submissions. The comparison uses one total per creator per earlier weekly batch, using draft snapshots before posting.
+- All 298 Vitest tests, npm run build and npx tsc --noEmit passed. Local Playwright verified clean and flagged weeks with zero horizontal page overflow at 390, 1024, 1280 and 1440 px. Captures are local in screenshots-app/B9-B13/. The existing WebKit report-only CSP diagnostic remains.
+- The preflight runs in the view. Payout calculations, approval, export and paid endpoints are unchanged. No live accounts or payment operations were used. Next step is hosted acceptance of the Roster round trip and Friday preflight with an isolated test workspace. Stopped after B13.

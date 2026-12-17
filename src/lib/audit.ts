@@ -81,6 +81,8 @@ export async function weeklyAudit(monday?: string) {
     totalClientRetainerCents: 0,
   });
   return {
+    orgId,
+    approvals: videos.data!.map(({ id, video_sha256 }) => ({ id, video_sha256 })),
     summary,
     roster: roster.data!,
     clips: linked,

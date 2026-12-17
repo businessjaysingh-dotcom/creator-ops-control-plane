@@ -11,7 +11,7 @@ vi.mock("../session", () => ({ workspace: async () => ({ db, orgId: "agency", or
 vi.mock("../org-connections", () => ({ orgConnections: async () => ({ summaries: [], available: true }) }));
 vi.mock("../submissions-store", () => ({ fetchLiveWebhookDeliveries: async () => ({ logs: [] }) }));
 vi.mock("../audit", () => ({ weeklyAudit: async () => ({
-  conflictingRates: true, unlinked: 0,
+  orgId: "agency", approvals: [], conflictingRates: true, unlinked: 0,
   summary: { creatorCount: 1, creators: [], taxHeldCents: 0, fraudHeldCents: 0, verifiedReadyCents: 0 },
 }) }));
 vi.mock("../intake", () => ({ intakePath: () => "/submit" }));

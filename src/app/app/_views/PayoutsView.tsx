@@ -2,35 +2,83 @@ import BatchClose from "@/components/BatchClose";
 import OperatorAction from "@/components/OperatorAction";
 import Link from "next/link";
 import EmptyStateCard from "./EmptyStateCard";
-import { AlertIcon } from "@/components/Icons";
+import { Check } from "lucide-react";
+import { readPages } from "@/lib/read-pages";
+import { payoutPreflight, type PreflightItem } from "@/lib/payout-preflight";
 import { money } from "@/components/WorkspaceHeader";
 import { workspace } from "@/lib/session";
 import { weeklyAudit } from "@/lib/audit";
 
+function FridayPreflight({ items, saved, hasEarnings }: {
+  items: PreflightItem[]; saved: boolean; hasEarnings: boolean;
+}) {
+  return (
+    <section className="cr-card px-4 sm:px-5" aria-labelledby="preflight">
+      <h2 id="preflight" className="py-4 text-base font-semibold">Friday preflight</h2>
+      {items.length === 0 ? (
+        <div className="flex items-start gap-2 border-t border-[var(--border)] py-4 text-sm">
+          <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-[var(--success)]" />
+          <div>
+            <p className="font-medium">Nothing to fix</p>
+            <p className="mt-1 text-[var(--text-2)]">{saved ? "This week’s batch is already saved." :
+              hasEarnings ? "Ready to save this week's draft batch." : "No approved earnings this week."}</p>
+          </div>
+        </div>
+      ) : (
+        <ul className="text-sm tabular-nums">
+          {items.map(item => (
+            <li key={item.title + item.href}
+              className="grid items-center gap-x-6 border-t border-[var(--border)] pt-4 pb-1 sm:grid-cols-[1fr_auto] sm:py-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-medium">{item.title}</h3>
+                  <span className={item.badge === "Held" ? "cr-pill-held" :
+                    "rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs " +
+                    (item.badge === "Blocking" ? "font-semibold" : "text-[var(--text-2)]")}>{item.badge}</span>
+                </div>
+                <p className="mt-1 max-w-[70ch] text-[13px] text-[var(--text-2)]">{item.reason}</p>
+              </div>
+              <Link href={item.href} className="inline-flex min-h-11 items-center justify-self-start font-medium underline underline-offset-4 hover:no-underline">
+                {item.action}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default async function PayoutsView() {
   const { db, orgId } = await workspace();
-  const [{ summary, conflictingRates, unlinked }, { data }] = await Promise.all([
+  const [audit, data, ledger] = await Promise.all([
     weeklyAudit(),
-    db
-    .from("payout_batches")
-    .select("*")
-    .eq("org_id", orgId)
-    .order("created_at", { ascending: false })
-    .throwOnError(),
+    readPages((a, b) => db.from("payout_batches")
+      .select("id,org_id,period_label,status,posting_lines,ready_cents,held_cents,total_cents,approved_at", { count: "exact" })
+      .eq("org_id", orgId).order("created_at", { ascending: false }).order("id").range(a, b)),
+    readPages((a, b) => db.from("ledger_entries")
+      .select("org_id,batch_id,creator_id,submission_id,amount_cents", { count: "exact" })
+      .eq("org_id", orgId).order("id").range(a, b)),
   ]);
-
+  const { summary, unlinked } = audit;
+  const items = payoutPreflight(orgId, audit, data, ledger);
+  const saved = data.some(b => b.period_label === summary.periodLabel);
+  const preflight = <FridayPreflight items={items} saved={saved} hasEarnings={summary.totalBatchCents > 0} />;
   const totalHeld = summary.taxHeldCents + summary.fraudHeldCents;
   const hasAnyPayoutData =
     summary.creatorCount > 0 || unlinked > 0 || data.length > 0;
 
   if (!hasAnyPayoutData) {
     return (
-      <EmptyStateCard
-        title="No approved clips ready for Friday payout"
-        description="Once you approve and link creator drafts in Daily QA, their weekly payout totals and tax holds appear here automatically."
-        primaryHref="/app?view=qa"
-        primaryLabel="Open Daily QA"
-      />
+      <div className="space-y-5">
+        {preflight}
+        <EmptyStateCard
+          title="No approved clips ready for Friday payout"
+          description="Approve clips and link them to a creator and campaign in Daily QA to see weekly totals."
+          primaryHref="/app?view=qa"
+          primaryLabel="Open Daily QA"
+        />
+      </div>
     );
   }
 
@@ -44,17 +92,17 @@ export default async function PayoutsView() {
             {money(summary.verifiedReadyCents)}
           </div>
           <div className="mt-1 text-[12px] text-[var(--text-2)]">
-            {summary.approvedVideoCount} linked approvals this week
+            {summary.approvedVideoCount} linked {summary.approvedVideoCount === 1 ? "approval" : "approvals"} this week
           </div>
         </div>
 
         <div className="cr-card p-5">
-          <div className="font-mono text-xs text-[var(--text-muted)]">Held for review / tax</div>
+          <div className="font-mono text-xs text-[var(--text-muted)]">Held for review</div>
           <div className="mt-1 font-mono text-[28px] tabular-nums">
             {money(totalHeld)}
           </div>
           <div className="mt-1 text-[12px] text-[var(--text-2)]">
-            {unlinked} approval{unlinked === 1 ? "" : "s"} awaiting creator/campaign link
+            Creators with holds stay out of CSV exports.
           </div>
         </div>
 
@@ -67,63 +115,18 @@ export default async function PayoutsView() {
         </div>
       </div>
 
-      {/* Weekly creator breakdown */}
+      {preflight}
+
       <div className="cr-card overflow-hidden bg-[var(--surface)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
-          <div>
-            <h2 className="text-[14px] font-semibold text-[var(--text)]">
-              Creator payout pre-flight
-            </h2>
-            <p className="text-[12px] text-[var(--text-2)]">
-              {summary.creatorCount} creator{summary.creatorCount === 1 ? "" : "s"} with approved
-              clips in this window.
-            </p>
-          </div>
-
-          {summary.creatorCount > 0 &&
-            !conflictingRates &&
-            !unlinked &&
-            summary.totalBatchCents>0 && !data.some((b) => b.period_label === summary.periodLabel) && (
+          <h2 className="text-sm font-semibold">Creator payouts</h2>
+          {summary.creatorCount > 0 && summary.totalBatchCents > 0 && !saved &&
+            !items.some(item => item.badge === "Blocking") && (
               <OperatorAction endpoint="payouts/audit" payload={{}}>
-                <button
-                  type="submit"
-                  className="cr-btn text-sm"
-                >
-                  Save draft batch
-                </button>
+                <button type="submit" className="cr-btn text-sm">Save draft batch</button>
               </OperatorAction>
             )}
         </div>
-
-        {conflictingRates && (
-          <div
-            role="alert"
-            className="mx-5 mt-4 flex items-center gap-2 rounded-lg border border-[var(--border)] p-3 text-sm text-[var(--text-2)]"
-          >
-            <AlertIcon className="h-4 w-4 shrink-0" />
-            <span>
-              A creator has conflicting streak bonuses. Match the rates before saving a draft.
-              <Link href="/app?view=roster#campaigns" className="ml-2 inline-flex min-h-11 items-center text-[var(--text)] underline underline-offset-4 hover:no-underline">
-                Edit rates in Roster
-              </Link>
-            </span>
-          </div>
-        )}
-
-        {unlinked > 0 && (
-          <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--surface-2)] px-3 text-sm">
-            <span>
-              <strong>{unlinked}</strong> approved draft{unlinked === 1 ? "" : "s"} still need a
-              linked creator and campaign before saving a draft batch.
-            </span>
-            <Link
-              href="/app?view=qa"
-              className="font-medium hover:underline"
-            >
-              Link in Daily QA →
-            </Link>
-          </div>
-        )}
 
         <div className="divide-y divide-[var(--border)]">
           {!summary.creators.length ? (
@@ -134,12 +137,14 @@ export default async function PayoutsView() {
             summary.creators.map((c) => (
               <div key={c.creatorId} className="px-5 py-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-                    <span className="font-mono text-sm font-medium">{c.handle}</span>
-                    {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
-                  </div>
-                  <p className="mt-1 text-xs text-[var(--text-2)]">{c.holdSummary}</p>
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+                      <span className="font-mono text-sm font-medium">{c.handle}</span>
+                      {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
+                    </div>
+                    {c.taxHeldCents + c.fraudHeldCents > 0 && (
+                      <p className="mt-1 text-xs tabular-nums text-[var(--text-2)]">{money(c.taxHeldCents + c.fraudHeldCents)} held</p>
+                    )}
                   </div>
                   <div className="font-mono tabular-nums sm:text-right">
                     <div className="text-[16px] font-semibold text-[var(--text)]">
