@@ -87,7 +87,7 @@ export async function POST(request: Request) {
           eventType: "payout.approved", eventId: batchId,
           ...payoutMessage(b.period_label, lines),
         });
-        if (delivery.status === "failed") deliveryWarning = "Batch approved. Retry Slack in Connections & Rules.";
+        if (delivery.status === "failed") deliveryWarning = "Batch approved. Retry Slack in Connections.";
       }
     } catch {
       deliveryWarning = "Batch approved. Check Slack before retrying because delivery could not be confirmed.";

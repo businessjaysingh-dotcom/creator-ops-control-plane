@@ -54,7 +54,7 @@ export default function OperatorAction({
           ) {
             setNotice({
               tone: "error",
-              text: "Delivery failed. Open Connections & Rules to inspect the HTTP error and retry.",
+              text: "Delivery failed. Open Connections to see what went wrong and retry.",
             });
           } else {
             setNotice({ tone: "ok", text: "Saved and synced." });

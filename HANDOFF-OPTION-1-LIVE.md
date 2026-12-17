@@ -858,3 +858,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Friday Payout Close shows one checklist above creator payouts. Rate conflicts, unlinked approvals and duplicate clips block the new draft button. W-9 and audit holds and odd amounts do not block saving. Duplicate detection includes unlinked approvals and saved ledger submissions. The comparison uses one total per creator per earlier weekly batch, using draft snapshots before posting.
 - All 298 Vitest tests, npm run build and npx tsc --noEmit passed. Local Playwright verified clean and flagged weeks with zero horizontal page overflow at 390, 1024, 1280 and 1440 px. Captures are local in screenshots-app/B9-B13/. The existing WebKit report-only CSP diagnostic remains.
 - The preflight runs in the view. Payout calculations, approval, export and paid endpoints are unchanged. No live accounts or payment operations were used. Next step is hosted acceptance of the Roster round trip and Friday preflight with an isolated test workspace. Stopped after B13.
+
+## 2026-12-16 · B3 Connections
+
+- Connections now shows outcomes and local times. Details opens the delivery summary, response code, attempt, latency and any suggested retry time. Failed rows keep the fix and Retry visible. Disconnected providers must reconnect before retrying.
+- All 305 tests and the production build passed. Local Playwright verified collapsed and expanded rows, keyboard toggling, Toronto time, reduced motion and no horizontal overflow at 390 and 1440 px. No live messages sent.
+- Next step is B8, the Privacy Policy and Terms of Service.

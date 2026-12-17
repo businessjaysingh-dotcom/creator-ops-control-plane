@@ -195,7 +195,7 @@ export async function POST(req: Request) {
         clipTitle: "Connection Health Check",
         actionLabel: "TEST",
         message:
-          "Live Discord webhook test from Cadence Ops Connections & Rules.",
+          "Live Discord webhook test from Cadence Ops Connections.",
       };
       const res = await connections.discord(testPayload);
       const delivery = await insertWebhookDeliveryLog({
@@ -222,7 +222,7 @@ export async function POST(req: Request) {
         videoUrl: "https://creator-ops-control-plane.vercel.app/app",
         qaStatus: "approved",
         reviewNote:
-          "Live Airtable logging check from Cadence Ops Connections & Rules.",
+          "Live Airtable logging check from Cadence Ops Connections.",
         reviewedAt: nowIso,
       };
       const res = await connections.airtable(testPayload);

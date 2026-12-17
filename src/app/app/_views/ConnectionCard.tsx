@@ -6,22 +6,9 @@ import IntegrationMark from "@/components/IntegrationMark";
 import type { ConnectionSummary } from "@/lib/org-connections";
 import { changeConnection } from "../connection-actions";
 
-function SlackMark() {
-  return (
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-      {[0, 90, 180, 270].map(angle => (
-        <g key={angle} transform={`rotate(${angle} 12 12)`}>
-          <rect x="1" y="6.5" width="10.5" height="5" rx="2.5" />
-          <path d="M11.5 5.5H9A2.5 2.5 0 1 1 11.5 3Z" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 const services = {
-  slack: ["Slack", "Post QA decisions and Friday payout summaries to a channel."],
-  discord: ["Discord", "Share approvals and revision notes in your creator channel."],
+  slack: ["Slack", "Send clip decisions and Friday payout summaries to a channel."],
+  discord: ["Discord", "Share approvals and fix requests in your creator channel."],
   airtable: ["Airtable", "Create or update a record for each reviewed clip."],
 } as const;
 
@@ -63,7 +50,7 @@ export default function ConnectionCard({ summary, available }: {
   return (
     <section aria-label={label} className="cr-card flex min-w-0 flex-col p-4 text-sm">
       <div className="flex items-center gap-2">
-        {provider === "slack" ? <SlackMark /> : <IntegrationMark name={provider} />}
+        <IntegrationMark name={provider} />
         <h2 className="font-semibold">{label}</h2>
         <span className="ml-auto text-xs text-[var(--text-2)]">
           {connected ? "Connected" : current.enabled ? "Update required" : "Not connected"}

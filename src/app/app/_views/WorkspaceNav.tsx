@@ -11,7 +11,7 @@ const sidebar = [
   ["payouts", "Friday Payout Close", LedgerIcon],
   ["clients", "Client Margin", ChartBarIcon],
   ["roster", "Roster", LedgerIcon],
-  ["connections", "Connections & Rules", PlugIcon],
+  ["connections", "Connections", PlugIcon],
 ] as const;
 const sections = [
   ["qa", "Daily QA", null], ["spark", "Spark Expiry Radar", null], ["watch", "Watchlist", null],

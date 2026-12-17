@@ -35,7 +35,7 @@ export const viewMeta = {
     group: "roster" as const,
   },
   connections: {
-    title: "Connections & Rules",
+    title: "Connections",
     subtitle:
       "Connect Slack, Discord and Airtable and review deliveries.",
     group: "connections" as const,
