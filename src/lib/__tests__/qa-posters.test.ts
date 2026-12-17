@@ -8,6 +8,7 @@ import { middleware } from "@/middleware";
 import { NextRequest } from "next/server";
 
 const { workspace } = vi.hoisted(() => ({ workspace: vi.fn() }));
+vi.mock("../org-connections", () => ({ orgConnections: async () => ({ summaries: [] }) }));
 vi.mock("../session", () => ({ workspace }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/roster-actions", () => ({}));

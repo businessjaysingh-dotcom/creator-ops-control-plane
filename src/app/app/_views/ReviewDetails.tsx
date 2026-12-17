@@ -1,18 +1,20 @@
 "use client";
 
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import ReviewPlayer from "@/components/ReviewPlayer";
+import { useRef, useState, type RefObject } from "react";
 import { statusLabels, type ReviewClip } from "@/lib/qa-queue";
 import { assignClip } from "../actions";
 
 export type AssignmentOptions = {
+  connected: string[] | null;
   creators: { id: string; handle: string }[];
   campaigns: { id: string; client_name: string }[];
 };
 export type Decision = "approve" | "request_fix" | "reject_duplicate";
 
-export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, onReopen, back }: AssignmentOptions & {
+export default function ReviewDetails({ clip, connected, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, onReopen, back }: AssignmentOptions & {
   clip: ReviewClip; busy: boolean; setBusy: (value: boolean) => void;
   feedback: RefObject<HTMLTextAreaElement | null>; message: string; feedbackError: string;
   onMessage: (value: string) => void; onDecision: (decision: Decision) => void;
@@ -20,10 +22,6 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
   onAssign: (creator: string, campaign: string) => void; back: () => void;
 }) {
   const player = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = player.current;
-    return () => { video?.pause(); };
-  }, []);
   const linked = !!(clip.creatorId && clip.campaignId);
   const [notice, setNotice] = useState("");
   const assignment = useRef<HTMLDetailsElement>(null);
@@ -35,7 +33,7 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
       </button>
       <div className="qa-stage">
         {clip.playback ? (
-          <video ref={player} src={clip.playback} aria-label={clip.clipTitle} controls playsInline preload="metadata" />
+          <ReviewPlayer player={player} src={clip.playback} title={clip.clipTitle} poster={clip.poster} />
         ) : clip.external ? (
           <a className="cr-btn-secondary text-sm" href={clip.external} target="_blank" rel="noreferrer">
             Open external video <ExternalLink size={15} aria-hidden />
@@ -52,6 +50,12 @@ export default function ReviewDetails({ clip, creators, campaigns, busy, setBusy
           </div>
           <h2 className="text-lg font-semibold tracking-tight">{clip.clipTitle}</h2>
           <p className="mt-1 mb-3 text-sm text-[var(--text-2)]">{clip.creatorHandle} · {clip.clientName}</p>
+          {!clip.batched && (connected === null || connected.length > 0) && (
+            <p className="mb-3 flex items-center gap-1.5 text-xs text-[var(--text-2)]">
+              <RefreshCw size={13} aria-hidden />
+              {connected ? "Syncs to " + connected.join(", ") : "Connection status unavailable"}
+            </p>
+          )}
           {clip.proof && <a href={clip.proof} className="gap-1 text-xs" target="_blank" rel="noreferrer">Analytics proof <ExternalLink size={14} aria-hidden /></a>}
         </header>
         {clip.duplicateMatchRef && <p className="rounded-lg bg-[var(--danger-soft)] p-3 text-xs">Duplicate of “{clip.duplicateMatchRef}”</p>}

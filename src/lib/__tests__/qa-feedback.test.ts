@@ -73,7 +73,7 @@ it.each(["request_fix", "reject_duplicate"])("blocks missing or short %s feedbac
       batched: false, poster: null, playback: null, external: clip.video_url,
       qaResult: { checks: [], totalChecks: 0, passedCount: 0, hasBlockingFlag: false, suggestedDiscordReply: "" },
     },
-    creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
+    connected: ["Slack", "Discord"], creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
     message: "", feedbackError: feedbackHint, onMessage: vi.fn(), onDecision: vi.fn(), onReopen: vi.fn(), onAssign: vi.fn(), back: vi.fn(),
   }));
   expect(html).toContain("Optional for Approve");

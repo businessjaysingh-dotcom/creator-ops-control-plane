@@ -100,11 +100,13 @@ it.each(["approved", "revision_requested", "rejected_duplicate"] as const)("offe
         poster: null, playback: null, external: null,
         qaResult: { checks: [], totalChecks: 0, passedCount: 0, hasBlockingFlag: false, suggestedDiscordReply: "" },
       },
-      creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
+      connected: ["Slack", "Discord"], creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
       message: "", feedbackError: "", onMessage: vi.fn(), onDecision: vi.fn(), onReopen: vi.fn(), onAssign: vi.fn(), back: vi.fn(),
     }));
   }
   expect(render(false)).toContain("Reopen for review");
+  expect(render(false)).toContain("Syncs to Slack, Discord");
+  expect(render(true)).not.toContain("Syncs to");
   expect(render(true)).toContain("Included in a payout batch");
   expect(render(true)).not.toMatch(/Reopen for review|>Approve<|>Reject duplicate<|>Request fix</);
 });

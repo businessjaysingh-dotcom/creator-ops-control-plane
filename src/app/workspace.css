@@ -128,7 +128,7 @@
   box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
 }
 @media (min-width: 640px) {
-  .qa-toast { right: auto; width: max-content; max-width: 400px; }
+  .qa-toast { right: auto; width: max-content; max-width: min(560px, 100vw - 32px); }
 }
 .qa-desk {
   border-block: 1px solid var(--border);
@@ -191,11 +191,57 @@
   place-items: center;
   background: #000;
 }
-.qa-stage video {
-  display: block;
-  width: min(100%, 36dvh);
-  aspect-ratio: 9 / 16;
+.qa-player {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(64dvh, 168vw);
+  background: #000;
+}
+.qa-player:fullscreen { height: 100%; }
+.qa-player video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  cursor: pointer;
+}
+.qa-transport {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 64px 8px 6px;
+  background: linear-gradient(to top, rgba(8,10,13,0.88), transparent);
+  color: white;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+.qa-transport button, .qa-transport input { pointer-events: auto; cursor: pointer; }
+.qa-transport button { display: grid; place-items: center; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .qa-transport button:hover { background: rgb(255 255 255 / 12%); }
+}
+.qa-transport input {
+  display: block;
+  appearance: none;
+  width: calc(100% - 24px);
+  height: 44px;
+  margin-inline: 12px;
+  background: transparent center / 100% 3px no-repeat;
+  accent-color: var(--focus);
+}
+.qa-transport input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--focus);
+}
+.qa-transport input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  background: var(--focus);
 }
 .qa-rail { display: flex; padding: 16px 16px calc(88px + env(safe-area-inset-bottom)); }
 .qa-rail details, .qa-note { border-top: 1px solid var(--border); font-size: 13px; }
@@ -235,8 +281,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 380px);
   }
-  .qa-stage { container-type: size; }
-  .qa-stage video { width: min(100cqw, 56.25cqh); }
+  .qa-player { height: 100%; }
   .qa-rail { padding: 12px 20px 20px; border-left: 1px solid var(--border); }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {

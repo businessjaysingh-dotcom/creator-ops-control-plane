@@ -1,5 +1,6 @@
 "use client";
 
+import type { WebhookDeliveryLogItem } from "@/lib/submissions-store";
 import { ClipThumbnail } from "./ClipThumbnail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,7 +20,19 @@ type Undo = {
 };
 type Notice = { text: string; warning?: string; undo?: Undo; expiresAt?: number };
 
-export default function ReviewWorkspace({ initial, initialStatus, now, spark, creators, campaigns }: AssignmentOptions & {
+function providerName(provider: string) {
+  return provider.charAt(0).toUpperCase() + provider.slice(1);
+}
+
+export function reviewDelivery(logs: Pick<WebhookDeliveryLogItem, "provider" | "status">[] = []) {
+  const providers = (status: "delivered" | "failed") => logs.filter(log => log.status === status)
+    .map(log => providerName(log.provider)).join(", ");
+  const sent = providers("delivered");
+  const failed = providers("failed");
+  return { suffix: sent ? " · Sent to " + sent : "", warning: failed ? "Delivery failed for " + failed + "." : "" };
+}
+
+export default function ReviewWorkspace({ connected, initial, initialStatus, now, spark, creators, campaigns }: AssignmentOptions & {
   initial: ReviewClip[]; initialStatus?: string; now: number; spark: number;
 }) {
   const router = useRouter();
@@ -87,7 +100,8 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
 
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
-      const key = queueShortcut(event, event.target as HTMLElement);
+      const target = event.target as HTMLElement;
+      const key = queueShortcut(event, target.closest(".qa-player") ? null : target);
       if (busy || !key) return;
       event.preventDefault();
       if (key === "/") {
@@ -133,12 +147,12 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
         focusPane();
         return;
       }
-      const failed = result.newWebhookLogs?.some((log: { status: string }) => log.status === "failed");
-      const warning = result.deliveryWarning || result.dbError || (failed && "Delivery failed.");
+      const delivery = reviewDelivery(result.newWebhookLogs);
+      const warning = [result.deliveryWarning, result.dbError, delivery.warning].filter(Boolean).join(" ");
       const status = decisions[action];
       const previous = result.previous ?? active;
       setNotice({
-        text: active.creatorHandle + " · " + statusLabels[status],
+        text: active.creatorHandle + " · " + statusLabels[status] + delivery.suffix,
         warning: warning || undefined,
         expiresAt: Date.now() + 8000,
         undo: {
@@ -227,7 +241,7 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
               <span className="min-w-0 flex-1">
                 {notice.text}
                 {notice.warning && <span className="block text-xs text-[var(--text-2)]">
-                  {notice.warning} <Link href="/app?view=connections" className="underline">Connections &amp; Rules</Link>
+                  {notice.warning} <Link href="/app?view=connections" className="underline">Connections</Link>
                 </span>}
               </span>
               {notice.undo && <button className="cr-press min-w-11 font-semibold" disabled={busy}
@@ -272,7 +286,7 @@ export default function ReviewWorkspace({ initial, initialStatus, now, spark, cr
           {!active && <p role="status" className="p-6 text-sm text-[var(--text-2)] lg:place-self-center">
             No matching clips. Try a different filter or search.
           </p>}
-          {showDetail && <ReviewDetails key={active.id} clip={active} creators={creators} campaigns={campaigns}
+          {showDetail && <ReviewDetails key={active.id} clip={active} connected={connected?.map(providerName) ?? null} creators={creators} campaigns={campaigns}
             busy={busy} setBusy={setBusy} feedback={feedback} message={message}
             feedbackError={feedbackError}
             onMessage={text => {

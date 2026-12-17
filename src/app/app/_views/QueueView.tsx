@@ -1,3 +1,4 @@
+import { orgConnections } from "@/lib/org-connections";
 import { workspace } from "@/lib/session";
 import { intakePath } from "@/lib/intake";
 import { readPages } from "@/lib/read-pages";
@@ -47,11 +48,13 @@ export default async function QueueView({ status }: { status?: string }) {
     readPages((a, b) => db.from("campaigns").select("id,client_name", { count: "exact" })
       .eq("org_id", orgId).order("client_name").order("id").range(a, b)),
     batchedSubmissionIds(db, orgId),
+    orgConnections().then(({ summaries }) => summaries.filter(tool => tool.connected).map(tool => tool.provider))
+      .catch(() => null),
     db.from("live_posts").select("id", { count: "exact", head: true }).eq("org_id", orgId)
       .not("spark_code", "is", null).lte("spark_expires_at", new Date(Date.now() + 7 * 86400000).toISOString()),
   ]).catch(() => null);
   if (!results) return <p role="alert" className="cr-card p-5">Unable to load Daily QA. Refresh to try again.</p>;
-  const [rows, creators, campaigns, batched, sparks] = results;
+  const [rows, creators, campaigns, batched, connected, sparks] = results;
   const path = intakePath(orgId);
   if (!rows.length) return <>
     <WorkspaceNav tabs counts={{ spark: sparks.count ?? 0 }} />
@@ -60,5 +63,5 @@ export default async function QueueView({ status }: { status?: string }) {
       primaryHref={path} primaryLabel="Open intake form" />
   </>;
   return <ReviewWorkspace key={status ?? "default"} initial={reviewRows(rows, batched)} initialStatus={status}
-    creators={creators} campaigns={campaigns} spark={sparks.count ?? 0} now={Date.now()} />;
+    connected={connected} creators={creators} campaigns={campaigns} spark={sparks.count ?? 0} now={Date.now()} />;
 }
