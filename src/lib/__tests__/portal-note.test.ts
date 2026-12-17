@@ -3,13 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import PortalPage from "@/app/portal/page";
 
-const { rpc, admin } = vi.hoisted(() => ({ rpc: vi.fn(), admin: vi.fn() }));
+const { rpc, admin, owned } = vi.hoisted(() => ({ rpc: vi.fn(), admin: vi.fn(), owned: vi.fn(() => ({ data: [] as string[] })) }));
 vi.mock("@/lib/supabase-admin", () => ({ getSupabaseAdmin: admin }));
 vi.mock("@/lib/session", () => ({
-  session: async () => ({ db: { rpc }, user: { id: "creator", email: "creator@example.org" } }),
+  session: async () => ({ db: { rpc, from: () => ({ select: () => ({ eq: () => ({ limit: owned }) }) }) }, user: { id: "creator", email: "creator@example.org" } }),
 }));
 vi.mock("@/components/WorkspaceHeader", () => ({
-  default: () => null,
+  default: ({ portalOnly }: { portalOnly: boolean }) => portalOnly ? null : "Workspace",
   money: (amount: number) => String(amount),
 }));
 vi.mock("@/app/portal/EarningsRefresh", () => ({ default: () => null }));
@@ -76,4 +76,12 @@ it("names only the payee form for the confirmed portal creator and agency", asyn
   expect(html).not.toContain("W-9");
   expect(db.eq.mock.calls).toEqual([["id", "creator"], ["handle", "@example"], ["email", "creator@example.org"],
     ["org_id", "agency"], ["primary_handle", "@example"]]);
+});
+
+it("shows the switch for either kind of owned record, independent of the creator profile", async () => {
+  expect(await renderClip("approved")).not.toContain("Workspace");
+  owned.mockReturnValueOnce({ data: ["campaign"] });
+  expect(await renderClip("approved")).toContain("Workspace");
+  owned.mockReturnValueOnce({ data: [] }).mockReturnValueOnce({ data: ["creator"] });
+  expect(await renderClip("approved")).toContain("Workspace");
 });

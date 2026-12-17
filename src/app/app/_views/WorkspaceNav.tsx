@@ -1,5 +1,6 @@
 "use client";
 
+import { Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useTransition } from "react";
@@ -8,9 +9,9 @@ import { viewKey, viewMeta, type ViewKey } from "./meta";
 
 const sidebar = [
   ["qa", "Daily QA", PlayFrameIcon],
+  ["roster", "Roster", Users],
   ["payouts", "Friday Payout Close", LedgerIcon],
   ["clients", "Client Margin", ChartBarIcon],
-  ["roster", "Roster", LedgerIcon],
   ["connections", "Connections", PlugIcon],
 ] as const;
 const sections = [
@@ -54,7 +55,7 @@ export default function WorkspaceNav({ counts, tabs = false }: {
             <span className="inline-flex items-center gap-2">
               {Icon && <Icon className="size-4" />}{label}
             </span>
-            {count > 0 && <span className="shrink-0 whitespace-nowrap font-mono text-xs">{count}{key === "connections" && " err"}</span>}
+            {count > 0 && <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-[var(--text-2)]">{count}{key === "connections" && " err"}</span>}
           </Link>
         );
       })}
@@ -67,7 +68,7 @@ export function ViewHeader({ path }: { path: string }) {
   if (usePathname().startsWith("/app/creators/")) return null;
   const meta = viewMeta[view];
   return (
-    <header data-view={view} className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
+    <header data-view={view} className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
       <div>
         <h1 className="text-[19px] font-bold tracking-tight">{meta.title}</h1>
         {view !== "qa" && <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>}

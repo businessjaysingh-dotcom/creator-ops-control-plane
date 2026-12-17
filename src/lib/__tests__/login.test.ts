@@ -1,11 +1,13 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import WorkspaceHeader from "@/components/WorkspaceHeader";
 import Login from "@/app/login/page";
 import { PasswordRecovery } from "@/components/AuthForm";
 import Signup from "@/app/signup/page";
 import { loginDestination, session } from "../session";
 
+vi.mock("@/app/app/actions", () => ({ signOut: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [] }) }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => { throw new Error(path); },
@@ -55,18 +57,38 @@ it("uses the workspace destination and a Friday preview on agency sign-in", asyn
   expect(html).not.toMatch(/minlength/i);
 });
 
-it("enforces the minimum on signup and both new password fields", () => {
-  const signup = renderToStaticMarkup(Signup());
+it("enforces the minimum on signup and both new password fields", async () => {
+  const signup = renderToStaticMarkup(await Signup({ searchParams: Promise.resolve({}) }));
   const update = renderToStaticMarkup(React.createElement(PasswordRecovery, { mode: "update" }));
   for (const html of [signup, update]) expect(html).toContain("Use at least 10 characters with letters and numbers.");
   expect(signup.match(/minlength="10"/gi)).toHaveLength(1);
   expect(update.match(/minlength="10"/gi)).toHaveLength(2);
 });
 
-it("keeps agency signup plain and labels the sample payout preview", () => {
-  const html = renderToStaticMarkup(Signup());
+it("keeps agency signup plain and labels the sample payout preview", async () => {
+  const html = renderToStaticMarkup(await Signup({ searchParams: Promise.resolve({}) }));
   expect(html).not.toMatch(/webhook logs|Supabase|open your agency queue/i);
   for (const text of ["Create agency workspace", "Sample data", "Ready", "Held", "Missing W-9", "new-password"]) {
     expect(html).toContain(text);
   }
+});
+
+it("links creator sign-in and signup in both directions with a portal preview", async () => {
+  const props = { searchParams: Promise.resolve({ for: "creator" }) };
+  const login = renderToStaticMarkup(await Login(props));
+  expect(login).toContain("First time here?");
+  expect(login).toContain('href="/signup?for=creator"');
+  const signup = await Signup(props);
+  expect(signup.props.destination).toBe("/portal");
+  const html = renderToStaticMarkup(signup);
+  for (const text of ["Create creator account", "Use the email your agency has on file to check your clips and weekly pay.",
+    "Create account", 'href="/login?for=creator"', "Your earnings", "Sample data"]) expect(html).toContain(text);
+  expect(html).not.toContain("Create workspace");
+});
+
+it("omits the workspace switch only for portal-only creators", () => {
+  const header = (portalOnly: boolean) => renderToStaticMarkup(React.createElement(WorkspaceHeader, { name: "", portalOnly }));
+  expect(header(true)).not.toContain('href="/app"');
+  expect(header(true)).toContain('href="/portal"');
+  expect(header(false)).toContain('href="/app"');
 });

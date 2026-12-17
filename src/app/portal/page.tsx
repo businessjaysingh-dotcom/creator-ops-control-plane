@@ -110,14 +110,20 @@ function entryStatusPill(status: string, form: string): { label: string; cls: st
 
 export default async function PortalPage() {
   const { db, user } = await session("/portal");
-  const { data, error } = await db.rpc("cadence_portal");
+  // Signup creates an organization even for creators. Look for actual agency records under RLS.
+  const owned = (table: "campaigns" | "creators") =>
+    db.from(table).select("id").eq("owner_user_id", user.id).limit(1);
+  const [{ data, error }, campaigns, creators] = await Promise.all([
+    db.rpc("cadence_portal"), owned("campaigns"), owned("creators"),
+  ]);
+  const portalOnly = !campaigns.data?.length && !creators.data?.length;
   const profiles: Profile[] = data ?? [];
   const forms = await Promise.all(profiles.map(profile => portalForm(profile, user.email)));
 
   return (
     <div className="cr [&_header_button]:min-h-11">
       <EarningsRefresh userId={user.id} />
-      <WorkspaceHeader name={user.email ?? ""} />
+      <WorkspaceHeader name={user.email ?? ""} portalOnly={portalOnly} />
 
       <main className="cr-safe-x cr-safe-bottom mx-auto max-w-[960px] pt-8 [overflow-wrap:anywhere]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">

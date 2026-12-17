@@ -15,7 +15,7 @@ describe("recovery redirect", () => {
     expect(callbackDestination("/auth/update-password")).toBe("/auth/update-password");
   });
 
-  it.each([null, "", "//evil.com", "https://evil.com", "/portal", "/auth/update-password/",
+  it.each([null, "", "//evil.com", "https://evil.com", "/portal/", "/portal?next=//evil.com", "/auth/update-password/",
     "/auth/update-password?next=//evil.com", "/auth/update-password#fragment", "/AUTH/update-password",
   ])("defaults to the workspace for %s", (target) => {
     expect(callbackDestination(target)).toBe("/app");
@@ -26,6 +26,9 @@ describe("recovery redirect", () => {
     ["code=ok&next=%2Fauth%2Fupdate-password", "/auth/update-password"],
     ["code=ok&next=%2F%2Fevil.com", "/app"],
     ["code=ok&next=/auth/update-password&next=/portal", "/app"],
+    ["code=ok&next=/portal", "/portal"],
+    ["code=ok&next=https://evil.com", "/app"],
+    ["code=ok&next=/app", "/app"],
     ["code=ok", "/app"],
   ])("exchanges the code before redirecting for %s", async (query, target) => {
     exchange.mockResolvedValueOnce({ data: { session: {} }, error: null });

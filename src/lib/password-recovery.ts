@@ -1,7 +1,7 @@
 export const updatePasswordPath = "/auth/update-password";
 
 export function callbackDestination(next: string | null) {
-  return next === updatePasswordPath ? updatePasswordPath : "/app";
+  return next === updatePasswordPath || next === "/portal" ? next : "/app";
 }
 
 export const passwordHint = "Use at least 10 characters with letters and numbers.";

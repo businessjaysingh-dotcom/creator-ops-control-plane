@@ -38,8 +38,13 @@
   .workspace-link:hover { color: var(--text); background: var(--surface-2); }
 }
 @media (min-width: 1024px) {
-  .workspace-nav { flex-direction: column; padding: 12px; mask-image: none; }
-  .workspace-nav .workspace-link { border-radius: var(--radius-control); }
+  .workspace-nav { flex-direction: column; padding: 12px; gap: 2px; mask-image: none; flex-shrink: 0; }
+  .workspace-nav .workspace-link { border-radius: 8px; padding: 6px 10px; }
+  .workspace-nav svg { flex-shrink: 0; color: var(--text-muted); }
+  .workspace-footer :is(a, button) { display: flex; align-items: center; gap: 10px; padding-inline: 10px; }
+  @media (hover: hover) and (pointer: fine) {
+    .workspace-footer :is(a, button):hover { color: var(--text); }
+  }
 }
 
 /* Native iOS menu buttons can ignore min-height until appearance is reset. */
@@ -66,7 +71,12 @@
   background: rgb(123 140 255 / 9%);
 }
 @media (min-width: 1024px) {
-  .workspace-nav [aria-current="page"] { box-shadow: inset 2px 0 var(--focus); }
+  .workspace-nav .workspace-link[aria-current="page"] {
+    background: rgb(255 255 255 / 6%);
+    color: var(--text);
+    box-shadow: var(--specular);
+  }
+  .workspace-nav [aria-current="page"] svg { color: var(--focus); }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -208,14 +218,14 @@
   .qa-reject:hover:not(:disabled) { background: var(--danger-soft); }
 }
 @media (min-width: 1024px) {
-  .workspace-shell header[data-view="qa"] { padding: 14px 20px; }
+  .workspace-shell header[data-view="qa"] { max-width: none; padding: 14px 20px; }
   .workspace-shell main:has(.qa-desk) > .cr-safe-x { max-width: none; padding: 0; }
   .qa-tools { padding-inline: 16px; }
   .qa-desk {
     display: grid;
     grid-template-columns: clamp(232px, 21vw, 304px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: max(560px, 100dvh - 163px);
+    height: max(560px, 100dvh - 102px);
   }
   .qa-queue { border-right: 1px solid var(--border); }
   .qa-list, .qa-rail { overflow-y: auto; overscroll-behavior: contain; }
@@ -230,7 +240,6 @@
   .qa-rail { padding: 12px 20px 20px; border-left: 1px solid var(--border); }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .workspace-shell:has(.qa-desk) > aside { width: 196px; }
   .qa-tools { padding-inline: 12px; }
   .qa-filters { gap: 12px; }
   .qa-rail { padding: 8px 12px 12px; }
@@ -403,7 +412,6 @@
   .roster-list tr > :nth-child(5) { margin-left: 16px; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .workspace-shell:has(.roster) > aside { width: 196px; }
   .roster-list tr { column-gap: 8px; grid-template-columns: minmax(0, 1.15fr) 60px 94px 90px 142px minmax(0, 1fr) 44px; }
 }
 @media (max-width: 1023px) {

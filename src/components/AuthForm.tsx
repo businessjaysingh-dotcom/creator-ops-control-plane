@@ -102,11 +102,13 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
 }) {
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const creator = !signup && destination === "/portal";
-  const heading = creator ? "Creator portal" : signup ? "Create agency workspace" : "Sign in to Cadence Ops";
-  const subtitle = creator ? "Sign in to check your clips and weekly pay." : signup
-    ? "Review creator clips and prepare Friday payouts in your own workspace."
-    : "Sign in to review clips and manage payouts.";
+  const creator = destination === "/portal";
+  const heading = creator
+    ? signup ? "Create creator account" : "Creator portal"
+    : signup ? "Create agency workspace" : "Sign in to Cadence Ops";
+  const subtitle = creator
+    ? signup ? "Use the email your agency has on file to check your clips and weekly pay." : "Sign in to check your clips and weekly pay."
+    : signup ? "Review creator clips and prepare Friday payouts in your own workspace." : "Sign in to review clips and manage payouts.";
   const link = "inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-[var(--text)] pointer-fine:hover:underline";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -128,7 +130,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
     try {
       const { auth } = browserClient();
       const { data, error } = signup
-        ? await auth.signUp({ ...credentials, options: { emailRedirectTo: location.origin + "/auth/callback" } })
+        ? await auth.signUp({ ...credentials, options: { emailRedirectTo: location.origin + (creator ? "/auth/callback?next=/portal" : "/auth/callback") } })
         : await auth.signInWithPassword(credentials);
       if (error) {
         const text = error.code === "email_not_confirmed" ? "Confirm your email, then sign in."
@@ -140,7 +142,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
       } else if (!data.session) {
         setNotice({ tone: "success", text: "Check your email to confirm your account, then sign in." });
       } else {
-        location.assign(creator ? "/portal" : "/app");
+        location.assign(destination);
       }
     } catch {
       setNotice({ tone: "error", text: "Could not connect. Check your connection and try again." });
@@ -157,7 +159,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
             <Image src="/cadence.svg" alt="" width={26} height={26} />
             Cadence Ops
           </Link>
-          <section className="cr-card p-5 lg:border-0 lg:bg-transparent lg:p-0" aria-labelledby="auth-heading">
+          <section className="cr-card p-5 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none" aria-labelledby="auth-heading">
             <h1 id="auth-heading" className="text-2xl font-semibold tracking-tight lg:text-3xl">{heading}</h1>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-2)]">{subtitle}</p>
             <form method="post" className="mt-6" onSubmit={submit}>
@@ -177,7 +179,7 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
               </div>
               <button type="submit" disabled={busy} aria-busy={busy}
                 className="cr-btn mt-6 min-h-12 w-full text-sm">
-                {busy ? "Please wait…" : signup ? "Create workspace" : "Sign in"}
+                {busy ? "Please wait…" : signup ? creator ? "Create account" : "Create workspace" : "Sign in"}
                 {!busy && <ArrowRightIcon className="size-4" />}
               </button>
               {signup && (
@@ -191,10 +193,11 @@ export default function AuthForm({ signup = false, destination = "/app" }: {
               )}
             </form>
             <div className="mt-5 border-t border-[var(--border)] pt-3 text-center text-[13px] text-[var(--text-2)]">
-              {creator ? <p className="py-3">Use the email your agency has on file.</p> : <>
-                {signup ? "Already have an account?" : "New to Cadence Ops?"}{" "}
-                <Link href={signup ? "/login" : "/signup"} className={link}>{signup ? "Sign in" : "Create an account"}</Link>
-              </>}
+              {creator && !signup && <p>Use the email your agency has on file.</p>}
+              {signup ? "Already have an account?" : creator ? "First time here?" : "New to Cadence Ops?"}{" "}
+              <Link href={(signup ? "/login" : "/signup") + (creator ? "?for=creator" : "")} className={link}>
+                {signup ? "Sign in" : creator ? "Create creator account" : "Create an account"}
+              </Link>
             </div>
           </section>
         </div>

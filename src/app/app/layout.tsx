@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { ArrowUpRight, FileInput, LogOut } from "lucide-react";
+import { signOut } from "./actions";
 import Link from "next/link";
 import { Suspense } from "react";
 import WorkspaceHeader from "@/components/WorkspaceHeader";
@@ -33,14 +36,27 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   const path = intakePath(orgId);
   return (
     <div className="cr">
-      <WorkspaceHeader name={org.name} />
-      <div className="workspace-shell mx-auto max-w-[1440px] lg:flex">
-        <aside className="min-w-0 border-b border-[var(--border)] lg:w-[252px] lg:shrink-0 lg:border-r lg:border-b-0">
-          <div className="lg:sticky lg:top-20">
-            <p className="hidden truncate px-5 py-4 text-xs text-[var(--text-muted)] lg:block">{user.email ?? "Agency workspace"}</p>
-            <Suspense fallback={<WorkspaceNav counts={{}} />}><Sidebar /></Suspense>
-            <Link href={path} className="cr-btn-secondary mx-3 mt-4 hidden text-sm lg:flex">Creator intake form</Link>
-          </div>
+      <WorkspaceHeader name={org.name} mobileOnly />
+      <div className="workspace-shell lg:flex">
+        <aside className="min-w-0 border-b border-[var(--border)] bg-[var(--rail)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[236px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
+          <Link href="/" className="mx-5 mt-5 mb-3 hidden shrink-0 items-center gap-3 lg:flex" translate="no">
+            <Image src="/cadence.svg" width={26} height={26} alt="" />
+            <div className="min-w-0 text-sm font-semibold tracking-tight">
+              Cadence Ops
+              <p className="mt-0.5 truncate text-xs font-normal tracking-normal text-[var(--text-2)]" title={org.name}>{org.name}</p>
+            </div>
+          </Link>
+          <Suspense fallback={<WorkspaceNav counts={{}} />}><Sidebar /></Suspense>
+          <footer className="workspace-footer mt-auto hidden p-3 text-[13px] text-[var(--text-2)] lg:block">
+            <Link href={path}><FileInput size={16} />Creator intake form</Link>
+            <Link href="/portal"><ArrowUpRight size={16} />Creator portal</Link>
+            <p className="mt-2 truncate border-t border-[var(--border)] px-2.5 pt-4 text-xs" title={user.email}>
+              {user.email ?? "Agency workspace"}
+            </p>
+            <form action={signOut}>
+              <button type="submit" className="cr-press"><LogOut size={15} />Sign out</button>
+            </form>
+          </footer>
         </aside>
         <main className="min-w-0 flex-1">
           <ViewHeader path={path} />

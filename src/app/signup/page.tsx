@@ -1,9 +1,11 @@
 import AuthForm from "@/components/AuthForm";
 
-export const metadata = {
-  title: "Create agency workspace",
-};
+type Props = { searchParams: Promise<{ for?: string | string[] }> };
 
-export default function Page() {
-  return <AuthForm signup />;
+export async function generateMetadata({ searchParams }: Props) {
+  return { title: (await searchParams).for === "creator" ? "Create creator account" : "Create agency workspace" };
+}
+
+export default async function Page({ searchParams }: Props) {
+  return <AuthForm signup destination={(await searchParams).for === "creator" ? "/portal" : "/app"} />;
 }

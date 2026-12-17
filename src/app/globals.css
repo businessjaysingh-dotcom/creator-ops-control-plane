@@ -148,14 +148,17 @@
 
 /* Control Room screens opt in independently of the landing page. */
 html:has(.cr), body:has(.cr), .cr {
-  --bg: #0B0D10;
+  --bg: #080A0D;
   background: var(--bg);
 }
 .cr {
-  --surface: #161B22;
-  --surface-2: #1C222B;
-  --border: #262D37;
-  --border-control: #5E6875;
+  --rail: #0C0F14;
+  --surface: #11151C;
+  --surface-2: #161B24;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-control: rgba(255, 255, 255, 0.14);
+  --border-control-hover: rgba(255, 255, 255, 0.24);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --text: #F5F5F7;
   --text-2: #A8B1BD;
   --text-muted: #8E98A6;
@@ -170,7 +173,7 @@ html:has(.cr), body:has(.cr), .cr {
   --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--surface));
   --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
   --radius-control: 10px;
-  --radius-card: 14px;
+  --radius-card: 12px;
   --fs-input: 16px;
   color-scheme: dark;
   color: var(--text);
@@ -178,10 +181,22 @@ html:has(.cr), body:has(.cr), .cr {
   caret-color: var(--text);
   min-height: 100dvh;
 }
+/* Keep public editorial pages on their existing palette. */
+html:has(.cr > a[href="#main"]), body:has(.cr > a[href="#main"]), .cr:has(> a[href="#main"]) {
+  --bg: #0B0D10;
+  --surface: #161B22;
+  --surface-2: #1C222B;
+  --border: #262D37;
+}
 .cr :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   scroll-margin-block: 7rem 1rem;
+}
+.cr .cr-input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(123 140 255 / 18%);
 }
 .cr :is(button, .cr-btn, .cr-btn-secondary, .cr-press) {
   touch-action: manipulation;
@@ -203,9 +218,15 @@ html:has(.cr), body:has(.cr), .cr {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
+    box-shadow: var(--specular);
   }
+  .cr-money {
+    @apply font-sans font-semibold tracking-[-0.03em] tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .cr-money .cents { color: var(--text-muted); }
   .cr-input {
-    background: var(--bg);
+    background: rgba(255, 255, 255, 0.025);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-control);
     color: var(--text);
@@ -226,10 +247,18 @@ html:has(.cr), body:has(.cr), .cr {
     font-weight: 600;
   }
   .cr-btn { background: var(--btn-bg); color: var(--btn-text); }
-  .cr-btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border-control); }
+  .cr-btn-secondary {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    border: 1px solid var(--border-control);
+    box-shadow: var(--specular);
+  }
   @media (hover: hover) and (pointer: fine) {
     .cr-btn:hover:not(:disabled) { background: var(--btn-hover); }
-    .cr-btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+    .cr-btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-control-hover);
+    }
   }
   .cr-btn:disabled, .cr-btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
   .cr-pill-ok, .cr-pill-held, .cr-pill-danger {
