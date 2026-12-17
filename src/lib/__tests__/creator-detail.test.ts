@@ -22,6 +22,7 @@ const creator = { id, org_id: orgId, display_name: "Kai Lee", handle: "@kai", em
 const now = new Date().toISOString();
 const scoped = { org_id: orgId, creator_id: id };
 const tables: Record<string, object[]> = {
+  legal_payees: [{ id, org_id: orgId, primary_handle: creator.handle, tax_form_type: "w8ben" }],
   creators: [creator, { ...creator, id: other, org_id: "theirs" }],
   campaigns: [{ id: "c", org_id: orgId, client_name: "Studio" }],
   video_submissions: [
@@ -87,7 +88,7 @@ it("round trips only known filters and preserves the original search", async () 
 
 it("renders scoped history, notes, real balances and the creator controls", async () => {
   const html = render(await page());
-  expect(html).toMatch(/@kai.*Edit creator.*Wise.*1 \/ 4.*kai@example.org.*Verify W-9 for @kai/);
+  expect(html).toMatch(/@kai.*Edit creator.*Wise.*1 \/ 4.*kai@example.org.*Verify W-8BEN for @kai/);
   expect(html).toMatch(/Unpaid.*\$35\.00.*Held.*\$10\.00.*Paid.*\$12\.00/);
   expect(html).toMatch(/Unboxing.*Studio.*Approved.*Live post.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
   expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
@@ -126,14 +127,14 @@ it("uses the shared eight-second W-9 Undo on the detail page", async () => {
       expect(find(section, RosterToast)).toBeDefined();
       const control = find(section, TaxControl) as React.ReactElement<React.ComponentProps<typeof TaxControl>>;
       const toggle = TaxControl({ ...control.props, changeTax });
-      toggle.props.children[1].props.onClick();
+      toggle.props.children[2].props.onClick();
       return section;
     }
     render(React.createElement(Detail));
     vi.mocked(toggleW9).mockResolvedValue({ ok: true, message: "Saved" });
     const result = await saveW9(changeTax.mock.calls[0][0], false, vi.fn());
     expect(result.expiresAt).toBe(Date.now() + 8000);
-    expect(result.undo).toEqual({ id, handle: creator.handle, previous: "verified", next: "pending" });
+    expect(result.undo).toEqual({ id, handle: creator.handle, previous: "verified", next: "pending", previousForm: "w9", nextForm: "w9" });
   } finally {
     vi.useRealTimers();
   }
@@ -158,4 +159,15 @@ it("opens RecordEditor for the current creator and applies saved changes without
     return section;
   }
   expect(render(React.createElement(EditFlow))).toMatch(/Changes saved.*0 \/ 5.*\$25\.00/);
+});
+
+
+it("identifies the actual form on tax holds even when the ledger has a generic reason", async () => {
+  tables.ledger_entries.push({ ...scoped, id: "tax", entry_type: "base_video", status: "missing_w9",
+    amount_cents: 500, hold_reason: "Tax form verification required" });
+  try {
+    const html = render(await page());
+    expect(html).toContain("W-8BEN verification needed");
+    expect(html).not.toContain("W-9 verification needed");
+  } finally { tables.ledger_entries.pop(); }
 });

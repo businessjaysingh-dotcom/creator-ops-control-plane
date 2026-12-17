@@ -82,7 +82,7 @@ it("orders all six checks, including a hash shared by an unlinked approval", asy
     ["Blocking", "Edit rates in Roster", "/app?view=roster#campaigns"],
     ["Blocking", "Link in Daily QA", "/app?view=qa"],
     ["Blocking", "Check in Daily QA", "/app?view=qa"],
-    ["Held", "Review W-9 in Roster", "/app/creators/" + id],
+    ["Held", "Review tax form", "/app/creators/" + id],
     ["Held", "Check Watchlist", "/app?view=watch"],
     ["Advisory", "Check creator", "/app/creators/other"],
   ]);
@@ -137,4 +137,21 @@ it("counts a prior draft once and leaves advisory-only weeks savable", async () 
   expect(payoutPreflight(orgId, current, [draft], [entry])).toEqual([]);
   current = audit([{ ...creator, videos: [...creator.videos, { ...creator.videos[0], id: "zero", baseRateCents: 0 }] }]);
   expect(render(await PayoutsView())).toContain("Save draft batch");
+});
+
+
+it.each(["w8ben", "w8bene"] as const)("uses the recorded %s form without changing eligibility", async taxFormType => {
+  const name = taxFormType === "w8ben" ? "W-8BEN" : "W-8BEN-E";
+  current = audit([{ ...creator, taxFormType, w9Status: "verified" }]);
+  expect(current.summary.creators[0]).toMatchObject({ taxHeldCents: 0, readyToPayCents: 1000 });
+  expect(payoutPreflight(orgId, current, [], [])).toEqual([]);
+  current = audit([{ ...creator, taxFormType, w9Status: "missing" }]);
+  expect(current.summary.creators[0]).toMatchObject({ taxHeldCents: 1000, readyToPayCents: 0,
+    holdSummary: expect.stringContaining(name) });
+  expect(current.summary.creators[0].holdSummary).not.toContain("W-9");
+  const html = render(await PayoutsView());
+  expect(html).toContain("Missing tax form verification");
+  expect(html).toContain(`Review ${name}`);
+  expect(html).toContain(`@kai (${name})`);
+  expect(html).not.toContain("W-9");
 });

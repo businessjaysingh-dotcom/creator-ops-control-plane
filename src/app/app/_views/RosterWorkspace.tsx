@@ -50,8 +50,8 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
       return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name));
     });
   }
-  const { toast, busy, changeTax, setNotice } = useCreatorNotice((id, next) => {
-    setCreators(rows => rows.map(row => row.id === id ? { ...row, w9_status: next } : row));
+  const { toast, busy, changeTax, setNotice } = useCreatorNotice((id, next, form) => {
+    setCreators(rows => rows.map(row => row.id === id ? { ...row, w9_status: next, tax_form_type: form } : row));
   });
 
   return (
@@ -90,7 +90,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
         {filter !== "All" && <p className={muted + " pb-3"}>
           {filter === "Behind pace" ? "These creators have fewer approved clips than their weekly target." :
             filter === "Portal active" ? "A portal email is set. Access requires a confirmed account with that email." :
-            filter === "Held" ? "Paperwork is missing or pending review." : "W-9 verified. Individual earnings can still have audit holds."}
+            filter === "Held" ? "Paperwork is missing or pending review." : "Tax form verified. Individual earnings can still have audit holds."}
         </p>}
         <p className="sr-only" role="status" aria-live="polite">
           {visible.length} {visible.length === 1 ? "creator" : "creators"} shown. {behind} behind pace this week.
@@ -102,7 +102,7 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
               <th scope="col">Pays via</th>
               <th scope="col">Clips this week</th>
               <th scope="col">Unpaid</th>
-              <th scope="col">W-9</th>
+              <th scope="col">Tax form</th>
               <th scope="col">Portal email</th>
               <th scope="col"><span className="sr-only">Actions</span></th>
             </tr>

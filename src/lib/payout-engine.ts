@@ -1,9 +1,10 @@
+import { taxFormName, taxFormTypes } from "./tax-forms";
 import crypto from "node:crypto";
 import { z } from "zod";
 
 export const PayoutRailSchema = z.enum(["dots", "wise", "trolley", "paypal"]);
 export const W9StatusSchema = z.enum(["verified", "pending", "missing", "expired"]);
-export const TaxFormTypeSchema = z.enum(["w9", "w8ben", "w8bene", "none"]);
+export const TaxFormTypeSchema = z.enum([...taxFormTypes.options, "none"]);
 
 export interface AgencyPolicyRules {
   /** Gate Payout #1 on verified W-9 / W-8BEN before federal/state threshold */
@@ -441,8 +442,8 @@ export function runWeeklyPayoutAudit(params: {
           )} state reporting threshold (2026 federal cap is $${(
             rules.federal1099ThresholdCents / 100
           ).toLocaleString("en-US")})`
-        : "triggered the Payout #1 W-9 / W-8BEN compliance gate";
-      holdSummary = `Payee ${triggerReason} without a verified W-9 / W-8BEN on file. Verify the tax form before approving the payout.`;
+        : "reached the first payout";
+      holdSummary = `${taxFormName(creator.taxFormType)} verification needed. This creator ${triggerReason}. Verify the form before approving the payout.`;
       const totalApprovedForHeadline = approvedCount + (creator.priorBatchBaseVideos || 0);
       exceptions.push({
         creatorId: creator.id,

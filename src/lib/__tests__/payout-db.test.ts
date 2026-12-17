@@ -399,3 +399,17 @@ it("011 leaves existing submissions without posters and preserves owner RLS", as
   expect((await db.query("select poster_url from video_submissions")).rows).toEqual([]);
   expect((await db.query("update video_submissions set poster_url = null returning id")).rows).toEqual([]);
 });
+
+it.each(["verified", "missing"])("keeps the original payout gate for a %s W-8BEN", async status => {
+  await db.query(`insert into legal_payees(id,org_id,primary_handle,legal_name,tax_form_type,tax_form_status)
+    values ($1,$2,'@test','Creator','w8ben',$3)`, [creator, org, status]);
+  await db.query("update creators set w9_status=$1 where id=$2", [status, creator]);
+  const verified = status === "verified";
+  const items = [{ ...line, status: verified ? "approved" : "missing_w9" }];
+  await db.query("update payout_batches set ready_cents=$1, held_cents=$2,total_cents=1000,posting_lines=$3",
+    [verified ? 1000 : 0, verified ? 0 : 1000, JSON.stringify(items)]);
+  await db.exec("set role service_role");
+  await post(org, items);
+  await db.exec("set role authenticated");
+  expect((await db.query("select status from ledger_entries")).rows).toEqual([{ status: items[0].status }]);
+});

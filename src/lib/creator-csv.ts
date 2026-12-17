@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { defaultTaxForm, taxFormTypes } from "./tax-forms";
 import { creatorFields } from "./roster";
 
 export const columns = ["handle", "display_name", "email", "payout_rail", "w9_status"];
+const extended = [...columns, "tax_form_type"];
 export const csvLimit = 200;
 export const maxFileSize = 256 * 1024;
 const csvCreator = creatorFields.extend({
+  tax_form_type: taxFormTypes.default(defaultTaxForm),
   payout_rail: z.enum(["wise", "dots"], { errorMap: () => ({ message: "Choose Wise or Dots." }) }),
   w9_status: z.enum(["verified", "pending", "missing"], {
     errorMap: () => ({ message: "Choose verified, pending or missing." }),
@@ -23,7 +26,7 @@ export function previewCreators(input: string): Preview[] {
   const rows: Preview[] = [];
   const handles = new Map<string, number>();
   let cells: string[] = [], field = "", quoted = false, closed = false;
-  let line = 1, start = 1, error = "", first = true, order = columns;
+  let line = 1, start = 1, error = "", first = true, order: string[] | undefined;
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
     if (quoted) {
@@ -38,23 +41,27 @@ export function previewCreators(input: string): Preview[] {
       field += c;
       continue;
     }
-    if (cells.length < 6) cells.push(field.trim());
+    if (cells.length <= extended.length) cells.push(field.trim());
     field = "";
     closed = false;
     if (c === ",") continue;
     if (cells.length > 1 || cells[0]) {
       const lower = cells.map(cell => cell.toLowerCase());
       if (first && lower.includes("handle") && lower.some(key => columns.slice(1).includes(key))) {
-        if (error || cells.length !== 5 || !columns.every(key => lower.includes(key))) return fail("Check the five column headers.");
+        const expected = lower.includes("tax_form_type") ? extended : columns;
+        if (error || cells.length !== expected.length || !expected.every(key => lower.includes(key))) return fail("Check the column headers.");
         order = lower;
       } else {
         if (rows.length >= csvLimit) return fail("Import at most 200 creators at a time.");
         const row: Preview = { line: start, cells, errors: [] };
-        if (error || cells.length !== 5) row.errors.push(error || "Expected five columns.");
+        const fields = order ?? (cells.length === extended.length ? extended : columns);
+        if (error || cells.length !== fields.length) row.errors.push(error || "Check the number of columns.");
         else {
-          const values = Object.fromEntries(order.map((key, index) => [key, cells[index]]));
+          const values = Object.fromEntries(fields.map((key, index) => [key, cells[index]]));
           values.payout_rail = values.payout_rail.toLowerCase();
           values.w9_status = values.w9_status.toLowerCase();
+          const form = values.tax_form_type?.toLowerCase() || defaultTaxForm;
+          values.tax_form_type = /^w-(9|8ben(-e)?)$/.test(form) ? form.replaceAll("-", "") : form;
           const parsed = csvCreator.safeParse(values);
           if (!parsed.success) row.errors = parsed.error.issues.map(issue => issue.message);
           else {

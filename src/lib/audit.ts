@@ -1,3 +1,4 @@
+import { payeeForms } from "./payee-forms";
 import { workspace } from "./session";
 import { runWeeklyPayoutAudit, type CreatorPayoutInput } from "./payout-engine";
 
@@ -9,7 +10,7 @@ export async function weeklyAudit(monday?: string) {
   if (monday) start.setTime(Date.parse(monday + "T00:00:00Z"));
   const end = new Date(start.getTime() + 7 * 86400000);
   const periodLabel = "Week of " + start.toISOString().slice(0, 10);
-  const [roster, campaigns, videos] = await Promise.all([
+  const [roster, campaigns, videos, forms] = await Promise.all([
     db.from("creators").select("*", { count: "exact" }).eq("org_id", orgId),
     db.from("campaigns").select("*", { count: "exact" }).eq("org_id", orgId),
     db
@@ -19,6 +20,7 @@ export async function weeklyAudit(monday?: string) {
       .eq("qa_status", "approved")
       .gte("reviewed_at", start.toISOString())
       .lt("reviewed_at", end.toISOString()),
+    payeeForms({ db, orgId }),
   ]);
   for (const result of [roster, campaigns, videos]) {
     if (result.error || result.count !== result.data.length)
@@ -51,6 +53,7 @@ export async function weeklyAudit(monday?: string) {
         handle: c.handle,
         displayName: c.display_name,
         w9Status: c.w9_status,
+        taxFormType: forms.type(c),
         payoutRail: c.payout_rail,
         payoutLast4: c.payout_last4,
         streakDays: c.streak_days,

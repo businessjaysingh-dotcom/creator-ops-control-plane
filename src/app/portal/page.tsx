@@ -1,5 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { taxFormName, taxFormTypes } from "@/lib/tax-forms";
 import { portalEarnings } from "@/lib/portal-earnings";
 import { session } from "@/lib/session";
 import WorkspaceHeader, { money } from "@/components/WorkspaceHeader";
@@ -45,23 +47,20 @@ async function saveProof(form: FormData) {
   revalidatePath("/portal");
 }
 
-function taxPill(tax: string): { label: string; cls: string } {
-  if (tax === "verified") {
-    return {
-      label: "W-9 verified",
-      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
-    };
-  }
-  if (tax === "pending") {
-    return {
-      label: "W-9 needed before payout",
-      cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
-    };
-  }
-  return {
-    label: "W-9 needed before payout",
-    cls: "rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs",
-  };
+// cadence_portal authenticates the confirmed email and supplies creator IDs,
+// but only returns the verification status. Never accept lookup IDs from a URL.
+async function portalForm(profile: Profile, email?: string) {
+  if (!email) return taxFormName();
+  const admin = getSupabaseAdmin();
+  if (!admin) return taxFormName();
+  const { data: creator } = await admin.from("creators").select("org_id")
+    .eq("id", profile.id).eq("handle", profile.handle).eq("email", email).maybeSingle();
+  if (!creator) return taxFormName();
+  const { data } = await admin.from("legal_payees").select("id,tax_form_type")
+    .eq("org_id", creator.org_id).eq("primary_handle", profile.handle).limit(2);
+  const payee = data?.find(p => p.id === profile.id) ?? (data?.length === 1 ? data[0] : null);
+  const type = taxFormTypes.safeParse(payee?.tax_form_type);
+  return taxFormName(type.success ? type.data : undefined);
 }
 
 function clipStatusPill(status: string): { label: string; cls: string; showNote?: boolean } {
@@ -90,7 +89,7 @@ function clipStatusPill(status: string): { label: string; cls: string; showNote?
   };
 }
 
-function entryStatusPill(status: string): { label: string; cls: string } {
+function entryStatusPill(status: string, form: string): { label: string; cls: string } {
   if (status === "paid") {
     return {
       label: "Paid",
@@ -104,7 +103,7 @@ function entryStatusPill(status: string): { label: string; cls: string } {
     };
   }
   return {
-    label: status === "missing_w9" ? "Held · W-9 needed" : "Held · Under review",
+    label: status === "missing_w9" ? `Held · ${form} needed` : "Held · Under review",
     cls: "cr-pill-held",
   };
 }
@@ -113,6 +112,7 @@ export default async function PortalPage() {
   const { db, user } = await session("/portal");
   const { data, error } = await db.rpc("cadence_portal");
   const profiles: Profile[] = data ?? [];
+  const forms = await Promise.all(profiles.map(profile => portalForm(profile, user.email)));
 
   return (
     <div className="cr [&_header_button]:min-h-11">
@@ -161,8 +161,8 @@ export default async function PortalPage() {
         )}
 
         <div className="space-y-6">
-          {profiles.map((profile) => {
-            const tax = taxPill(profile.tax);
+          {profiles.map((profile, index) => {
+            const form = forms[index];
             const { pendingTotal, paidTotal, heldTotal } = portalEarnings(profile.entries);
             const targetDays = Math.max(1, profile.target || 21);
             const streakBlocks = 21;
@@ -185,10 +185,8 @@ export default async function PortalPage() {
                         {profile.handle}
                       </span>
                       <span className="text-[13px] text-[var(--text-2)]">· {profile.agency}</span>
-                      <span
-                        className={tax.cls}
-                      >
-                        {tax.label}
+                      <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs">
+                        {form} {profile.tax === "verified" ? "verified" : "needed before payout"}
                       </span>
                     </div>
 
@@ -364,7 +362,7 @@ export default async function PortalPage() {
                   ) : (
                     <div className="space-y-3">
                       {profile.entries.map((entry) => {
-                        const ePill = entryStatusPill(entry.status);
+                        const ePill = entryStatusPill(entry.status, form);
                         const clipTitle = profile.clips.find((v) => v.id === entry.clip)?.title;
                         return (
                           <div

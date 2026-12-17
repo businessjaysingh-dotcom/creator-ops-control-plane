@@ -1,8 +1,9 @@
 import type { workspace } from "@/lib/session";
+import { payeeForms } from "@/lib/payee-forms";
 import { readPages } from "@/lib/read-pages";
 import { missingTargetColumns, type Creator, type Campaign } from "@/lib/roster";
 
-export function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof workspace>>, creatorId?: string) {
+export async function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof workspace>>, creatorId?: string) {
   const profiles = (targets: boolean) => Promise.all([
     readPages<Creator>((a, b) => {
       const table = db.from("creators");
@@ -20,7 +21,7 @@ export function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof workspac
       return query.eq("org_id", orgId).order("client_name").order("id").range(a, b);
     }),
   ]);
-  return profiles(true).catch(async error => {
+  const load = profiles(true).catch(async error => {
     if (!missingTargetColumns(error.cause)) throw error;
     const [creators, campaigns] = await profiles(false);
     return [
@@ -28,4 +29,6 @@ export function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof workspac
       campaigns.map(row => ({ ...row, weekly_clip_target: 0 })),
     ] as const;
   });
+  const [[creators, campaigns], forms] = await Promise.all([load, payeeForms({ db, orgId })]);
+  return [creators.map(c => ({ ...c, tax_form_type: forms.type(c) })), campaigns] as const;
 }

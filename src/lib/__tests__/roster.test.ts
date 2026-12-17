@@ -21,9 +21,16 @@ const campaign = {
   streak_bonus_cents: "0",
 };
 const id = "1129bffd-24fc-45df-9c66-41c6666cb35e";
+const payees = {
+  select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+  range: vi.fn(), upsert: vi.fn(),
+};
 const db = {
   from: vi.fn().mockReturnThis(),
-  upsert: vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ error: null, data: [] }) }),
+  upsert: vi.fn((rows: { handle: string }[], _options: unknown) => ({
+    select: async () => ({ error: null, data: rows.map((row, i) => ({ handle: row.handle, id: String(i) })) }),
+  })),
+  in: vi.fn((_: string, ids: string[]) => ({ select: async () => ({ data: ids.map(id => ({ id })) }) })),
   insert: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(),
   eq: vi.fn().mockReturnThis(),
@@ -33,7 +40,10 @@ const db = {
 beforeEach(() => {
   vi.clearAllMocks();
   workspace.mockResolvedValue({ db, user: { id: "owner" }, orgId: "agency" });
-  db.single.mockResolvedValue({ data: { id } });
+  db.from.mockImplementation(table => table === "legal_payees" ? payees : db);
+  db.single.mockResolvedValue({ data: { id, handle: "@alex", display_name: "Alex" } });
+  payees.range.mockResolvedValue({ data: [], count: 0 });
+  payees.upsert.mockResolvedValue({ error: null });
 });
 function save(fields: Record<string, string>) {
   const form = new FormData();
@@ -70,7 +80,7 @@ describe("authenticated agency record actions", () => {
     "restricts edits to the owner and organization and handles missing records",
     async (fields) => {
       expect((await save({ ...fields, id })).ok).toBe(true);
-      expect(db.eq.mock.calls).toEqual([
+      expect(db.eq.mock.calls.slice(-3)).toEqual([
         ["org_id", "agency"],
         ["owner_user_id", "owner"],
         ["id", id],
@@ -88,6 +98,7 @@ describe("authenticated agency record actions", () => {
     { ...campaign, owner_user_id: "other" },
     { ...creator, email: "bad" },
     { ...creator, w9_status: "unknown" },
+    { ...creator, tax_form_type: "none" },
     { ...campaign, base_rate_cents: "2.2" },
     { ...campaign, streak_bonus_cents: "-1" },
     { ...creator, id: "bad" },
@@ -135,12 +146,12 @@ describe("creator imports", () => {
 });
 
 it.each([["verified", "missing"], ["verified", "pending"], ["pending", "verified"], ["missing", "verified"]])("guards %s to %s by owner, org and current status", async (previous, next) => {
-  expect((await toggleW9({ id, previous, next })).ok).toBe(true);
+  expect((await toggleW9({ id, previous, next, previousForm: "w9", nextForm: "w9" })).ok).toBe(true);
   expect(db.update).toHaveBeenCalledWith({ w9_status: next });
-  expect(db.eq.mock.calls).toEqual([["org_id", "agency"], ["owner_user_id", "owner"], ["id", id], ["w9_status", previous]]);
+  expect(db.eq.mock.calls.slice(4, 8)).toEqual([["org_id", "agency"], ["owner_user_id", "owner"], ["id", id], ["w9_status", previous]]);
 });
 it.each([{ id: "bad" }, { next: "pending" }, { next: "missing" }, { org_id: "other" }])("refuses invalid W-9 input %o", async change => {
-  expect((await toggleW9({ id, previous: "missing", next: "verified", ...change })).ok).toBe(false);
+  expect((await toggleW9({ id, previous: "missing", next: "verified", previousForm: "w9", nextForm: "w9", ...change })).ok).toBe(false);
   expect(db.update).not.toHaveBeenCalled();
 });
 it("keeps unpaid and held balances distinct and ignores unrelated rows", () => {
@@ -190,9 +201,63 @@ describe("weekly clip targets", () => {
     expect((await save({ ...campaign, id, weekly_clip_target: "0" })).ok).toBe(true);
     expect(db.update.mock.calls[1][0]).not.toHaveProperty("weekly_clip_target");
     expect(db.update.mock.calls[1][0]).toHaveProperty("base_rate_cents", 123);
-    db.single.mockResolvedValueOnce({ error: { code } });
+    db.single.mockResolvedValueOnce({ data: { handle: "@alex" } }).mockResolvedValueOnce({ error: { code } });
     expect(await save({ ...creator, id, weekly_clip_target: "0" }))
       .toMatchObject({ ok: false, message: expect.stringContaining("aren’t available yet") });
     expect(db.update).toHaveBeenCalledTimes(3);
   });
+});
+
+it("persists the chosen form on the payee, keeping the creator gate on w9_status", async () => {
+  const result = await save({ ...creator, tax_form_type: "w8ben", w9_status: "verified" });
+  expect(result).toMatchObject({ ok: true, saved: { tax_form_type: "w8ben", w9_status: "verified" } });
+  expect(db.insert.mock.calls[0][0]).not.toHaveProperty("tax_form_type");
+  expect(payees.upsert).toHaveBeenCalledWith([expect.objectContaining({
+    id, org_id: "agency", primary_handle: "@alex", tax_form_type: "w8ben", tax_form_status: "verified",
+  })], { onConflict: "id" });
+  expect(db.update).toHaveBeenCalledWith({ w9_status: "verified" });
+});
+
+it("keeps a legacy payee and legal name across handle edits", async () => {
+  payees.range.mockResolvedValue({ count: 1, data: [
+    { id: "legacy", legal_name: "Original", primary_handle: "@alex", tax_form_type: "w8bene" },
+  ] });
+  expect((await save({ ...creator, id, handle: "new", tax_form_type: "w8bene" })).ok).toBe(true);
+  expect(payees.upsert.mock.calls[0][0][0]).toMatchObject({
+    id: "legacy", legal_name: "Original", primary_handle: "@new", tax_form_type: "w8bene",
+  });
+});
+
+it("keeps failed form writes out of verified payouts", async () => {
+  payees.upsert.mockResolvedValueOnce({ error: { code: "42501" } });
+  expect((await save({ ...creator, tax_form_type: "w8bene", w9_status: "verified" })).ok).toBe(false);
+  expect(db.insert.mock.calls[0][0].w9_status).toBe("missing");
+  expect(db.update).not.toHaveBeenCalled();
+});
+
+it("previews and imports optional form types including reordered headers", async () => {
+  expect(previewCreators(csv)[0].creator?.tax_form_type).toBe("w9");
+  expect(previewCreators(csv + ",")[0].creator?.tax_form_type).toBe("w9");
+  expect(previewCreators(csv + ",none")[0].errors).toHaveLength(1);
+  expect(previewCreators(csv + ",w8ben,extra")[0].errors).toHaveLength(1);
+  const source = "tax_form_type," + columns.join(",") + "\nW-8BEN-E," + csv;
+  expect((await importCreators(source))).toMatchObject({ ok: true, saved: [{ tax_form_type: "w8bene" }] });
+  expect(payees.upsert.mock.calls[0][0][0]).toMatchObject({ tax_form_type: "w8bene" });
+  expect(db.upsert.mock.calls[0][0][0]).not.toHaveProperty("tax_form_type");
+});
+
+it("refuses to verify a stale form after a different form was selected", async () => {
+  payees.range.mockResolvedValue({ count: 1, data: [{ id, primary_handle: "@alex", tax_form_type: "w8ben" }] });
+  expect((await toggleW9({ id, previousForm: "w9", nextForm: "w9", previous: "missing", next: "verified" })).ok).toBe(false);
+  expect(db.update).not.toHaveBeenCalled();
+  expect(payees.upsert).not.toHaveBeenCalled();
+});
+
+it("does not interrupt a verified creator when unrelated fields change", async () => {
+  db.single.mockResolvedValueOnce({ data: { handle: "@alex", w9_status: "verified" } });
+  payees.range.mockResolvedValue({ count: 1, data: [{ id, primary_handle: "@alex", tax_form_type: "w8ben" }] });
+  const result = await save({ ...creator, id, display_name: "Alex Lee", w9_status: "verified", tax_form_type: "w8ben" });
+  expect(result.ok).toBe(true);
+  expect(db.update).toHaveBeenCalledTimes(1);
+  expect(db.update.mock.calls[0][0].w9_status).toBe("verified");
 });

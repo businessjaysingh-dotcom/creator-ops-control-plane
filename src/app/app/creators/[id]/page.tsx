@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { z } from "zod";
 import { workspace } from "@/lib/session";
 import { readPages } from "@/lib/read-pages";
+import { taxFormName } from "@/lib/tax-forms";
 import { dollars, livePostUrl, rosterHref, rosterRows, type RosterQuery } from "@/lib/roster";
 import { statusLabels } from "@/lib/qa-queue";
 import { missingPosterColumn, type VideoSubmissionDbRow } from "@/lib/submissions-store";
@@ -95,8 +96,8 @@ export default async function CreatorDetail({ params, searchParams }: {
               <div>
                 <h3 className="font-medium">{batch?.period_label || "No batch"}</h3>
                 <p className="text-xs text-[var(--text-2)]">{types[entry.entry_type]}</p>
-                {held && <p className="mt-1 text-[var(--text-2)]">{entry.hold_reason ||
-                  (entry.status === "missing_w9" ? "W-9 verification needed" : "Views need review")}</p>}
+                {held && <p className="mt-1 text-[var(--text-2)]">{entry.status === "missing_w9"
+                  ? `${taxFormName(creator.tax_form_type)} verification needed` : entry.hold_reason || "Views need review"}</p>}
               </div>
               <span className="font-medium tabular-nums">{dollars(entry.amount_cents)}</span>
               <span className={held ? "cr-pill-held" : "cr-pill-ok"}>{statuses[entry.status]}</span>

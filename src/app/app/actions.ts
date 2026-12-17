@@ -1,4 +1,5 @@
 "use server";
+import { payeeForms } from "@/lib/payee-forms";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { session, workspace } from "@/lib/session";
@@ -103,10 +104,10 @@ export async function loadSampleData() {
   }
 
   // Reuse or create starter creators
-  let creatorRows: { id: string; handle: string }[] = [];
+  let creatorRows: { id: string; handle: string; w9_status: string }[] = [];
   const { data: existingCreators } = await db
     .from("creators")
-    .select("id,handle")
+    .select("id,handle,w9_status")
     .eq("org_id", orgId)
     .limit(10);
 
@@ -141,7 +142,7 @@ export async function loadSampleData() {
           streak_target: 21,
         },
       ])
-      .select("id,handle")
+      .select("id,handle,w9_status")
       .throwOnError();
     creatorRows = created;
   }
@@ -242,26 +243,27 @@ export async function loadSampleData() {
     .eq("org_id", orgId);
 
   if ((existingPosts.count ?? 0) === 0) {
-    const { data: payee } = await db
-      .from("legal_payees")
-      .insert({
+    const forms = await payeeForms({ db, orgId });
+    const existingPayee = forms.find(sofia);
+    const payeeId = existingPayee?.id ?? sofia.id;
+    if (!existingPayee) {
+      await db.from("legal_payees").insert({
+        id: payeeId,
         org_id: orgId,
         legal_name: "Sofia Alvarez LLC",
         primary_handle: sofia.handle,
-        tax_form_type: "w9",
-        tax_form_status: "verified",
+        tax_form_type: forms.type(sofia),
+        tax_form_status: sofia.w9_status,
         payout_rail: "dots",
         payout_last4: "4812",
-      })
-      .select("id")
-      .single()
-      .throwOnError();
+      }).throwOnError();
+    }
 
     const { data: account } = await db
       .from("social_accounts")
       .insert({
         org_id: orgId,
-        legal_payee_id: payee.id,
+        legal_payee_id: payeeId,
         platform: "tiktok",
         handle: `@sofia.macros.${orgId.slice(0, 4)}`,
         account_owner: "agency_farm",
@@ -280,7 +282,7 @@ export async function loadSampleData() {
           org_id: orgId,
           campaign_id: campaignId,
           social_account_id: account.id,
-          legal_payee_id: payee.id,
+          legal_payee_id: payeeId,
           r2_object_key: "sample/sofia_spark_01.mp4",
           video_sha256: `sample-spark-${orgId.slice(0, 8)}`,
           post_url: "https://www.tiktok.com/@sofia.macros",
@@ -292,7 +294,7 @@ export async function loadSampleData() {
           org_id: orgId,
           campaign_id: campaignId,
           social_account_id: account.id,
-          legal_payee_id: payee.id,
+          legal_payee_id: payeeId,
           r2_object_key: "sample/sofia_awaiting_post.mp4",
           video_sha256: `sample-watch-${orgId.slice(0, 8)}`,
           post_url: null,

@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import PortalPage from "@/app/portal/page";
 
-const rpc = vi.hoisted(() => vi.fn());
+const { rpc, admin } = vi.hoisted(() => ({ rpc: vi.fn(), admin: vi.fn() }));
+vi.mock("@/lib/supabase-admin", () => ({ getSupabaseAdmin: admin }));
 vi.mock("@/lib/session", () => ({
-  session: async () => ({ db: { rpc }, user: { id: "creator" } }),
+  session: async () => ({ db: { rpc }, user: { id: "creator", email: "creator@example.org" } }),
 }));
 vi.mock("@/components/WorkspaceHeader", () => ({
   default: () => null,
@@ -58,7 +59,21 @@ it("labels optional HTTPS links and distinguishes held earnings from ready ones"
   const html = renderToStaticMarkup(await PortalPage());
   expect(html).toContain("Optional link to your live post or analytics clip (https://)");
   expect(html).toContain('placeholder="https://..."');
-  expect(html).toContain('cr-pill-held">Held · W-9 needed');
+  expect(html).toContain('cr-pill-held">Held · Tax form needed');
   expect(html).toContain('cr-pill-held">Held · Under review');
   expect(html).toContain('cr-pill-ok">Ready');
+});
+
+it("names only the payee form for the confirmed portal creator and agency", async () => {
+  const db = {
+    from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    maybeSingle: async () => ({ data: { org_id: "agency" } }),
+    limit: async () => ({ data: [{ id: "creator", tax_form_type: "w8ben" }] }),
+  };
+  admin.mockReturnValueOnce(db);
+  const html = await renderClip("approved");
+  expect(html).toContain("W-8BEN verified");
+  expect(html).not.toContain("W-9");
+  expect(db.eq.mock.calls).toEqual([["id", "creator"], ["handle", "@example"], ["email", "creator@example.org"],
+    ["org_id", "agency"], ["primary_handle", "@example"]]);
 });

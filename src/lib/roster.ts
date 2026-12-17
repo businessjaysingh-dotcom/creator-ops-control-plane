@@ -1,3 +1,4 @@
+import { taxFormTypes } from "./tax-forms";
 import { z } from "zod";
 
 export const creatorFields = z.object({
@@ -6,6 +7,7 @@ export const creatorFields = z.object({
   display_name: z.string().trim().min(1, "Enter a display name.").max(120),
   email: z.string().trim().email("Enter a valid email.").max(254).toLowerCase(),
   payout_rail: z.enum(["wise", "dots", "paypal", "trolley"]),
+  tax_form_type: taxFormTypes.optional(),
   w9_status: z.enum(["missing", "pending", "verified"]),
 });
 
@@ -27,11 +29,13 @@ export function missingTargetColumns(error: unknown) {
 }
 export const w9Change = z.object({
   id: z.string().uuid(),
+  previousForm: taxFormTypes,
+  nextForm: taxFormTypes,
   previous: creatorFields.shape.w9_status,
   next: creatorFields.shape.w9_status,
-}).strict().refine(({ previous, next }) =>
-  // A verified W-9 can return to pending when the operator undoes verification.
-  previous === "verified" ? next !== "verified" : next === "verified"
+}).strict().refine(({ previous, next, previousForm, nextForm }) =>
+  previousForm !== nextForm ? (next === "missing" || previous === "missing") :
+    previous === "verified" ? next !== "verified" : next === "verified"
 );
 
 export function dollars(cents: number) {

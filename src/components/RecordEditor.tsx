@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import TaxFormSelect from "./TaxFormSelect";
+import { defaultTaxForm } from "@/lib/tax-forms";
 import { saveRecord } from "@/app/app/roster-actions";
 
 import { dollars, type Creator, type Campaign } from "@/lib/roster";
@@ -37,6 +39,8 @@ export default function RecordEditor(props: Props) {
   }
 
   const creator = props.kind === "creator" ? props.record : undefined;
+  const originalForm = creator?.tax_form_type ?? defaultTaxForm;
+  const [taxForm, setTaxForm] = useState(originalForm);
   const campaign = props.kind === "campaign" ? props.record : undefined;
   const item = props.kind === "creator" ? "creator" : "campaign";
   const isNew = !props.record;
@@ -131,14 +135,21 @@ export default function RecordEditor(props: Props) {
                   <span id="portal-hint" className="mt-1.5 block text-xs">Used for portal access and payouts.</span>
                 </label>
 
+                <label className="block text-xs font-semibold text-[var(--text)]">
+                  Tax form
+                  <span className="mt-1.5 block">
+                    <TaxFormSelect value={taxForm} onChange={setTaxForm} />
+                  </span>
+                </label>
                 <label className="block">
                   <span className="block text-[12px] font-semibold text-[var(--text)]">
-                    W-9 / tax status
+                    Verification status
                   </span>
                   <select
                     className="cr-input mt-1.5 block w-full"
                     name="w9_status"
-                    defaultValue={creator?.w9_status ?? "missing"}
+                    key={taxForm}
+                    defaultValue={taxForm === originalForm ? creator?.w9_status ?? "missing" : "missing"}
                   >
                     <option value="missing">Missing (blocks payout)</option>
                     <option value="pending">Pending review</option>

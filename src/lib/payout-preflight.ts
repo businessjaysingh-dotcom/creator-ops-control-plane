@@ -1,3 +1,4 @@
+import { taxFormName } from "./tax-forms";
 import type { WeeklyAuditSummary } from "./payout-engine";
 import { snapshot } from "./payout-close";
 import { dollars, rosterHref } from "./roster";
@@ -90,10 +91,11 @@ export function payoutPreflight(orgId: string, audit: Audit, batches: Batch[], l
   const creators = [...summary.creators].sort((a, b) => a.handle.localeCompare(b.handle, "en"));
   const tax = creators.filter(c => c.taxHeldCents > 0);
   if (tax.length) items.push({
-    title: "Missing W-9 verification", badge: "Held",
-    reason: `${tax.length} ${tax.length === 1 ? "creator needs" : "creators need"} a verified W-9 for CSV export (${tax.map(c => c.handle).join(", ")}).`,
+    title: "Missing tax form verification", badge: "Held",
+    reason: `${tax.length} ${tax.length === 1 ? "creator needs" : "creators need"} verification for CSV export: ${tax.map(c => `${c.handle} (${taxFormName(c.taxFormType)})`).join(", ")}.`,
     href: tax.length === 1 ? rosterHref({}, tax[0].creatorId) : rosterHref({ filter: "Held" }),
-    action: "Review W-9 in Roster",
+    action: tax.length > 1 ? "Review tax forms in Roster" :
+      tax[0].taxFormType === "none" ? "Review tax form" : `Review ${taxFormName(tax[0].taxFormType)}`,
   });
   const held = creators.filter(c => c.fraudHeldCents > 0);
   if (held.length) items.push({

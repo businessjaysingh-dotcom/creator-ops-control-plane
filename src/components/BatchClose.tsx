@@ -130,7 +130,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                           >
                             {l.status === "approved"
                               ? amountStatus
-                              : l.status.replaceAll("_", " ")}
+                              : l.status === "missing_w9" ? "Held · Tax form needed" : "Held · Under review"}
                           </strong>
                         </span>
                       </div>

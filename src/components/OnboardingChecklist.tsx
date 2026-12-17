@@ -38,7 +38,7 @@ export default function OnboardingChecklist({
     {
       num: 2,
       title: "Add a creator",
-      detail: "Save their handle, portal email, and W-9 status.",
+      detail: "Save their handle, portal email, and tax form status.",
       done: hasCreator,
       href: "/app?view=roster#creators",
       cta: hasCreator ? "Manage roster" : "Add creator",

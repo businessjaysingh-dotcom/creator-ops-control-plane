@@ -30,10 +30,10 @@ function render(rows = creators) {
 
 it("leads with the creator, labels balances and shows each W-9 state once per person", () => {
   const html = render();
-  expect(html).toMatch(/<thead.*Creator.*Pays via.*Clips this week.*Unpaid.*W-9.*Portal email.*<\/thead>/);
+  expect(html).toMatch(/<thead.*Creator.*Pays via.*Clips this week.*Unpaid.*Tax form.*Portal email.*<\/thead>/);
   expect(html.match(/scope="row"/g)).toHaveLength(3);
   expect(html.match(/class="roster-paperwork"/g)).toHaveLength(3);
-  expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*Mark missing.*Portal email saved.*kai@example.org.*Edit @kai0/);
+  expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*Mark W-9 missing.*Portal email saved.*kai@example.org.*Edit @kai0/);
   expect(html).toMatch(/@kai1.*Missing.*Verify W-9.*Email needed/);
   expect(html).toMatch(/@kai2.*Pending.*Verify W-9/);
   expect(html).toContain("This week starts Monday. Unpaid totals include held lines.");
@@ -65,11 +65,11 @@ it.each(["verified", "missing", "pending"] as const)("undo restores %s using the
   vi.stubGlobal("window", { confirm });
   const saved = vi.fn();
   const next = previous === "verified" ? "missing" : "verified";
-  const change = { id: "creator", handle: "@kai", previous, next } as const;
+  const change = { id: "creator", handle: "@kai", previous, next, previousForm: "w8ben", nextForm: "w8ben" } as const;
   vi.mocked(toggleW9).mockResolvedValue({ ok: true, message: "Updated" });
   const notice = await saveW9(change, false, saved);
   expect(confirm).not.toHaveBeenCalled();
-  expect(toggleW9).toHaveBeenCalledWith({ id: change.id, previous, next });
+  expect(toggleW9).toHaveBeenCalledWith({ id: change.id, previous, next, previousForm: "w8ben", nextForm: "w8ben" });
   expect(saved).toHaveBeenCalledOnce();
   expect(notice.expiresAt).toBe(Date.now() + 8000);
   const restore = vi.fn((reverse: typeof notice.undo) => saveW9(reverse!, true, saved));
@@ -80,7 +80,7 @@ it.each(["verified", "missing", "pending"] as const)("undo restores %s using the
   const click = undoButton(toast)!;
   click();
   const restored = await restore.mock.results[0].value;
-  expect(toggleW9).toHaveBeenLastCalledWith({ id: change.id, previous: next, next: previous });
+  expect(toggleW9).toHaveBeenLastCalledWith({ id: change.id, previous: next, next: previous, previousForm: "w8ben", nextForm: "w8ben" });
   expect(restored.text).toContain("Restored");
   expect(restored.undo).toBeUndefined();
   vi.advanceTimersByTime(1);
@@ -92,7 +92,7 @@ it.each(["verified", "missing", "pending"] as const)("undo restores %s using the
 it("does not update the row or offer Undo for a stale W-9 write", async () => {
   vi.mocked(toggleW9).mockResolvedValueOnce({ ok: false, message: "Refresh the roster." });
   const saved = vi.fn();
-  const notice = await saveW9({ id: "creator", handle: "@kai", previous: "missing", next: "verified" }, false, saved);
+  const notice = await saveW9({ id: "creator", handle: "@kai", previous: "missing", next: "verified", previousForm: "w9", nextForm: "w9" }, false, saved);
   expect(saved).not.toHaveBeenCalled();
   expect(notice.undo).toBeUndefined();
   expect(notice.text).toContain("Refresh");

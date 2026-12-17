@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import TaxFormSelect from "@/components/TaxFormSelect";
+import { defaultTaxForm, taxFormName, type TaxForm } from "@/lib/tax-forms";
 import type { Creator } from "@/lib/roster";
 import { toggleW9 } from "../roster-actions";
 
@@ -8,20 +10,22 @@ export const rails = { wise: "Wise", dots: "Dots", paypal: "PayPal", trolley: "T
 export const editClass = "roster-action shrink-0 min-w-11 rounded-lg text-sm font-medium";
 
 type TaxChange = Pick<Creator, "id" | "handle"> & {
+  previousForm: TaxForm;
+  nextForm: TaxForm;
   previous: Creator["w9_status"];
   next: Creator["w9_status"];
 };
 type Notice = { text: string; undo?: TaxChange; expiresAt?: number };
 
 export async function saveW9(change: TaxChange, restoring: boolean, onSaved: () => void): Promise<Notice> {
-  const { id, handle, previous, next } = change;
-  const result = await toggleW9({ id, previous, next });
+  const { id, handle, previous, next, previousForm, nextForm } = change;
+  const result = await toggleW9({ id, previous, next, previousForm, nextForm });
   if (!result.ok) return { text: handle + " · " + result.message };
   onSaved();
-  if (restoring) return { text: `Restored ${handle}’s W-9 status to ${next}.` };
+  if (restoring) return { text: `Restored ${handle}’s ${taxFormName(nextForm)} status to ${next}.` };
   return {
     text: handle + " · " + result.message,
-    undo: { id, handle, previous: next, next: previous },
+    undo: { id, handle, previous: next, next: previous, previousForm: nextForm, nextForm: previousForm },
     expiresAt: Date.now() + 8000,
   };
 }
@@ -46,7 +50,7 @@ export function RosterToast({ notice, dismiss, restore }: {
   );
 }
 
-export function useCreatorNotice(onTaxSaved: (id: string, next: Creator["w9_status"]) => void) {
+export function useCreatorNotice(onTaxSaved: (id: string, next: Creator["w9_status"], form: TaxForm) => void) {
   const [notice, setNotice] = useState<Notice | null>(null);
   useEffect(() => {
     if (!notice) return;
@@ -61,7 +65,7 @@ export function useCreatorNotice(onTaxSaved: (id: string, next: Creator["w9_stat
     setNotice(null);
     try {
       setNotice(await saveW9(change, restoring, () => {
-        onTaxSaved(change.id, change.next);
+        onTaxSaved(change.id, change.next, change.nextForm);
       }));
     } catch {
       setNotice({ text: "Could not confirm the change. Refresh the roster." });
@@ -78,17 +82,19 @@ export function TaxControl({ row, busy, changeTax }: {
 }) {
   const ready = row.w9_status === "verified";
   const status = ready ? "Verified" : row.w9_status === "pending" ? "Pending" : "Missing";
-  const action = ready ? "Mark missing" : "Verify W-9";
+  const form = row.tax_form_type ?? defaultTaxForm;
+  const name = taxFormName(form);
+  const action = ready ? `Mark ${name} missing` : `Verify ${name}`;
+  function save(next: Creator["w9_status"], nextForm = form) {
+    changeTax({ id: row.id, handle: row.handle, previous: row.w9_status, next, previousForm: form, nextForm });
+  }
   return (
     <>
-      <span className="roster-paperwork">
-        <span className="lg:sr-only">W-9 </span>{status}
-        <span className="sr-only">{ready ? ", ready" : ", held"}</span>
-      </span>
+      <TaxFormSelect label={`Tax form for ${row.handle}`} value={form} disabled={!!busy}
+        onChange={value => save("missing", value)} />
+      <span className="roster-paperwork">{status}<span className="sr-only">{ready ? ", ready" : ", held"}</span></span>
       <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
-        aria-label={ready ? "Mark missing W-9 for " + row.handle : "Verify W-9 for " + row.handle} onClick={() => changeTax({
-          id: row.id, handle: row.handle, previous: row.w9_status, next: ready ? "missing" : "verified",
-        })}>
+        aria-label={`${action} for ${row.handle}`} onClick={() => save(ready ? "missing" : "verified")}>
         {busy === row.id ? "Saving…" : action}
       </button>
     </>

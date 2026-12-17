@@ -888,3 +888,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Shared control-room styles now apply indigo keyboard focus, tabular numerals, white primary buttons and 140ms press feedback with reduced motion support. Hover requires a fine pointer. Paperwork uses neutral badges and the portal spells out held earnings.
 - All 319 Vitest tests, npm run build and npx tsc --noEmit passed. Local Playwright Chromium with fixture data checked ten screens at 390, 1024, 1280 and 1440 px. No horizontal page overflow or console errors. Verified focus, 44px controls, 16px mobile inputs, numerals, press timing, reduced motion and instant Daily QA J/K plus slash and F.
 - Fold and full-page screenshots remain local in screenshots-app/Stage2-polish/. No new packages or landing edits. Stage 2 stops here. Next step after deployment is hosted acceptance in an isolated test workspace, including a portal link save and readback. Do not reapply 012.
+
+## 2026-12-17 · S2-3 Creator tax forms
+
+- Roster, Creator Detail and RecordEditor support W-9, W-8BEN and W-8BEN-E. Changing the form resets verification, and quick changes support eight-second Undo. The optional CSV tax_form_type column defaults to w9 on blank or omitted values, including updates.
+- The existing legal_payees table stores form type. New payees use the creator ID. Legacy payees match by unique primary handle within the organization. The creator w9_status gate, SQL, RLS and payout math are unchanged. Saves span two tables, so new verification is withheld until the payee write succeeds. A partial failure prompts a roster refresh.
+- Portal form names use a server lookup limited to profiles returned by cadence_portal and matched by email, ID, handle and organization. It falls back to “Tax form” when the lookup is unavailable. There were no live database changes.
+- All 332 tests including isolated PostgreSQL, npm run build and npx tsc --noEmit passed. Playwright with local fixtures checked Roster, Creator Detail, editing, Undo, CSV preview and payouts at 390, 1024, 1280 and 1440 px with zero page overflow and console errors. Screenshots are in screenshots-app/S2-3/. No quoted w9 literals remain under src/app.
+- Next step after deployment is to check the portal label and tax form readback with a confirmed test creator in an isolated workspace.

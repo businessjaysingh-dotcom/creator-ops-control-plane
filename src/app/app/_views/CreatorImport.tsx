@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { columns, maxFileSize, previewCreators } from "@/lib/creator-csv";
+import { taxFormName } from "@/lib/tax-forms";
 import type { Creator } from "@/lib/roster";
 import { importCreators } from "../roster-actions";
 
@@ -41,10 +42,11 @@ export default function CreatorImport({ handles, onClose }: {
         </div>
       </div>
       <label className="block text-[var(--text-2)]">Paste up to 200 rows. The header is optional.
-        <code className="mt-1 block text-xs">{columns.join(", ")}</code>
+        <code className="mt-1 block text-xs">{columns.join(", ")}, tax_form_type</code>
+        <span className="mt-1 block text-xs">Optional tax_form_type accepts w9, w8ben or w8bene. A blank or omitted column defaults to W-9, including updates.</span>
         <textarea className="cr-input mt-3 block w-full font-mono" rows={3} disabled={busy || reading}
           value={csv} onChange={e => { setCsv(e.target.value); setNotice(""); }}
-          placeholder="@kai, Kai Lee, kai@example.com, wise, verified" />
+          placeholder="@kai, Kai Lee, kai@example.com, wise, verified, w8ben" />
       </label>
       {preview.length > 0 && <>
         <p className="font-medium" role="status">{preview.length - invalid - updates} new · {updates} {updates === 1 ? "update" : "updates"} · {invalid} invalid</p>
@@ -55,7 +57,7 @@ export default function CreatorImport({ handles, onClose }: {
               {creator ? <>
                 <span>{creator.handle} · {creator.display_name}</span>
                 <span>{creator.email}</span>
-                <span className="capitalize">{creator.payout_rail} · {creator.w9_status}</span>
+                <span className="capitalize">{creator.payout_rail} · {taxFormName(creator.tax_form_type)} · {creator.w9_status}</span>
                 <span>{handles.has(creator.handle) ? "Update" : "New"}</span>
               </> : <>
                 <span>{cells[0]?.slice(0, 80)}</span>
@@ -64,7 +66,7 @@ export default function CreatorImport({ handles, onClose }: {
             </div>
           ))}
         </div>
-        <p className="text-xs text-[var(--text-2)]">Matching handles replace names, portal and payout emails, payment rails and W-9 status. Check these details before importing.</p>
+        <p className="text-xs text-[var(--text-2)]">Matching handles replace names, portal and payout emails, payment rails, tax forms and verification status. Check these details before importing.</p>
         <button className="cr-btn" disabled={busy || reading || !!invalid} onClick={async () => {
           setBusy(true);
           try {

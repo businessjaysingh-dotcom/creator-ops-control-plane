@@ -11,8 +11,8 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
   const [profile, setProfile] = useState(creator);
   useEffect(() => setProfile(creator), [creator]);
   const [animate, setAnimate] = useState<boolean | null>(null);
-  const { toast, busy, changeTax, setNotice } = useCreatorNotice((_, next) => {
-    setProfile(row => ({ ...row, w9_status: next }));
+  const { toast, busy, changeTax, setNotice } = useCreatorNotice((_, next, form) => {
+    setProfile(row => ({ ...row, w9_status: next, tax_form_type: form }));
   });
   const [row] = withPacing([profile], campaigns);
   return (
@@ -34,7 +34,7 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
           {row.weeklyTarget ? <>{row.approved} / {row.weeklyTarget}<span className="sr-only"> approved</span></> : row.approved + " approved"}
         </dd></div>
         <div><dt>Portal email</dt><dd>{row.portal ? row.email : "Email needed"}</dd></div>
-        <div><dt className="sr-only lg:not-sr-only">W-9</dt>
+        <div><dt>Tax form</dt>
           <dd className="roster-tax"><TaxControl row={row} busy={busy} changeTax={changeTax} /></dd>
         </div>
       </dl>
