@@ -93,7 +93,7 @@ export default async function PostsView({
               </label>
               <label className="block min-w-0 grow">
                 <span className="block font-mono text-xs text-[var(--text-muted)]">
-                  Expires (UTC)
+                  Expires
                 </span>
                 <input
                   type="date"

@@ -870,3 +870,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Replaced the draft banner and placeholders with seven privacy sections and ten terms sections. Both pages include the confirmed operator, Ontario location, email and date. The policy describes the 30-day request window. The terms explain agency obligations and payment limits.
 - All 309 tests and the production build passed. Playwright checked the Contact links and zero horizontal overflow. Local Lighthouse scored 100 accessibility and 100 SEO on both pages at 390 and 1440 px. Reports and screenshots are in screenshots-app/Stage1-final/.
 - Next step is the final intake and workspace wording pass. No changes to the landing page.
+
+## 2026-12-16 · Stage 1 intake and workspace wording
+
+- Simplified the upload progress, result, keyword check and missing intake link messages. Client Margin, Friday Payout Close and Spark expiry use plain labels. Saved batch posting times now use the same local formatter as Connections. Reporting periods and calculations are unchanged.
+- All 311 tests, the production build and standalone TypeScript passed. Both requested source searches returned no matches. Playwright checked all requested pages at 390 and 1440 px with zero horizontal page overflow, including a local mock upload, progress and result. Desktop Daily QA J/K, slash and F passed. Screenshots and four Lighthouse reports are in screenshots-app/Stage1-final/. WebKit still logs the existing report-only CSP diagnostic.
+- Stage 1 cleanup stops here. Next verification is a hosted acceptance pass in an isolated test workspace after deployment. No live provider actions, migrations, new dependencies or landing edits.

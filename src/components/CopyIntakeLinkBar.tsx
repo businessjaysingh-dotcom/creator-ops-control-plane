@@ -37,10 +37,7 @@ export default function CopyIntakeLinkBar({
     return (
       <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[12px] text-[var(--text-2)]">
         <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-2)]" />
-        <span>
-          Signed creator intake links require <code className="font-mono">CADENCE_INTAKE_SECRET</code>{" "}
-          to be set by your deployment administrator.
-        </span>
+        <span>The intake link is not available right now. Ask your agency.</span>
       </div>
     );
   }

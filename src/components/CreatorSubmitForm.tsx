@@ -160,7 +160,7 @@ export default function CreatorSubmitForm({
       }
       setStage(
         receipt
-          ? "Step 3/3 · Verifying SHA-256 & saving…"
+          ? "Step 3/3 · Checking your file & saving…"
           : "Saving draft for review…",
       );
       setProgressPct(88);
@@ -276,7 +276,7 @@ export default function CreatorSubmitForm({
                 <strong>{created.submission.clipTitle}</strong>
               </div>
               <div>
-                <span className="text-[var(--text-2)]">Pre-QA Result: </span>
+                <span className="text-[var(--text-2)]">Result: </span>
                 <strong>
                   {created.submission.qaResult.passedCount}/
                   {created.submission.qaResult.totalChecks} Pass
@@ -609,8 +609,7 @@ export default function CreatorSubmitForm({
               </label>
 
               <div className="flex items-end text-[12px] text-[var(--text-2)]">
-                Pre-QA checks your spoken script below for restricted FTC / wellness claims before
-                posting.
+                Script keyword check reviews your notes below for restricted claims before the clip reaches your agency.
               </div>
 
               <label className="block sm:col-span-2">
@@ -652,7 +651,7 @@ export default function CreatorSubmitForm({
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
             <span className="text-[12px] text-[var(--text-2)]">
               {mode === "file"
-                ? "Keep this tab open until upload and SHA-256 verification finish."
+                ? "Keep this tab open until your upload finishes."
                 : "Make sure link sharing is enabled so your agency can open the clip."}
             </span>
             {mode === "file" && (

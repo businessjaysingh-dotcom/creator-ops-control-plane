@@ -86,7 +86,7 @@ export default async function ClientsView() {
               </div>
               <div>
                 <div className="font-mono text-xs text-[var(--text-muted)]">
-                  Linked ledger costs (since {start.toISOString().slice(0, 10)} UTC)
+                  Linked creator costs this month
                 </div>
                 <div className="mt-0.5 font-mono text-[16px] font-semibold tabular-nums text-[var(--text-2)]">
                   {money(cost)}

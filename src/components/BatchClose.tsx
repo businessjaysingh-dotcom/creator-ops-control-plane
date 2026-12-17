@@ -1,3 +1,4 @@
+import LocalTime from "./LocalTime";
 import MarkBatchPaid from "./MarkBatchPaid";
 import OperatorAction from "./OperatorAction";
 import { money } from "./WorkspaceHeader";
@@ -50,8 +51,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
           )}
           {b.approved_at && (
             <span className="text-[var(--text-2)]">
-              Posted{" "}
-              {new Date(b.approved_at).toISOString().slice(0, 16).replace("T", " ")} UTC
+              Posted <LocalTime iso={b.approved_at} />
             </span>
           )}
         </div>

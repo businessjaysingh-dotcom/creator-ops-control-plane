@@ -110,7 +110,7 @@ export default async function PayoutsView() {
           <div className="font-mono text-xs text-[var(--text-muted)]">Creators in batch</div>
           <div className="mt-1 font-mono text-[28px] tabular-nums">{summary.creatorCount}</div>
           <div className="mt-1.5 text-[12px] text-[var(--text-2)]">
-            {summary.periodLabel} (UTC). Live estimates can change. Saved batches below show payment status. No transfers are sent.
+            {summary.periodLabel}. Live estimates can change. Saved batches below show payment status. No transfers are sent.
           </div>
         </div>
       </div>
