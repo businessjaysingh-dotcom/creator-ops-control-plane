@@ -125,6 +125,8 @@ export default function LandingPage() {
         <nav aria-label="Product">
           <strong>Product</strong>
           <SectionLinks />
+          <Link href="/guides">Guides</Link>
+          <Link href="/changelog">Changelog</Link>
         </nav>
         <nav aria-label="Creators">
           <strong>Creators</strong>

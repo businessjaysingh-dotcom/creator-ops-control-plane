@@ -902,3 +902,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Built the public guide index and four static articles from the approved field-data draft. Shared editorial layout, section navigation, primary sources, related guides, signup link, canonical URLs, Open Graph and Article JSON-LD use plain TypeScript and TSX.
 - All 338 Vitest tests and the production build passed. The local production server returned 200 for the index and all four articles, and 404 for an unknown slug. Playwright matched article text with the draft, checked metadata and found zero horizontal overflow at 390 and 1440 px. The guide index and 1099-NEC article each scored 100 accessibility and 100 SEO in Lighthouse at both widths.
 - Next step is S3-2, the approved changelog, Product footer links and sitemap additions.
+
+## 2026-12-17 · S3-2 Changelog and public navigation
+
+- Published all 18 approved changelog entries under five date headings. Added Guides and Changelog to the Product footer and listed both pages and the four articles in the sitemap. All existing links and sitemap entries, including signup, remain in place.
+- All 340 Vitest tests, npm run build and npx tsc --noEmit passed. Playwright checked the local production routes, approved text, metadata, footer and sitemap. No horizontal overflow at 390, 768, 1024 or 1440 px.
+- At 390 and 1440 px, Lighthouse scored 100 for performance, accessibility, best practices and SEO on the homepage and 100 for accessibility and SEO on Guides, the 1099-NEC article and Changelog. Local screenshots and reports are in screenshots-landing/Stage3-content/.
+- Stage 3 ends here. After deployment, check the hosted footer links, guide URLs, changelog and sitemap.xml.
