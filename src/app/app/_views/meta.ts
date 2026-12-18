@@ -24,7 +24,7 @@ export const viewMeta = {
     group: "payouts" as const,
   },
   clients: {
-    title: "Client Margin",
+    title: "Clients",
     subtitle:
       "Compare monthly client retainers against linked creator ledger costs recorded this month.",
     group: "clients" as const,

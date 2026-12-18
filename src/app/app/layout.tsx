@@ -20,7 +20,7 @@ async function Sidebar() {
       .eq("org_id", orgId).eq("status", "failed"),
   ]);
   const clients = setup.campaigns ?? 0;
-  return <WorkspaceNav counts={{ qa, clients, roster: clients + (setup.creators ?? 0), connections: failed.count ?? 0 }} />;
+  return <WorkspaceNav counts={{ qa, clients, roster: setup.creators ?? 0, connections: failed.count ?? 0 }} />;
 }
 
 async function Setup() {
@@ -36,6 +36,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   const path = intakePath(orgId);
   return (
     <div className="cr">
+      <a href="#workspace" className="sr-only focus-visible:not-sr-only">Skip to workspace</a>
       <WorkspaceHeader name={org.name} mobileOnly />
       <div className="workspace-shell lg:flex">
         <aside className="min-w-0 border-b border-[var(--border)] bg-[var(--rail)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[236px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
@@ -47,7 +48,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             </div>
           </Link>
           <Suspense fallback={<WorkspaceNav counts={{}} />}><Sidebar /></Suspense>
-          <footer className="workspace-footer mt-auto hidden p-3 text-[13px] text-[var(--text-2)] lg:block">
+          <footer className="workspace-footer hidden px-3 pb-3 text-[13px] text-[var(--text-2)] lg:block">
             <Link href={path}><FileInput size={16} />Creator intake form</Link>
             <Link href="/portal"><ArrowUpRight size={16} />Creator portal</Link>
             <p className="mt-2 truncate border-t border-[var(--border)] px-2.5 pt-4 text-xs" title={user.email}>
@@ -58,7 +59,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             </form>
           </footer>
         </aside>
-        <main className="min-w-0 flex-1">
+        <main id="workspace" className="min-w-0 flex-1">
           <ViewHeader path={path} />
           <div className="cr-safe-x mx-auto max-w-[1120px] py-3 sm:p-6">
             <Suspense fallback={<div className="cr-card mb-4 h-14 motion-safe:animate-pulse" />}><Setup /></Suspense>

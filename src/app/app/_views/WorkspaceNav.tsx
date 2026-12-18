@@ -10,18 +10,20 @@ import { viewKey, viewMeta, type ViewKey } from "./meta";
 const sidebar = [
   ["qa", "Daily QA", PlayFrameIcon],
   ["roster", "Roster", Users],
-  ["payouts", "Friday Payout Close", LedgerIcon],
-  ["clients", "Client Margin", ChartBarIcon],
+  ["clients", "Clients", ChartBarIcon],
+  ["payouts", "Payouts", LedgerIcon],
   ["connections", "Connections", PlugIcon],
 ] as const;
-const sections = [
-  ["qa", "Daily QA", null], ["spark", "Spark Expiry Radar", null], ["watch", "Watchlist", null],
-] as const;
 
-export default function WorkspaceNav({ counts, tabs = false }: {
+export default function WorkspaceNav({ counts, tabs }: {
   counts: Partial<Record<ViewKey, number>>;
   tabs?: boolean;
 }) {
+  // Older queue and summary views still request the retired secondary tabs.
+  return tabs ? null : <SidebarLinks counts={counts} />;
+}
+
+function SidebarLinks({ counts }: { counts: Partial<Record<ViewKey, number>> }) {
   const router = useRouter();
   const query = useSearchParams();
   const detail = usePathname().startsWith("/app/creators/");
@@ -36,15 +38,14 @@ export default function WorkspaceNav({ counts, tabs = false }: {
     }
   }, [active]);
   return (
-    <nav ref={nav} aria-label={tabs ? "Daily QA" : "Workspace navigation"} aria-busy={pending}
-      className={tabs ? "workspace-tabs" : "workspace-nav"}>
-      {(tabs ? sections : sidebar).map(([key, label, Icon]) => {
+    <nav ref={nav} aria-label="Workspace navigation" aria-busy={pending} className="workspace-nav">
+      {sidebar.map(([key, label, Icon]) => {
         const href = "/app?view=" + key;
         const count = counts[key] ?? 0;
         return (
           <Link key={key} href={href} prefetch={null}
-            className="workspace-link"
-            aria-current={(tabs ? active : viewMeta[active].group) === key ? "page" : undefined}
+            className="workspace-link" data-view={key}
+            aria-current={viewMeta[active].group === key ? "page" : undefined}
             onNavigate={(event) => {
               event.preventDefault();
               startTransition(() => {
@@ -53,7 +54,7 @@ export default function WorkspaceNav({ counts, tabs = false }: {
               });
             }}>
             <span className="inline-flex items-center gap-2">
-              {Icon && <Icon className="size-4" />}{label}
+              <Icon className="size-4" aria-hidden />{label}
             </span>
             {count > 0 && <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-[var(--text-2)]">{count}{key === "connections" && " err"}</span>}
           </Link>

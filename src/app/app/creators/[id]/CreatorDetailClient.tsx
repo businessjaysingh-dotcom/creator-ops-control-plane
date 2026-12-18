@@ -16,7 +16,7 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
   });
   const [row] = withPacing([profile], campaigns);
   return (
-    <section className="cr-card p-4 sm:p-5" aria-labelledby="creator-name">
+    <section className="cr-card px-4 py-3 sm:px-5 sm:py-4" aria-labelledby="creator-name">
       {toast}
       <div className="flex flex-wrap items-center gap-3">
         <span className="roster-avatar" aria-hidden>
@@ -39,9 +39,9 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
         </div>
       </dl>
       <dl className="creator-balances">
-        <div><dt>Unpaid</dt><dd>{dollars(row.unpaid)}</dd></div>
-        <div><dt>Held</dt><dd>{dollars(row.held)}</dd></div>
-        <div><dt>Paid</dt><dd>{dollars(paid)}</dd></div>
+        <div><dt>Unpaid</dt><dd className={row.unpaid === 0 ? "text-[var(--text-muted)]" : undefined}>{dollars(row.unpaid)}</dd></div>
+        <div><dt>Held</dt><dd className={row.held === 0 ? "text-[var(--text-muted)]" : undefined}>{dollars(row.held)}</dd></div>
+        <div><dt>Paid</dt><dd className={paid === 0 ? "text-[var(--text-muted)]" : undefined}>{dollars(paid)}</dd></div>
       </dl>
       <p className="mt-2 text-xs text-[var(--text-muted)]">Unpaid includes held amounts.</p>
       {animate !== null && <RecordEditor kind="creator" animate={animate} campaigns={campaigns} record={row}

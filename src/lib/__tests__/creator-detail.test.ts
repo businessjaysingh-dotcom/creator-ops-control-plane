@@ -27,8 +27,9 @@ const tables: Record<string, object[]> = {
   campaigns: [{ id: "c", org_id: orgId, client_name: "Studio" }],
   video_submissions: [
     { ...scoped, id: "a", clip_title: "Unboxing", qa_status: "approved", campaign_id: "c",
-      submitted_at: now, reviewed_at: now, poster_url: "private", live_post_url: "https://example.org/post", analytics_proof_url: "https://ignored.example.org" },
+      submitted_at: now, duration_seconds: 76, reviewed_at: now, poster_url: "private", live_post_url: "https://example.org/post", analytics_proof_url: "https://ignored.example.org" },
     { ...scoped, id: "b", clip_title: "Packing", qa_status: "revision_requested",
+      submitted_at: now, duration_seconds: 30, qa_flags_json: { durationKnown: false },
       review_note: "Show the label", live_post_url: "http://unsafe.test" },
     { ...scoped, id: "c", clip_title: "Opener", qa_status: "pending_qa", live_post_url: null, analytics_proof_url: "https://example.org/proof" },
     { ...scoped, id: "d", clip_title: "Copy", qa_status: "rejected_duplicate", analytics_proof_url: "http://unsafe.test/proof" },
@@ -93,6 +94,9 @@ it("renders scoped history, notes, real balances and the creator controls", asyn
   expect(html).toMatch(/Unboxing.*Studio.*Approved.*Live post.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
   expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
   expect(html).toContain("/api/videos/a/poster");
+  expect(html).toContain(`dateTime="${now}"`);
+  expect(html).toMatch(/Unboxing.*1:16.*Packing/);
+  expect(html).not.toContain(">0:30<");
   expect(html).toContain('class="cr-pill-held">Pending');
   expect(html).toMatch(/<select[^>]+Tax form for @kai/);
   expect(html).toContain("/app?view=qa");

@@ -145,15 +145,15 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                   </td>
                   <td className="roster-unpaid">
                     <span className="roster-label">Unpaid</span>
-                    <span className="font-medium">{dollars(row.unpaid)}</span>
+                    <span className={row.unpaid === 0 ? "text-[var(--text-muted)]" : "font-medium"}>{dollars(row.unpaid)}</span>
                     {row.held > 0 && <p className="text-xs text-[var(--warning)]">{dollars(row.held)} held</p>}
                   </td>
                   <td className="roster-tax">
                     <TaxControl variant="roster" row={row} busy={busy} changeTax={changeTax} />
                   </td>
                   <td className="roster-portal">
-                    <span>{row.portal ? "Portal email saved" : "Email needed"}</span>
-                    <span className="block truncate" title={row.email}>{row.email}</span>
+                    {row.portal ? <span className="block truncate" title={row.email}>{row.email}</span>
+                      : <span className="text-[var(--text-muted)]">Email needed</span>}
                   </td>
                   <td className="roster-edit">
                     <button className={editClass} aria-label={"Edit " + row.handle}
@@ -165,10 +165,9 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
           </tbody>
         </table>
         {!visible.length && <p className="py-5 text-sm text-[var(--text-2)]">{creators.length ? "No creators match these filters." : "Add a creator or import a CSV to start your roster."}</p>}
-        <div className={muted + " space-y-1 py-4"}>
-          <p>Clips count toward targets when uploaded and approved in Cadence this week.</p>
-          <p>This week starts Monday. Unpaid totals include held lines.</p>
-        </div>
+        <p className="py-3 text-xs text-[var(--text-muted)]">
+          Targets count clips uploaded and approved since Monday. Unpaid totals include holds.
+        </p>
       </section>
       <section id="campaigns" className="mt-6 scroll-mt-32">
         <div className="flex flex-wrap items-center justify-between gap-2 py-3">

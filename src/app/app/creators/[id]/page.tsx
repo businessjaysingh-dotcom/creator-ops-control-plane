@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { z } from "zod";
+import LocalTime from "@/components/LocalTime";
 import { workspace } from "@/lib/session";
 import { readPages } from "@/lib/read-pages";
 import { taxFormName } from "@/lib/tax-forms";
@@ -14,9 +15,9 @@ import CreatorDetailClient from "./CreatorDetailClient";
 
 export const metadata = { title: "Creator details", robots: { index: false } };
 
-const fields = "id,creator_id,campaign_id,client_name,clip_title,qa_status,submitted_at,reviewed_at,review_note,live_post_url,analytics_proof_url";
+const fields = "id,creator_id,campaign_id,client_name,clip_title,qa_status,submitted_at,duration_seconds,qa_flags_json,reviewed_at,review_note,live_post_url,analytics_proof_url";
 type Clip = Pick<VideoSubmissionDbRow, "id" | "creator_id" | "campaign_id" | "client_name" | "clip_title" |
-  "qa_status" | "submitted_at" | "reviewed_at" | "review_note" | "analytics_proof_url" | "poster_url"> & { live_post_url: string | null };
+  "qa_status" | "submitted_at" | "duration_seconds" | "qa_flags_json" | "reviewed_at" | "review_note" | "analytics_proof_url" | "poster_url"> & { live_post_url: string | null };
 const types = { base_video: "Base pay", view_milestone: "View milestone", streak_bonus: "Streak bonus", adjustment: "Adjustment" };
 const statuses = { ready: "Ready", approved: "Approved", paid: "Paid", missing_w9: "Held", hold_for_audit: "Held" };
 type Period = { period_label: string };
@@ -24,6 +25,13 @@ type Entry = {
   id: string; creator_id: string; entry_type: keyof typeof types; amount_cents: number;
   status: keyof typeof statuses; hold_reason: string | null; payout_batches: Period | Period[] | null;
 };
+
+function clipDuration({ duration_seconds: seconds, qa_flags_json: flags }: Clip) {
+  // Legacy submissions defaulted to 30 seconds even when no duration was supplied.
+  if (flags && typeof flags === "object" && "durationKnown" in flags && flags.durationKnown === false) return null;
+  if (!Number.isFinite(seconds) || seconds < 1) return null;
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
 
 export default async function CreatorDetail({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<RosterQuery>;
@@ -67,12 +75,17 @@ export default async function CreatorDetail({ params, searchParams }: {
         {!clips.length && <p className="detail-empty">No clips submitted yet.</p>}
         <ul>{clips.map(clip => {
           const live = livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
+          const duration = clipDuration(clip);
           return (
             <li key={clip.id} className="creator-clip">
               <ClipThumbnail clip={{ poster: clip.poster_url ? "/api/videos/" + clip.id + "/poster" : null, durationLabel: "", external: null }} />
               <div>
                 <h3 className="font-semibold">{clip.clip_title}</h3>
-                <p className="text-xs text-[var(--text-2)]">{names.get(clip.campaign_id ?? "") || clip.client_name || "No campaign linked"}</p>
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--text-2)]">
+                  <span>{names.get(clip.campaign_id ?? "") || clip.client_name || "No campaign linked"}</span>
+                  <span><span className="sr-only">Uploaded </span><LocalTime iso={clip.submitted_at} /></span>
+                  {duration && <span className="tabular-nums"><span className="sr-only">Duration </span>{duration}</span>}
+                </p>
                 {clip.review_note && <p className="mt-1 whitespace-pre-wrap text-[var(--text-2)]">{clip.review_note}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-x-4">

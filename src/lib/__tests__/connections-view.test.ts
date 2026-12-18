@@ -5,14 +5,15 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import DeliveryLog from "@/app/app/_views/DeliveryLog";
 import ConnectionCard from "@/app/app/_views/ConnectionCard";
 import ConnectionsView from "@/app/app/_views/ConnectionsView";
-import { viewMeta } from "@/app/app/_views/meta";
+import WorkspaceNav from "@/app/app/_views/WorkspaceNav";
+import { viewKey, viewMeta } from "@/app/app/_views/meta";
 
 vi.mock("../session", () => ({ workspace: async () => ({ org: { name: "Agency" } }) }));
 vi.mock("../submissions-store", () => ({ fetchLiveWebhookDeliveries: async () => ({ logs: [] }) }));
 vi.mock("../org-connections", () => ({ orgConnections: async () => ({ summaries: [], available: false }) }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/_views/EmptyStateCard", () => ({ SampleLoader: () => null }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "/app", useSearchParams: () => new URLSearchParams() }));
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
 
@@ -75,4 +76,13 @@ it("exposes scoped connection actions and shows only a masked hint when connecte
   expect(card(true)).toMatch(/Connected.*•••• test.*>Test<.*>Update<.*>Disconnect</);
   expect(card(false)).toContain('aria-label="Connect Slack"');
   expect(card(false)).not.toMatch(/•••• test|>Test<|>Disconnect</);
+});
+
+it("keeps daily views in order, retains Connections and hides legacy QA tabs", () => {
+  const html = render(React.createElement(WorkspaceNav, { counts: { roster: 5, clients: 2 } }));
+  expect(html).toMatch(/Daily QA.*Roster.*>5<.*Clients.*>2<.*Payouts.*Connections/);
+  expect(html).not.toMatch(/Client Margin|Spark Expiry Radar|Watchlist/);
+  expect(viewMeta.clients.title).toBe("Clients");
+  expect(render(React.createElement(WorkspaceNav, { counts: {}, tabs: true }))).toBe("");
+  for (const key of ["spark", "watch"]) expect(viewMeta[viewKey(key)].group).toBe("qa");
 });

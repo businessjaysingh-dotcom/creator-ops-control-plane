@@ -85,7 +85,6 @@ export function TaxControl({ row, busy, changeTax, variant }: {
   const status = ready ? "Verified" : row.w9_status === "pending" ? "Pending" : "Missing";
   const form = row.tax_form_type ?? defaultTaxForm;
   const name = taxFormName(form);
-  const action = ready ? `Mark ${name} missing` : `Verify ${name}`;
   function save(next: Creator["w9_status"], nextForm = form) {
     changeTax({ id: row.id, handle: row.handle, previous: row.w9_status, next, previousForm: form, nextForm });
   }
@@ -96,10 +95,10 @@ export function TaxControl({ row, busy, changeTax, variant }: {
       <span className={ready ? "cr-pill-ok" : "cr-pill-held"}>
         {variant === "roster" && name + " · "}{status}<span className="sr-only">{ready ? ", ready" : ", held"}</span>
       </span>
-      <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
-        aria-label={`${action} for ${row.handle}`} onClick={() => save(ready ? "missing" : "verified")}>
-        {busy === row.id ? "Saving…" : ready ? "Mark missing" : "Verify"}
-      </button>
+      {!ready && <button className="cr-press" disabled={!!busy} aria-busy={busy === row.id}
+        aria-label={`Verify ${name} for ${row.handle}`} onClick={() => save("verified")}>
+        {busy === row.id ? "Saving…" : "Verify"}
+      </button>}
     </>
   );
 }

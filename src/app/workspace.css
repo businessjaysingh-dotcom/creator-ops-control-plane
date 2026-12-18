@@ -38,8 +38,10 @@
   .workspace-link:hover { color: var(--text); background: var(--surface-2); }
 }
 @media (min-width: 1024px) {
-  .workspace-nav { flex-direction: column; padding: 12px; gap: 2px; mask-image: none; flex-shrink: 0; }
+  .workspace-nav { flex: 1 0 auto; flex-direction: column; padding: 12px 12px 0; gap: 2px; mask-image: none; }
   .workspace-nav .workspace-link { border-radius: 8px; padding: 6px 10px; }
+  .workspace-link[data-view="connections"] { margin-top: auto; font-weight: 400; }
+  .workspace-link[data-view="connections"] > span:first-child { gap: 10px; }
   .workspace-nav svg { flex-shrink: 0; color: var(--text-muted); }
   .workspace-footer :is(a, button) { display: flex; align-items: center; gap: 10px; padding-inline: 10px; }
   @media (hover: hover) and (pointer: fine) {
@@ -57,14 +59,6 @@
   background-position: right 16px center, right 11px center;
   background-repeat: no-repeat;
   background-size: 5px 5px;
-}
-.workspace-tabs {
-  display: flex;
-  overflow-x: auto;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
 }
 .workspace-link[aria-current="page"] {
   color: var(--focus);
@@ -94,10 +88,7 @@
   justify-content: space-between;
   flex-wrap: wrap-reverse;
 }
-.qa-tools, .qa-tools .workspace-tabs, .qa-filters { background: var(--bg); }
-.qa-tools .workspace-tabs { border: 0; padding: 0; }
-.qa-tools .workspace-link { padding-inline: 8px; }
-.qa-tools .workspace-link[aria-current] { display: none; }
+.qa-tools, .qa-filters { background: var(--bg); }
 .qa-filters {
   overflow-x: auto;
   gap: 16px;
@@ -298,27 +289,7 @@
 
 /* Roster */
 .roster { --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
-.roster-tools, .roster-integrations, .roster-integrations > span {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.roster-tools {
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-.roster-integrations {
-  gap: 8px 16px;
-  color: var(--text-2);
-  font-size: 12px;
-}
-.roster-integrations > span { gap: 5px; }
-.roster-integrations svg { width: 17px; height: 17px; }
-.roster-integrations [data-connected="true"] svg { color: var(--text); }
-.roster-tools .cr-btn-secondary { border-color: var(--border); font-size: 13px; }
-.roster-tools .cr-btn-secondary, .roster-toolbar button { white-space: nowrap; }
+.roster-toolbar button { white-space: nowrap; }
 .roster-toolbar {
   display: grid;
   align-items: center;
@@ -410,7 +381,7 @@
   font-weight: 600;
 }
 .roster-week, .roster-portal { color: var(--text-2); font-size: 12px; line-height: 20px; }
-.roster-week p:first-of-type, .roster-portal span:first-child { color: var(--text); }
+.roster-week p:first-of-type { color: var(--text); }
 .roster-unpaid { font-size: 14px; }
 .roster-label { display: none; }
 .roster-tax { display: flex; flex-direction: column; align-items: flex-start; }
@@ -439,7 +410,7 @@
 .roster-action { color: var(--text-2); }
 .roster-tax button:disabled { color: var(--text-muted); cursor: wait; }
 @media (hover: hover) and (pointer: fine) {
-  .roster-integrations:hover, .roster-tax button:hover:not(:disabled) { color: white; }
+  .roster-tax button:hover:not(:disabled) { color: white; }
   .roster-tax button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
   .roster-action:hover { background: var(--surface-2); color: white; }
   .roster-list tbody tr:hover { background: var(--surface); }
@@ -450,8 +421,8 @@
   .roster-list tr > :nth-child(5) { margin-left: 10px; }
 }
 @media (min-width: 1280px) {
-  .roster-list tr { grid-template-columns: minmax(0, 1.55fr) .58fr .94fr .82fr 250px minmax(0, 1.45fr) 44px; }
-  .roster-list .roster-tax button { margin-left: auto; width: 90px; }
+  .roster-list tr { grid-template-columns: minmax(0, 1.55fr) .58fr .94fr .82fr 222px minmax(0, 1.45fr) 44px; }
+  .roster-list .roster-tax button { margin-left: auto; width: 52px; }
 }
 @media (max-width: 1023px), (min-width: 1280px) {
   .roster-list .roster-tax { flex-direction: row; align-items: center; gap: 12px; }
@@ -476,9 +447,6 @@
   .roster-unpaid { text-align: right; }
 }
 @media (max-width: 767px) {
-  .roster-integrations { gap: 8px 12px; }
-  .roster-integrations > span:first-child { width: 100%; }
-  .roster-tools { gap: 12px; }
   .roster-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .roster-toolbar .cr-input { width: 100%; }
   .roster-filter svg { display: none; }
@@ -511,13 +479,15 @@
 }
 .creator-detail { overflow-wrap: anywhere; padding-bottom: 24px; }
 .creator-detail .roster-avatar { width: 44px; height: 44px; font-size: 14px; }
-.creator-fields, .creator-balances { display: grid; gap: 16px; margin-top: 20px; }
-.creator-fields { grid-template-columns: 1fr 1fr 2fr minmax(140px, 1.6fr); }
+.creator-fields, .creator-balances { display: grid; gap: 16px; margin-top: 12px; }
+.creator-fields { grid-template-columns: 1fr 1.2fr 2fr minmax(260px, 2fr); }
 .creator-detail dt { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
-.creator-detail .roster-tax { gap: 6px; }
+.creator-detail .roster-tax { flex-flow: row wrap; align-items: center; gap: 4px 8px; }
+.creator-detail .roster-tax select { width: auto; }
+.creator-fields dd { display: flex; align-items: center; min-height: 44px; }
 .creator-detail .roster-tax button { width: auto; margin: 0; min-height: 44px; }
-.creator-balances { border-top: 1px solid var(--border); padding-top: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.creator-balances dd { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.creator-balances { border-top: 1px solid var(--border); padding-top: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.creator-balances dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .creator-clip, .creator-entry, .detail-empty { border-top: 1px solid var(--border); padding-block: 14px; }
 .detail-empty { color: var(--text-2); }
 .creator-clip, .creator-entry { display: grid; align-items: center; gap: 12px; }
@@ -530,7 +500,8 @@
   .creator-fields { grid-template-columns: 1fr 1fr; }
   .creator-fields > div { min-width: 0; }
   .creator-balances { gap: 8px; }
-  .creator-balances dd { font-size: 16px; }
+  .creator-fields dd { min-height: 0; }
+  .creator-fields > div:nth-child(n+3) { grid-column: 1 / -1; }
   .creator-clip { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; }
   .creator-clip .qa-thumbnail { grid-row: span 2; align-self: start; }
   .creator-entry { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }

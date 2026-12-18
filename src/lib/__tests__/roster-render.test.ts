@@ -34,10 +34,12 @@ it("leads with the creator, labels balances and shows each W-9 state once per pe
   expect(html.match(/scope="row"/g)).toHaveLength(3);
   expect(html.match(/class="cr-pill-(ok|held)">W-9 · /g)).toHaveLength(3);
   expect(html).not.toMatch(/<tbody>.*<select/);
-  expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*Mark W-9 missing.*Portal email saved.*kai@example.org.*Edit @kai0/);
+  expect(html).toMatch(/@kai0.*Wise.*1 approved.*\$12\.00 held.*Verified.*kai@example.org.*Edit @kai0/);
   expect(html).toMatch(/@kai1.*Missing.*Verify W-9.*Email needed/);
   expect(html).toMatch(/@kai2.*Pending.*Verify W-9/);
-  expect(html).toContain("This week starts Monday. Unpaid totals include held lines.");
+  expect(html).not.toMatch(/Mark W-9 missing|Portal email saved/);
+  expect(html).toContain("Targets count clips uploaded and approved since Monday. Unpaid totals include holds.");
+  expect(html.match(/text-\[var\(--text-muted\)\]">\$0\.00/g)).toHaveLength(2);
   expect(html).not.toMatch(/Unpaid USD|Monday UTC|Email set|>Rail</);
 });
 
@@ -104,6 +106,6 @@ it("combines each tax form and status into a single semantic pill", () => {
   expect(html).toContain('class="cr-pill-ok">W-9 · Verified');
   expect(html).toContain('class="cr-pill-held">W-8BEN · Missing');
   expect(html).toContain('class="cr-pill-held">W-8BEN-E · Pending');
-  expect(html).toContain(">Mark missing</button>");
-  expect(html).toContain(">Verify</button>");
+  expect(html).not.toContain(">Mark missing</button>");
+  expect(html.match(/>Verify<\/button>/g)).toHaveLength(2);
 });
