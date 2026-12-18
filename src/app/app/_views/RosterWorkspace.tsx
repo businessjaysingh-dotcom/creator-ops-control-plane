@@ -10,8 +10,44 @@ import CreatorImport from "./CreatorImport";
 
 type Editor = { kind: "creator"; record?: RosterRow } | { kind: "campaign"; record?: Campaign };
 const muted = "text-xs text-[var(--text-2)]";
-export default function RosterWorkspace({ creators: initialCreators, campaigns: initialCampaigns, initial }: {
-  initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
+export function creatorSubmitPath(path: string, creator: Creator, campaigns: Campaign[]) {
+  const url = new URL(path, "https://cadence.invalid");
+  if (url.pathname !== "/submit") return null;
+  url.searchParams.set("creator", creator.handle);
+  const campaign = campaigns.find(c => c.id === creator.default_campaign_id);
+  if (campaign) url.searchParams.set("campaign", campaign.client_name);
+  return url.pathname + url.search;
+}
+
+export function CopySubmitLink({ path, creator, campaigns }: {
+  path?: string; creator: Creator; campaigns: Campaign[];
+}) {
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    if (!feedback) return;
+    const timeout = setTimeout(() => setFeedback(""), 2200);
+    return () => clearTimeout(timeout);
+  }, [feedback]);
+  if (!path) return null;
+  const href = creatorSubmitPath(path, creator, campaigns);
+  if (!href) return <span className="text-xs text-[var(--text-muted)]">Link unavailable</span>;
+  return (
+    <button type="button" className="roster-action cr-press shrink-0 rounded-lg px-1 text-xs font-medium"
+      aria-live="polite" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.origin + href);
+          setFeedback("Link copied");
+        } catch {
+          setFeedback("Copy failed");
+        }
+      }}>
+      {feedback || "Copy submit link"}<span className="sr-only"> for {creator.handle}</span>
+    </button>
+  );
+}
+
+export default function RosterWorkspace({ submitPath, creators: initialCreators, campaigns: initialCampaigns, initial }: {
+  submitPath?: string; initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
   const [query, setQuery] = useState(initial?.q ?? "");
   const [filter, setFilter] = useState<RosterFilter>(initial?.filter ?? "All");
   const [editor, setEditor] = useState<(Editor & { animate: boolean }) | null>(null);
@@ -152,8 +188,11 @@ export default function RosterWorkspace({ creators: initialCreators, campaigns: 
                     <TaxControl variant="roster" row={row} busy={busy} changeTax={changeTax} />
                   </td>
                   <td className="roster-portal">
-                    {row.portal ? <span className="block truncate" title={row.email}>{row.email}</span>
-                      : <span className="text-[var(--text-muted)]">Email needed</span>}
+                    <div className="flex flex-wrap items-center justify-between gap-x-1">
+                      {row.portal ? <span className="min-w-0 truncate" title={row.email}>{row.email}</span>
+                        : <span className="text-[var(--text-muted)]">Email needed</span>}
+                      <CopySubmitLink path={submitPath} creator={row} campaigns={campaigns} />
+                    </div>
                   </td>
                   <td className="roster-edit">
                     <button className={editClass} aria-label={"Edit " + row.handle}

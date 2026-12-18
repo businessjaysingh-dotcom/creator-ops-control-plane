@@ -1,6 +1,6 @@
 "use client";
 
-import type { WebhookDeliveryLogItem } from "@/lib/submissions-store";
+import { syncPendingCount } from "./WorkspaceNav";
 import { ClipThumbnail } from "./ClipThumbnail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,12 +24,8 @@ function providerName(provider: string) {
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
-export function reviewDelivery(logs: Pick<WebhookDeliveryLogItem, "provider" | "status">[] = []) {
-  const providers = (status: "delivered" | "failed") => logs.filter(log => log.status === status)
-    .map(log => providerName(log.provider)).join(", ");
-  const sent = providers("delivered");
-  const failed = providers("failed");
-  return { suffix: sent ? " · Sent to " + sent : "", warning: failed ? "Delivery failed for " + failed + "." : "" };
+export function reviewDelivery(syncPending: boolean) {
+  return syncPending ? " · Syncs after 8s" : "";
 }
 
 export default function ReviewWorkspace({ connected, initial, initialStatus, now, creators, campaigns }: AssignmentOptions & {
@@ -147,13 +143,12 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
         focusPane();
         return;
       }
-      const delivery = reviewDelivery(result.newWebhookLogs);
-      const warning = [result.deliveryWarning, result.dbError, delivery.warning].filter(Boolean).join(" ");
+      syncPendingCount(result.pendingCount);
       const status = decisions[action];
       const previous = result.previous ?? active;
       setNotice({
-        text: active.creatorHandle + " · " + statusLabels[status] + delivery.suffix,
-        warning: warning || undefined,
+        text: active.creatorHandle + " · " + statusLabels[status] + reviewDelivery(result.syncPending),
+        warning: result.deliveryWarning,
         expiresAt: Date.now() + 8000,
         undo: {
           clipId: active.id, expectedStatus: status, expectedReviewedAt: result.reviewedAt,
@@ -211,11 +206,13 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
       }
       setClips(rows => rows.map(row => row.id === clip.id ?
         { ...row, qaStatus: change.restoreStatus, reviewNote: change.restoreNote } : row));
+      syncPendingCount(result.pendingCount);
       setQuery("");
       setFilter(change.restoreStatus);
       pick(clip.id);
       setNotice({
-        text: clip.creatorHandle + (undo ? " · Review undone." : " · Reopened for review."),
+        text: clip.creatorHandle + (undo ? " · Review undone." : " · Reopened for review.") +
+          (result.alreadyDelivered ? " Earlier notification was already sent." : ""),
         expiresAt: Date.now() + 4000,
       });
       if (desktop) requestAnimationFrame(() => list.current?.querySelector('[aria-current="true"]')

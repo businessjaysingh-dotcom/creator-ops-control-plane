@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CopySubmitLink } from "../../_views/RosterWorkspace";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, withPacing, type Campaign, type RosterRow } from "@/lib/roster";
 import { rails, TaxControl, useCreatorNotice } from "../../_views/CreatorControls";
 
-export default function CreatorDetailClient({ creator, campaigns, paid }: {
-  creator: RosterRow; campaigns: Campaign[]; paid: number;
+export default function CreatorDetailClient({ creator, campaigns, paid, submitPath }: {
+  submitPath?: string; creator: RosterRow; campaigns: Campaign[]; paid: number;
 }) {
   const [profile, setProfile] = useState(creator);
   useEffect(() => setProfile(creator), [creator]);
@@ -22,10 +23,11 @@ export default function CreatorDetailClient({ creator, campaigns, paid }: {
         <span className="roster-avatar" aria-hidden>
           {row.display_name.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase()}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:basis-2/3">
           <h1 id="creator-name" className="text-lg font-semibold tracking-tight">{row.handle}</h1>
           <p className="text-[var(--text-2)]">{row.display_name}</p>
         </div>
+        <CopySubmitLink path={submitPath} creator={row} campaigns={campaigns} />
         <button className="cr-btn text-sm" disabled={!!busy} onClick={event => setAnimate(event.detail > 0)}>Edit creator</button>
       </div>
       <dl className="creator-fields">

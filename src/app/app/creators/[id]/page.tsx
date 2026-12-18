@@ -1,3 +1,4 @@
+import { intakePath } from "@/lib/intake";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
@@ -66,7 +67,7 @@ export default async function CreatorDetail({ params, searchParams }: {
   return (
     <div className="roster creator-detail text-sm">
       <Link className="detail-link mb-2" href={rosterHref(await searchParams)}><ArrowLeft size={16} aria-hidden />Back to Roster</Link>
-      <CreatorDetailClient creator={row} campaigns={campaigns} paid={paid} />
+      <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid} />
       <section aria-labelledby="clips" className="mt-6">
         <div className="flex items-center justify-between">
           <h2 id="clips" className="text-lg font-semibold">Clips</h2>

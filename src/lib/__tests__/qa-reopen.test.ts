@@ -7,6 +7,7 @@ import { batchLockMessage } from "../qa-queue";
 import { batchedSubmissionIds } from "../submissions-store";
 
 const { workspace } = vi.hoisted(() => ({ workspace: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../session", () => ({ workspace }));
 vi.mock("@/app/app/actions", () => ({ assignClip: vi.fn() }));
 
@@ -18,7 +19,7 @@ const empty = { data: [], count: 0, error: null };
 const db = {
   from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
   order: vi.fn().mockReturnThis(), contains: vi.fn().mockReturnThis(), range: vi.fn(),
-  maybeSingle: vi.fn(), update: vi.fn().mockReturnThis(),
+  count: 2, gte: vi.fn().mockReturnValue({ count: 0 }), maybeSingle: vi.fn(), update: vi.fn().mockReturnThis(),
 };
 const reopen = (fields = {}) => POST(new Request("https://example.org/api/qa/reopen", {
   method: "POST", body: JSON.stringify({ clipId: id, expectedStatus: "approved", ...fields }),
@@ -40,14 +41,14 @@ it("restores a prior review and its exact note without contacting delivery servi
   expect(res.status).toBe(200);
   expect(db.update).toHaveBeenCalledWith({ qa_status: "revision_requested", review_note: restoreNote });
   expect(db.eq.mock.calls).toContainEqual(["reviewed_at", reviewed_at]);
-  expect(db.from.mock.calls.flat()).toEqual(["video_submissions", "payout_batches", "ledger_entries", "video_submissions"]);
+  expect(db.from.mock.calls.flat()).toEqual(["video_submissions", "payout_batches", "ledger_entries", "video_submissions", "video_submissions", "webhook_deliveries"]);
 });
 it("manually reopens to Needs review with a guarded update and clears review time", async () => {
   const res = await reopen();
   expect(res.status).toBe(200);
-  expect(await res.json()).toMatchObject({ clipId: id, qaStatus: "pending_qa", reviewNote: null });
+  expect(await res.json()).toMatchObject({ clipId: id, qaStatus: "pending_qa", reviewNote: null, pendingCount: 2, alreadyDelivered: false });
   expect(db.update).toHaveBeenCalledWith({ qa_status: "pending_qa", review_note: null, reviewed_at: null });
-  expect(db.eq.mock.calls.slice(-4)).toEqual([["org_id", orgId], ["id", id],
+  expect(db.eq.mock.calls.slice(-8, -4)).toEqual([["org_id", orgId], ["id", id],
     ["qa_status", "approved"], ["reviewed_at", reviewed_at]]);
 });
 it.each(["approved", "paid", "missing_w9", "hold_for_audit"])("locks any %s ledger line", async status => {
@@ -109,4 +110,11 @@ it.each(["approved", "revision_requested", "rejected_duplicate"] as const)("offe
   expect(render(true)).not.toContain("Syncs to");
   expect(render(true)).toContain("Included in a payout batch");
   expect(render(true)).not.toMatch(/Reopen for review|>Approve<|>Reject duplicate<|>Request fix</);
+});
+
+it("reports earlier deliveries for the current agency and review version", async () => {
+  db.gte.mockReturnValueOnce({ count: 1 });
+  expect(await (await reopen()).json()).toMatchObject({ alreadyDelivered: true, pendingCount: 2 });
+  expect(db.eq.mock.calls.slice(-2)).toEqual([["org_id", orgId], ["submission_id", id]]);
+  expect(db.gte).toHaveBeenCalledWith("created_at", reviewed_at);
 });

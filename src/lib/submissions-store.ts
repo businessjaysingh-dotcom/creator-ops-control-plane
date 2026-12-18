@@ -182,6 +182,31 @@ export interface CreateSubmissionInput {
   transcriptSnippet: string;
 }
 
+type ScopedDb = Pick<Awaited<ReturnType<typeof workspace>>, "db" | "orgId">;
+
+export async function pendingCount({ db, orgId }: ScopedDb) {
+  const { count, error } = await db.from("video_submissions").select("id", { count: "exact", head: true })
+    .eq("org_id", orgId).eq("qa_status", "pending_qa");
+  return error ? null : count;
+}
+
+async function intakeLinks({ db, orgId }: ScopedDb, handle: string, client: string) {
+  // Compare literal names. Handles and client names may contain wildcard characters.
+  const [creators, campaigns] = await Promise.all([
+    readPages((a, b) => db.from("creators").select("id,handle,default_campaign_id", { count: "exact" })
+      .eq("org_id", orgId).order("id").range(a, b)),
+    readPages((a, b) => db.from("campaigns").select("id,client_name", { count: "exact" })
+      .eq("org_id", orgId).order("id").range(a, b)),
+  ]);
+  const normalize = (value: string) => value.trim().replace(/^@/, "").toLowerCase();
+  const matches = creators.filter(c => normalize(c.handle) === normalize(handle));
+  const creator = matches.length === 1 ? matches[0] : null;
+  const named = campaigns.filter(c => c.client_name.trim().toLowerCase() === client.trim().toLowerCase());
+  const campaign = named.length ? (named.length === 1 ? named[0] : null)
+    : campaigns.find(c => c.id === creator?.default_campaign_id);
+  return { creator_id: creator?.id ?? null, campaign_id: campaign?.id ?? null };
+}
+
 export async function insertLiveSubmission(
   input: CreateSubmissionInput,
 ): Promise<{
@@ -199,7 +224,7 @@ export async function insertLiveSubmission(
   const videoUrl = upload?.url ?? input.videoUrl?.trim();
   if (!videoUrl) return { ok: false, error: "Choose a video or enter a link." };
 
-  const normalizedHandle = input.creatorHandle.startsWith("@")
+  const normalizedHandle = input.creatorHandle.trim().startsWith("@")
     ? input.creatorHandle.trim()
     : `@${input.creatorHandle.trim()}`;
   const normalizedSocial = input.socialHandle.trim()
@@ -244,7 +269,10 @@ export async function insertLiveSubmission(
         .digest("hex")
         .slice(0, 24);
 
+  const links = await intakeLinks({ db: supabase, orgId: org.id }, normalizedHandle, input.clientName)
+    .catch(() => ({ creator_id: null, campaign_id: null }));
   const record = {
+    ...links,
     org_id: org.id,
     owner_user_id: org.owner_user_id,
     creator_handle: normalizedHandle,
@@ -420,8 +448,8 @@ export async function insertWebhookDeliveryLog(params: {
   responseBody?: string;
   attempt?: number;
   retriedFromId?: string | null;
-}): Promise<WebhookDeliveryLogItem> {
-  const { db: supabase, orgId } = await workspace();
+}, context?: ScopedDb): Promise<WebhookDeliveryLogItem> {
+  const { db: supabase, orgId } = context ?? await workspace();
   const { data, error } = await supabase
     .from("webhook_deliveries")
     .insert({

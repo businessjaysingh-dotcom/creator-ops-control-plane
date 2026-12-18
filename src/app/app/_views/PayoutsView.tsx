@@ -99,7 +99,11 @@ export default async function PayoutsView() {
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--warning)]" />Held for review
           </dt>
           <dd className="cr-money text-2xl"><Money cents={totalHeld} /></dd>
-          <dd className="mt-1 text-xs text-[var(--text-2)]">Creators with holds stay out of CSV exports.</dd>
+          <dd className="mt-1 text-xs text-[var(--text-2)]">
+            {totalHeld === 0 && data.some(batch => batch.held_cents > 0)
+              ? <a href="#saved-batches" className="underline underline-offset-4 pointer-fine:hover:no-underline">Saved batches below still have holds.</a>
+              : "Creators with holds stay out of CSV exports."}
+          </dd>
         </div>
         <div className="min-w-0 px-4 py-3">
           <dt className="text-[13px] font-medium text-[var(--text-2)]">Creators in batch</dt>
@@ -173,7 +177,7 @@ export default async function PayoutsView() {
       </div>
 
       {/* Saved batches */}
-      <div className="cr-card overflow-hidden bg-[var(--surface)]">
+      <div id="saved-batches" className="cr-card overflow-hidden bg-[var(--surface)]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3">
           <h2 className="text-sm font-semibold">Saved payout batches</h2>
           <p className="text-xs text-[var(--text-2)]">No transfers are sent automatically.</p>

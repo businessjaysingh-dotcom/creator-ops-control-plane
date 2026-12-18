@@ -1,18 +1,21 @@
 import { feedbackHint, validFeedback } from "@/lib/qa-queue";
-import { deliverSlack, qaMessage } from "@/lib/slack-delivery";
+import { qaMessage } from "@/lib/slack-delivery";
 import { workspace } from "@/lib/session";
 import { orgConnections } from "@/lib/org-connections";
-import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { deliverAfterUndo, type DeliveryJob } from "@/lib/qa-delivery";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import type { AirtableSubmissionPayload } from "@/lib/integrations";
 import { computeLedgerIdempotencyKey } from "@/lib/payout-engine";
 import {
   getLiveSubmissionById,
   insertWebhookDeliveryLog,
-  isUuid,
+  isUuid, pendingCount,
   updateLiveSubmissionDecision,
 } from "@/lib/submissions-store";
-import type { WebhookDeliveryLogItem } from "@/lib/submissions-store";
+
+export const maxDuration = 30;
 
 const QaFeedbackRequestSchema = z.object({
   clipId: z.string().min(1),
@@ -83,11 +86,8 @@ export async function POST(req: Request) {
       previous: { qaStatus: existingRow.qa_status, reviewNote: existingRow.review_note },
     };
 
-    const newWebhookLogs: WebhookDeliveryLogItem[] = [];
-
     // 1. Update Supabase video_submissions immediately if this is a persisted DB row
     let dbUpdated = false;
-    let dbError: string | undefined;
     if (submissionUuid && qaStatus) {
       const res = await updateLiveSubmissionDecision({
         id: submissionUuid,
@@ -96,7 +96,6 @@ export async function POST(req: Request) {
         reviewNote: input.message || null,
       });
       dbUpdated = res.updated;
-      dbError = res.error;
       if (!dbUpdated)
         return NextResponse.json(
           { error: res.error === "Included in a payout batch"
@@ -126,114 +125,54 @@ export async function POST(req: Request) {
     };
 
     const connections = await orgConnections().catch(() => null);
-    if (!connections) {
-      return NextResponse.json({
-        ...decision, ok: dbUpdated, dbUpdated, newWebhookLogs,
-        deliveryWarning: dbUpdated ? "Review saved. Connections could not be loaded." : "Connections could not be loaded.",
-      });
-    }
-    let deliveryWarning: string | undefined;
-    if (connections.slack && (input.action === "approve" || input.action === "request_fix")) {
-      try {
-        newWebhookLogs.push(await deliverSlack(connections.slack, {
-          eventType: "qa." + input.action, eventId: existingRow.id + ":" + reviewedAt,
-          submissionId: existingRow.id,
-          ...qaMessage(existingRow, input.action, summary),
+    const eventType = "qa." + input.action;
+    const { discord, airtable, slack } = connections ?? {};
+
+    // Non-decision nudges have no Undo window.
+    if (!qaStatus) {
+      const newWebhookLogs = [];
+      if (discord) {
+        const result = await discord(discordPayload);
+        newWebhookLogs.push(await insertWebhookDeliveryLog({
+          submissionId: existingRow.id, provider: "discord", eventType,
+          idempotencyKey: computeLedgerIdempotencyKey(["discord", existingRow.id, input.action, reviewedAt]).slice(0, 16),
+          httpStatus: result.httpStatus, latencyMs: result.latencyMs, summary: result.summary,
+          status: result.ok ? "delivered" : "failed", requestPayload: discordPayload,
         }));
-      } catch {
-        deliveryWarning = "Review saved. Check Slack before retrying because delivery could not be confirmed.";
       }
-    }
-    if (connections.discord) {
-      const discordRes = await connections.discord(discordPayload);
-      const discordKey = computeLedgerIdempotencyKey([
-        "discord",
-        input.clipId,
-        input.action,
-        reviewedAt,
-      ]).slice(0, 16);
-
-      const discordLog = await insertWebhookDeliveryLog({
-        submissionId: submissionUuid,
-        provider: "discord",
-        eventType: `qa.${input.action}`,
-        idempotencyKey: discordKey,
-        httpStatus: discordRes.httpStatus,
-        status: discordRes.ok ? "delivered" : "failed",
-        latencyMs: discordRes.latencyMs,
-        summary: discordRes.summary,
-        requestPayload: discordPayload,
-      });
-      newWebhookLogs.push(discordLog);
+      return NextResponse.json({ ...decision, ok: !!connections, dbUpdated, newWebhookLogs, channelName: input.channelName });
     }
 
-    // 3. Log/update row in Airtable for QA decisions (approve / request_fix / reject_duplicate)
-    if (qaStatus && connections.airtable) {
-      const airtablePayload: AirtableSubmissionPayload = {
-        submissionId: input.clipId,
-        creatorHandle: existingRow?.creator_handle || input.creatorHandle,
-        socialHandle:
-          existingRow?.social_handle ||
-          input.socialHandle ||
-          input.creatorHandle,
-        clientName:
-          existingRow?.client_name || input.clientName || "Client Campaign",
-        clipTitle: existingRow?.clip_title || input.clipTitle,
-        briefRef: existingRow?.brief_ref || input.briefRef || "Intake Form",
-        videoUrl: existingRow.video_url.startsWith("r2://") ? new URL("/api/videos/"+existingRow.id,req.url).href : existingRow.video_url,
-        qaStatus,
-        reviewNote: summary,
-        reviewedAt,
-        airtableRecordId: existingRow?.airtable_record_id ?? null,
+    const jobs: DeliveryJob[] = [];
+    if (discord) jobs.push({ provider: "discord", eventType, payload: discordPayload, send: () => discord(discordPayload) });
+    if (slack) {
+      const message = input.action === "approve" || input.action === "request_fix"
+        ? qaMessage(existingRow, input.action, summary)
+        : { text: "Daily QA · Duplicate\n" + existingRow.clip_title.replace(/\s+/g, " ").replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;").replaceAll(">", "&gt;"), summary: "Duplicate · " + existingRow.clip_title };
+      jobs.push({ provider: "slack", eventType, payload: { text: message.text },
+        send: async () => ({ ...await slack(message.text), summary: message.summary }) });
+    }
+    if (airtable) {
+      const payload: AirtableSubmissionPayload = {
+        submissionId: existingRow.id, creatorHandle: discordPayload.creatorHandle,
+        socialHandle: existingRow.social_handle || input.socialHandle || input.creatorHandle,
+        clientName: existingRow.client_name || input.clientName || "Client Campaign",
+        clipTitle: existingRow.clip_title, briefRef: existingRow.brief_ref || input.briefRef || "Intake Form",
+        videoUrl: existingRow.video_url.startsWith("r2://") ? new URL("/api/videos/" + existingRow.id, req.url).href : existingRow.video_url,
+        qaStatus, reviewNote: summary, reviewedAt, airtableRecordId: existingRow.airtable_record_id ?? null,
       };
-
-      const airtableRes = await connections.airtable(airtablePayload);
-
-      // Save returned Airtable record ID back to video_submissions so future updates PATCH cleanly
-      if (submissionUuid && airtableRes.ok && airtableRes.externalRecordId) {
-        const { error } = await db
-          .from("video_submissions")
-          .update({ airtable_record_id: airtableRes.externalRecordId })
-          .eq("org_id", orgId)
-          .eq("id", submissionUuid)
-          .select("id")
-          .single();
-        if (error)
-          dbError = "Airtable synced but the record link could not be saved.";
-      }
-
-      const airtableKey = computeLedgerIdempotencyKey([
-        "airtable",
-        input.clipId,
-        qaStatus,
-        reviewedAt,
-      ]).slice(0, 16);
-
-      const airtableLog = await insertWebhookDeliveryLog({
-        submissionId: submissionUuid,
-        provider: "airtable",
-        eventType: existingRow?.airtable_record_id
-          ? "record.updated"
-          : "record.created",
-        idempotencyKey: airtableKey,
-        httpStatus: airtableRes.httpStatus,
-        status: airtableRes.ok ? "delivered" : "failed",
-        latencyMs: airtableRes.latencyMs,
-        summary: airtableRes.summary,
-        requestPayload: airtablePayload as unknown as Record<string, unknown>,
-      });
-      newWebhookLogs.push(airtableLog);
+      jobs.push({ provider: "airtable", eventType: existingRow.airtable_record_id ? "record.updated" : "record.created",
+        payload: { ...payload }, send: () => airtable(payload) });
     }
-
+    if (jobs.length) after(async () => {
+      await deliverAfterUndo({ orgId, clipId: existingRow.id, status: qaStatus, reviewedAt }, jobs);
+    });
+    revalidatePath("/app", "layout");
     return NextResponse.json({
-      ok: !dbError,
-      error: dbError,
-      ...decision,
-      channelName: input.channelName,
-      dbUpdated,
-      dbError,
-      newWebhookLogs,
-      deliveryWarning,
+      ...decision, ok: true, dbUpdated, pendingCount: await pendingCount({ db, orgId }),
+      syncPending: jobs.length > 0,
+      deliveryWarning: connections ? undefined : "Review saved. Connections could not be loaded.",
     });
   } catch {
     return NextResponse.json(

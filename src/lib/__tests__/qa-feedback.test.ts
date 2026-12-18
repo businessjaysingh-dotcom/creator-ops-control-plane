@@ -8,6 +8,10 @@ import { feedbackHint, validFeedback } from "../qa-queue";
 const { update, slack, discord, airtable } = vi.hoisted(() => ({
   update: vi.fn(), slack: vi.fn(), discord: vi.fn(), airtable: vi.fn(),
 }));
+const { schedule, read } = vi.hoisted(() => ({ schedule: vi.fn(), read: vi.fn() }));
+vi.mock("next/server", () => ({ after: schedule, NextResponse: Response }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("../supabase-admin", () => ({ getSupabaseAdmin: () => db }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/app/actions", () => ({ assignClip: vi.fn() }));
 vi.mock("../org-connections", () => ({ orgConnections: async () => ({ slack, discord, airtable }) }));
@@ -19,7 +23,7 @@ const db = {
   from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
   order: vi.fn().mockReturnThis(), contains: vi.fn().mockReturnThis(),
   range: vi.fn().mockResolvedValue({ data: [], count: 0 }),
-  update, insert: vi.fn().mockReturnThis(), single: vi.fn().mockResolvedValue({ data: clip }),
+  count: 3, maybeSingle: read, update, insert: vi.fn().mockReturnThis(), single: vi.fn().mockResolvedValue({ data: clip }),
 };
 beforeEach(() => {
   vi.stubGlobal("React", React);
@@ -28,9 +32,21 @@ beforeEach(() => {
     send.mockResolvedValue({ ok: true, httpStatus: 200, latencyMs: 1, summary: "Delivered" });
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
+
+async function runScheduled(status: string, time: string) {
+  read.mockResolvedValueOnce({ data: { qa_status: status, reviewed_at: time } });
+  vi.useFakeTimers();
+  const run = schedule.mock.calls[0][0]();
+  await vi.advanceTimersByTimeAsync(8499);
+  expect(read).not.toHaveBeenCalled();
+  expect(db.insert).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  await run;
+}
 
 const review = (action: string, message?: string) => POST(new Request("https://example.org/api/qa/feedback", {
   method: "POST", headers: { "content-type": "application/json" },
@@ -40,7 +56,13 @@ const review = (action: string, message?: string) => POST(new Request("https://e
 it.each([undefined, "", " \t\n "])("approves with %j, writes null and sends clean summaries", async message => {
   const response = await review("approve", message);
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ ok: true, dbUpdated: true });
+  const body = await response.json();
+  expect(body).toMatchObject({ ok: true, dbUpdated: true, pendingCount: 3, syncPending: true });
+  expect(schedule).toHaveBeenCalledOnce();
+  for (const send of [slack, discord, airtable]) expect(send).not.toHaveBeenCalled();
+  await runScheduled("approved", body.reviewedAt.replace("Z", "+00:00"));
+  expect(db.eq.mock.calls).toContainEqual(["org_id", "owned"]);
+  expect(db.eq.mock.calls).toContainEqual(["id", clipId]);
   expect(update).toHaveBeenCalledWith(expect.objectContaining({ qa_status: "approved", review_note: null }));
   expect(slack).toHaveBeenCalledWith("Daily QA · Approved\nMorning routine · @kai · Unassigned campaign");
   expect(discord).toHaveBeenCalledWith(expect.objectContaining({ message: "Clip approved." }));
@@ -90,3 +112,20 @@ it("blocks a direct decision on a batched clip before notifications", async () =
   expect(update).not.toHaveBeenCalled();
   for (const send of [slack, discord, airtable]) expect(send).not.toHaveBeenCalled();
 });
+
+it.each([["pending_qa", false], ["approved", true]])("cancels replaced approval (%s, changed time %s)", async (status, changed) => {
+  const { reviewedAt } = await (await review("approve")).json();
+  await runScheduled(status, changed ? "2000-01-01T00:00:00Z" : reviewedAt);
+  for (const fn of [discord, slack, airtable, db.insert]) expect(fn).not.toHaveBeenCalled();
+});
+
+it.each([["approve","approved"], ["request_fix","revision_requested"], ["reject_duplicate","rejected_duplicate"]])(
+  "sends and logs each connected provider once for a current %s", async (action, status) => {
+    const body = await (await review(action, "Please check")).json();
+    expect(body.newWebhookLogs).toBeUndefined();
+    expect(schedule).toHaveBeenCalledOnce();
+    await runScheduled(status, body.reviewedAt);
+    for (const send of [discord, slack, airtable]) expect(send).toHaveBeenCalledOnce();
+    expect(db.insert.mock.calls.map(([row]) => row.provider).sort()).toEqual(["airtable", "discord", "slack"]);
+    for (const [row] of db.insert.mock.calls) expect(row).toMatchObject({ org_id: "owned", submission_id: clipId });
+  });

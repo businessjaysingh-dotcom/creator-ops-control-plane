@@ -3,9 +3,15 @@
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { ChartBarIcon, LedgerIcon, PlayFrameIcon, PlugIcon } from "@/components/Icons";
 import { viewKey, viewMeta, type ViewKey } from "./meta";
+
+const countEvent = "cadence:pending-reviews";
+
+export function syncPendingCount(count: number | null) {
+  if (typeof count === "number") window.dispatchEvent(new CustomEvent(countEvent, { detail: count }));
+}
 
 const sidebar = [
   ["qa", "Daily QA", PlayFrameIcon],
@@ -29,6 +35,13 @@ function SidebarLinks({ counts }: { counts: Partial<Record<ViewKey, number>> }) 
   const detail = usePathname().startsWith("/app/creators/");
   const [active, select] = useOptimistic(detail ? "roster" : viewKey(query.get("view")));
   const [pending, startTransition] = useTransition();
+  const [qa, setQa] = useState(counts.qa);
+  useEffect(() => setQa(counts.qa), [counts.qa]);
+  useEffect(() => {
+    const update = (event: Event) => setQa((event as CustomEvent<number>).detail);
+    window.addEventListener(countEvent, update);
+    return () => window.removeEventListener(countEvent, update);
+  }, []);
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     const bar = nav.current;
@@ -41,7 +54,7 @@ function SidebarLinks({ counts }: { counts: Partial<Record<ViewKey, number>> }) 
     <nav ref={nav} aria-label="Workspace navigation" aria-busy={pending} className="workspace-nav">
       {sidebar.map(([key, label, Icon]) => {
         const href = "/app?view=" + key;
-        const count = counts[key] ?? 0;
+        const count = (key === "qa" ? qa : counts[key]) ?? 0;
         return (
           <Link key={key} href={href} prefetch={null}
             className="workspace-link" data-view={key}
@@ -56,7 +69,7 @@ function SidebarLinks({ counts }: { counts: Partial<Record<ViewKey, number>> }) 
             <span className="inline-flex items-center gap-2">
               <Icon className="size-4" aria-hidden />{label}
             </span>
-            {count > 0 && <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-[var(--text-2)]">{count}{key === "connections" && " err"}</span>}
+            {(count > 0 || (key === "qa" && qa === 0)) && <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-[var(--text-2)]">{count}{key === "connections" && " err"}</span>}
           </Link>
         );
       })}

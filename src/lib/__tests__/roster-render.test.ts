@@ -2,7 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { toggleW9 } from "@/app/app/roster-actions";
-import RosterWorkspace from "@/app/app/_views/RosterWorkspace";
+import RosterWorkspace, { creatorSubmitPath } from "@/app/app/_views/RosterWorkspace";
 import { RosterToast, saveW9 } from "@/app/app/_views/CreatorControls";
 import { rosterRows } from "../roster";
 
@@ -108,4 +108,12 @@ it("combines each tax form and status into a single semantic pill", () => {
   expect(html).toContain('class="cr-pill-held">W-8BEN-E · Pending');
   expect(html).not.toContain(">Mark missing</button>");
   expect(html.match(/>Verify<\/button>/g)).toHaveLength(2);
+});
+
+it("preserves agency routing and encodes the creator and default campaign", () => {
+  expect(creatorSubmitPath("/submit", creators[0], [])).toBe("/submit?creator=%40kai0");
+  const creator = { ...creators[0], default_campaign_id: "studio" };
+  const campaign = { id: "studio", client_name: "Kai & Co", monthly_retainer_cents: 0, base_rate_cents: 0, streak_bonus_cents: 0 };
+  expect(creatorSubmitPath("/submit?agency=abc", creator, [campaign]))
+    .toBe("/submit?agency=abc&creator=%40kai0&campaign=Kai+%26+Co");
 });

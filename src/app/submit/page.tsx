@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 export default async function SubmitClipPage({
   searchParams,
 }: {
-  searchParams: Promise<{ agency?: string }>;
+  searchParams: Promise<{ agency?: string; creator?: string; campaign?: string }>;
 }) {
-  const { agency } = await searchParams;
+  const { agency, creator, campaign } = await searchParams;
   if (
     agency !== undefined &&
     (typeof agency !== "string" || !intakeOrgId(agency))
@@ -31,6 +31,8 @@ export default async function SubmitClipPage({
   return (
     <CreatorSubmitForm
       agency={agency}
+      initialCreator={typeof creator === "string" ? creator.slice(0, 80) : ""}
+      initialCampaign={typeof campaign === "string" ? campaign.slice(0, 120) : ""}
       uploads={uploadsEnabled()}
       configured={
         getIntegrationEnvStatus().supabaseConfigured &&

@@ -52,10 +52,7 @@ it("uses unmodified Space for playback and leaves all queue shortcuts alone", ()
     expect(playbackSpace({ ...event, [field]: true })).toBe(false);
 });
 
-it("reports only confirmed deliveries and separates failures from the saved decision", () => {
-  expect(reviewDelivery()).toEqual({ suffix: "", warning: "" });
-  expect(reviewDelivery([{ provider: "slack", status: "delivered" }, { provider: "discord", status: "delivered" },
-    { provider: "airtable", status: "failed" }])).toEqual({
-    suffix: " · Sent to Slack, Discord", warning: "Delivery failed for Airtable.",
-  });
+it("describes deferred sync without claiming a delivery", () => {
+  expect(reviewDelivery(false)).toBe("");
+  expect(reviewDelivery(true)).toBe(" · Syncs after 8s");
 });

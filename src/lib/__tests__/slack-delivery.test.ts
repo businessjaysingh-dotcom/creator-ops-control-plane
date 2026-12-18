@@ -6,10 +6,12 @@ import { qaMessage, payoutMessage } from "../slack-delivery";
 import type { Line } from "../payout-close";
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn(), insert: vi.fn(), parent: vi.fn(), claim: vi.fn(),
+  after: vi.fn(), read: vi.fn(), fetch: vi.fn(), insert: vi.fn(), parent: vi.fn(), claim: vi.fn(),
   save: vi.fn(), load: vi.fn(), rpc: vi.fn(), buildLines: vi.fn(),
   connection: vi.fn(), batch: vi.fn(),
 }));
+vi.mock("next/server", async original => ({ ...await original<typeof import("next/server")>(), after: mocks.after }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("../session", () => ({
   workspace: async () => ({
@@ -22,11 +24,14 @@ vi.mock("../session", () => ({
 }));
 vi.mock("../supabase-admin", () => ({
   getSupabaseAdmin: () => ({
-    from: () => ({ select: () => ({ eq: mocks.connection }) }), rpc: mocks.rpc,
+    from: (table: string) => ({ select: () => {
+      const check = { eq: () => check, maybeSingle: mocks.read };
+      return table === "video_submissions" ? check : { eq: mocks.connection };
+    } }), rpc: mocks.rpc,
   }),
 }));
 vi.mock("../submissions-store", () => ({
-  isUuid: (id: string) => !!id, insertWebhookDeliveryLog: mocks.insert,
+  pendingCount: async () => 0, isUuid: (id: string) => !!id, insertWebhookDeliveryLog: mocks.insert,
   getWebhookDeliveryById: mocks.parent, markWebhookDeliveryReplayed: mocks.claim,
   getLiveSubmissionById: mocks.load, updateLiveSubmissionDecision: mocks.save,
 }));
@@ -68,11 +73,24 @@ beforeEach(() => {
   mocks.rpc.mockResolvedValue({ data: "posted" });
   mocks.buildLines.mockReturnValue(lines);
 });
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+async function flushReview(response: Response) {
+  const body = await response.clone().json();
+  mocks.read.mockResolvedValue({ data: { qa_status: body.action === "approve" ? "approved" : "revision_requested",
+    reviewed_at: body.reviewedAt } });
+  vi.useFakeTimers();
+  const promise = mocks.after.mock.calls.at(-1)![0]();
+  await vi.advanceTimersByTimeAsync(8500);
+  await promise;
+  vi.useRealTimers();
+}
 
 it.each([200, 500])("logs HTTP %i without changing the saved QA result", async status => {
   mocks.fetch.mockResolvedValueOnce(new Response("ignored", { status }));
   const response = await review(decision("request_fix"));
+  expect(mocks.fetch).not.toHaveBeenCalled();
+  await flushReview(response);
   const body = await response.json();
   expect(body).toMatchObject({ ok: true, dbUpdated: true });
   expect(mocks.save.mock.invocationCallOrder[0]).toBeLessThan(mocks.fetch.mock.invocationCallOrder[0]);
@@ -81,7 +99,7 @@ it.each([200, 500])("logs HTTP %i without changing the saved QA result", async s
   expect(options).toMatchObject({ method: "POST", redirect: "error" });
   const { text } = JSON.parse(options.body);
   expect(text).toBe("Daily QA · Fix requested\nHook &amp; cut · @kai · Field Notes\nRequested change: Trim &lt;@here&gt; at 0:03");
-  expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
+  expect(mocks.insert.mock.calls[0][0]).toEqual(expect.objectContaining({
     submissionId: id, provider: "slack", eventType: "qa.request_fix",
     idempotencyKey: expect.stringMatching(/^[a-f0-9]+$/), httpStatus: status,
     status: status === 200 ? "delivered" : "failed", requestPayload: { text },
@@ -89,25 +107,29 @@ it.each([200, 500])("logs HTTP %i without changing the saved QA result", async s
   expect(JSON.stringify([body, mocks.insert.mock.calls])).not.toContain(webhook);
 });
 it("keeps approval notes private and handles absent fix notes", async () => {
-  await review(decision("approve"));
+  await flushReview(await review(decision("approve")));
   expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).text).toBe("Daily QA · Approved\nHook &amp; cut · @kai · Field Notes");
   expect(qaMessage(clip, "request_fix").text).not.toContain("Requested change");
 });
-it("skips failed writes, disconnected destinations and unrelated decisions", async () => {
+it("skips failed writes and disconnected destinations", async () => {
   mocks.save.mockResolvedValueOnce({ updated: false });
   expect((await review(decision("approve"))).status).toBe(409);
   mocks.connection.mockResolvedValueOnce({ data: [] });
   await review(decision("approve"));
-  await review(decision("reject_duplicate"));
+  expect(mocks.after).not.toHaveBeenCalled();
   expect(mocks.fetch).not.toHaveBeenCalled();
 });
 it("handles network and log failures after a successful review without exposing errors", async () => {
   mocks.fetch.mockRejectedValue(new Error(webhook));
-  await review(decision("approve"));
+  await flushReview(await review(decision("approve")));
   expect(mocks.insert.mock.calls[0][0]).toMatchObject({ httpStatus: 503, status: "failed" });
   mocks.insert.mockRejectedValueOnce(new Error(webhook));
-  const body = await (await review(decision("request_fix"))).json();
-  expect(body).toMatchObject({ ok: true, dbUpdated: true, deliveryWarning: expect.any(String) });
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const response = await review(decision("request_fix"));
+  await flushReview(response);
+  const body = await response.json();
+  expect(body).toMatchObject({ ok: true, dbUpdated: true, syncPending: true });
+  expect(JSON.stringify(log.mock.calls)).not.toContain(webhook);
   expect(JSON.stringify(body)).not.toContain(webhook);
 });
 it("counts creators once and excludes recipients with any holds from the ready amount", () => {

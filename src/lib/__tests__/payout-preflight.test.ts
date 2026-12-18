@@ -32,6 +32,7 @@ function audit(creators = [creator]) {
   };
 }
 let current = audit();
+const savedBatches: object[] = [];
 const db = {
   from(table: string) {
     return {
@@ -43,12 +44,13 @@ const db = {
       order() { return this; },
       range: async () => {
         expect(["ledger_entries", "payout_batches"]).toContain(table);
-        return { data: [], count: 0 };
+        const data = table === "payout_batches" ? savedBatches : [];
+        return { data, count: data.length };
       },
     };
   },
 };
-beforeEach(() => { vi.stubGlobal("React", React); current = audit(); });
+beforeEach(() => { vi.stubGlobal("React", React); current = audit(); savedBatches.length = 0; });
 afterEach(() => vi.unstubAllGlobals());
 
 it("renders one clear checklist before a clean draft and leaves both CSV formats unchanged", async () => {
@@ -168,4 +170,17 @@ it("groups totals and omits zero views and zero milestones independently", async
   expect(render(await PayoutsView())).toContain("10 views · $10.00 base</span>");
   clip.milestoneCents = 250;
   expect(render(await PayoutsView())).toContain("10 views · $10.00 base · $2.50 milestone");
+});
+
+it("points from a clear week to the saved tax hold and shows the recipient before the disclosure", async () => {
+  const posting_lines = buildLines(audit([{ ...creator, w9Status: "missing" }]).summary,
+    [{ id, email: "kai@example.org" }], [{ id: video, campaign_id: campaign }]);
+  savedBatches.push({ ...batch, posting_lines, held_cents: 1000, total_cents: 1000, ready_cents: 0 });
+  const html = render(await PayoutsView());
+  expect(html).toContain("Saved batches below still have holds.");
+  const section = html.split('id="saved-batches"')[1];
+  expect(section).toContain("<details");
+  const visible = section.split("<details")[0];
+  expect(visible).toContain("/app/creators/" + id);
+  expect(visible).toMatch(/Kai.*\$10\.00 held.*Tax form needed/);
 });

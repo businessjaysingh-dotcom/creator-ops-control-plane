@@ -1,6 +1,7 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { workspace } from "@/lib/session";
-import { batchedSubmissionIds } from "@/lib/submissions-store";
+import { batchedSubmissionIds, pendingCount } from "@/lib/submissions-store";
 import { batchLockMessage } from "@/lib/qa-queue";
 
 const reviewed = ["approved", "revision_requested", "rejected_duplicate"] as const;
@@ -33,14 +34,22 @@ export async function POST(request: Request) {
     const update = db.from("video_submissions").update({
       qa_status: restoreStatus,
       review_note: restoreNote,
-      ...(restoreStatus === "pending_qa" ? { reviewed_at: null } : {}),
+      ...(restoreStatus === "pending_qa" ? { reviewed_at: null }
+        : restoreStatus === expectedStatus ? { reviewed_at: new Date().toISOString() } : {}),
     }).eq("org_id", orgId).eq("id", clipId).eq("qa_status", expectedStatus);
     const version = expectedReviewedAt ?? clip.reviewed_at;
     if (version) update.eq("reviewed_at", version);
     const saved = await update.select("id").maybeSingle();
     if (saved.error) return unavailable();
     if (!saved.data) return changed();
-    return Response.json({ ok: true, clipId, qaStatus: restoreStatus, reviewNote: restoreNote });
+    revalidatePath("/app", "layout");
+    const [count, deliveries] = await Promise.all([
+      pendingCount({ db, orgId }),
+      clip.reviewed_at ? db.from("webhook_deliveries").select("id", { count: "exact", head: true })
+        .eq("org_id", orgId).eq("submission_id", clipId).gte("created_at", clip.reviewed_at) : null,
+    ]);
+    return Response.json({ ok: true, clipId, qaStatus: restoreStatus, reviewNote: restoreNote,
+      pendingCount: count, alreadyDelivered: (deliveries?.count ?? 0) > 0 });
   } catch {
     return unavailable();
   }

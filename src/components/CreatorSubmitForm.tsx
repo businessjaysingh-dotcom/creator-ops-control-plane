@@ -20,10 +20,14 @@ function formatFileSize(bytes: number): string {
 
 export default function CreatorSubmitForm({
   configured,
+  initialCreator = "",
+  initialCampaign = "",
   agency,
   uploads,
 }: {
   configured: boolean;
+  initialCreator?: string;
+  initialCampaign?: string;
   agency?: string;
   uploads: boolean;
 }) {
@@ -35,9 +39,9 @@ export default function CreatorSubmitForm({
   const [stage, setStage] = useState("");
   const [progressPct, setProgressPct] = useState(0);
   const [mode, setMode] = useState<"file" | "link">(uploads ? "file" : "link");
-  const [creatorHandle, setCreatorHandle] = useState("");
+  const [creatorHandle, setCreatorHandle] = useState(initialCreator);
   const [socialHandle, setSocialHandle] = useState("");
-  const [clientName, setClientName] = useState("");
+  const [clientName, setClientName] = useState(initialCampaign);
   const [briefRef, setBriefRef] = useState("");
   const [clipTitle, setClipTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
@@ -530,6 +534,7 @@ export default function CreatorSubmitForm({
                   autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
+                  name="creatorHandle"
                   value={creatorHandle}
                   onChange={(e) => setCreatorHandle(e.target.value)}
                   className="cr-input mt-1.5 w-full"
@@ -560,6 +565,8 @@ export default function CreatorSubmitForm({
                   type="text"
                   required
                   placeholder="Field Notes"
+                  name="clientName"
+                  autoComplete="off"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   className="cr-input mt-1.5 w-full"

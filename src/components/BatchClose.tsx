@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LocalTime from "./LocalTime";
 import MarkBatchPaid from "./MarkBatchPaid";
 import OperatorAction from "./OperatorAction";
@@ -23,6 +24,7 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
   const parsed = snapshot.safeParse(b.posting_lines);
   const monday = week.safeParse(b.period_label.replace(/^Week of /, ""));
   const rows = parsed.success ? recipients(parsed.data) : [];
+  const held = rows.filter(r => r.held > 0);
   const eligibleRows = rows.filter((r) => r.ready > 0 && r.held === 0);
   const rails = ["wise", "dots"].filter((rail) =>
     eligibleRows.some((r) => r.rail === rail),
@@ -70,6 +72,25 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
           </OperatorAction>
         )}
       </div>
+
+      {b.held_cents > 0 && (
+        <ul aria-label="Held recipients" className="tabular-nums">
+          {held.map(person => {
+            const reasons = new Set(parsed.data?.filter(line => line.creator_id === person.id).map(line => line.status));
+            return (
+              <li key={person.id} className="flex flex-wrap items-center gap-x-2">
+                <Link href={"/app/creators/" + person.id} className="font-medium text-[var(--text)] underline underline-offset-4 pointer-fine:hover:no-underline">
+                  {person.name}
+                </Link>
+                <span>{money(person.held)} held</span>
+                {reasons.has("missing_w9") && <span>Tax form needed</span>}
+                {reasons.has("hold_for_audit") && <span>Under review</span>}
+              </li>
+            );
+          })}
+          {!held.length && <li>Recipient details unavailable. <Link href="/app?view=roster&filter=Held" className="underline">Review holds in Roster</Link></li>}
+        </ul>
+      )}
 
       {/* Expandable Recipient Breakdown & Human-Confirmed Approval */}
       {parsed.success && (

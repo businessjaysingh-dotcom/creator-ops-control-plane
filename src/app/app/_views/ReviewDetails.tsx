@@ -53,7 +53,7 @@ export default function ReviewDetails({ clip, connected, creators, campaigns, bu
           {!clip.batched && (connected === null || connected.length > 0) && (
             <p className="mb-3 flex items-center gap-1.5 text-xs text-[var(--text-2)]">
               <RefreshCw size={13} aria-hidden />
-              {connected ? "Syncs to " + connected.join(", ") : "Connection status unavailable"}
+              {connected ? "Syncs to " + connected.join(", ") + " after the 8s undo window" : "Connection status unavailable"}
             </p>
           )}
           {clip.proof && <a href={clip.proof} className="gap-1 text-xs" target="_blank" rel="noreferrer">Analytics proof <ExternalLink size={14} aria-hidden /></a>}
