@@ -49,16 +49,16 @@ export default function ConnectionCard({ summary, available }: {
   }
 
   return (
-    <section aria-label={label} className="cr-card flex min-w-0 flex-col p-4 text-sm">
+    <section aria-label={label} className="flex min-w-0 flex-col rounded-xl border border-white/5 bg-[#0f1011] p-5 text-sm">
       <div className="flex items-center gap-2">
         <IntegrationMark name={provider} />
-        <h2 className="font-semibold">{label}</h2>
+        <h2 className="text-[15px] font-[510] text-[#f7f8f8]">{label}</h2>
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-[var(--text-2)]">
           <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[#34D399]" : "bg-[var(--text-muted)] opacity-60")} />
           {connected ? "Connected" : current.enabled ? "Update required" : "Not connected"}
         </span>
       </div>
-      <p className="mt-3 grow text-[13px] text-[var(--text-2)]">{description}</p>
+      <p className="mt-3 grow text-sm leading-[23.8px] text-[#8a8f98]">{description}</p>
       {connected && maskedHint && <p className="mt-2 text-xs text-[var(--text-muted)]">
         {table ? "Token" : "Webhook"} <span className="ml-1 tracking-wide text-[var(--text-2)]">{maskedHint}</span>
       </p>}
@@ -106,7 +106,7 @@ export default function ConnectionCard({ summary, available }: {
           </div>
         </form>
       ) : (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium">
+        <div className="connection-actions mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium">
           {connected && (
             <button className="cr-btn-secondary px-3" disabled={busy} onClick={test}
               aria-label={table ? "Test Airtable by creating a record" : "Test " + label + " by sending a message"}>

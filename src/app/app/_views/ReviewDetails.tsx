@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, ExternalLink, RefreshCw } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, ExternalLink, Link2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import ReviewPlayer from "@/components/ReviewPlayer";
-import { useRef, useState, type RefObject } from "react";
+import { createRef, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { statusLabels, type ReviewClip } from "@/lib/qa-queue";
 import { assignClip } from "../actions";
 
@@ -14,16 +15,18 @@ export type AssignmentOptions = {
 };
 export type Decision = "approve" | "request_fix" | "reject_duplicate";
 
-export default function ReviewDetails({ clip, connected, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, onReopen, back }: AssignmentOptions & {
-  clip: ReviewClip; busy: boolean; setBusy: (value: boolean) => void;
+export default function ReviewDetails({ animateStage, clip, connected, creators, campaigns, busy, setBusy, feedback, message, feedbackError, onMessage, onDecision, onAssign, onReopen, back }: AssignmentOptions & {
+  animateStage?: boolean; clip: ReviewClip; busy: boolean; setBusy: (value: boolean) => void;
   feedback: RefObject<HTMLTextAreaElement | null>; message: string; feedbackError: string;
   onMessage: (value: string) => void; onDecision: (decision: Decision) => void;
   onReopen: () => void;
   onAssign: (creator: string, campaign: string) => void; back: () => void;
 }) {
-  const player = useRef<HTMLVideoElement>(null);
+  // The outgoing video stays mounted for the crossfade only.
+  const player = useMemo(() => createRef<HTMLVideoElement>(), [clip.id]);
   const linked = !!(clip.creatorId && clip.campaignId);
   const [notice, setNotice] = useState("");
+  useEffect(() => setNotice(""), [clip.id]);
   const assignment = useRef<HTMLDetailsElement>(null);
   const checks = [...clip.qaResult.checks].sort((a, b) => Number(b.status === "flag") - Number(a.status === "flag"));
   return (
@@ -32,15 +35,31 @@ export default function ReviewDetails({ clip, connected, creators, campaigns, bu
         <ArrowLeft size={16} aria-hidden /> Back to clips
       </button>
       <div className="qa-stage">
-        {clip.playback ? (
-          <ReviewPlayer player={player} src={clip.playback} title={clip.clipTitle} poster={clip.poster} />
-        ) : clip.external ? (
-          <a className="cr-btn-secondary text-sm" href={clip.external} target="_blank" rel="noreferrer">
-            Open external video <ExternalLink size={15} aria-hidden />
-          </a>
-        ) : <p>Video link unavailable.</p>}
+        <AnimatePresence initial={false} custom={animateStage}>
+          <motion.div key={clip.id} className="qa-media"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit="out"
+            variants={{ out: (fade: boolean) => ({
+              opacity: 0, pointerEvents: "none", transition: { duration: fade ? 0.12 : 0, ease: "linear" },
+            }) }}
+            transition={{ duration: animateStage ? 0.12 : 0, ease: "linear" }}>
+            {clip.playback ? (
+              <ReviewPlayer player={player} src={clip.playback} title={clip.clipTitle} poster={clip.poster} />
+            ) : (
+              <div className="qa-external">
+                {clip.poster ? <img src={clip.poster} alt="" referrerPolicy="no-referrer" />
+                  : <Link2 size={24} aria-hidden className="text-[var(--text-muted)]" />}
+                {clip.external ? <>
+                  <p className="font-medium">External video link</p>
+                  <a className="cr-btn-secondary text-sm" href={clip.external} target="_blank" rel="noreferrer">
+                    Open external video <ExternalLink size={15} aria-hidden />
+                  </a>
+                </> : <p>Video link unavailable.</p>}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
-      <div className="qa-rail">
+      <div key={clip.id} className="qa-rail">
         <header>
           <div className="flex flex-wrap items-center gap-2">
             <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>

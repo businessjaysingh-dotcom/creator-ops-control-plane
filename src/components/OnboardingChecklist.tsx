@@ -24,7 +24,6 @@ export default function OnboardingChecklist({
 }: OnboardingChecklistProps) {
   const storageKey = `cadence_onboarding_dismissed_${orgId}`;
   const [dismissed, setDismissed] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
 
   const steps = [
     {
@@ -64,7 +63,7 @@ export default function OnboardingChecklist({
 
   const completedCount = steps.filter((s) => s.done).length;
   const allDone = completedCount === steps.length;
-  const [collapsed, setCollapsed] = useState(allDone);
+  const [collapsed, setCollapsed] = useState(false);
   const nextStepIndex = steps.findIndex((s) => !s.done);
 
   useEffect(() => {
@@ -75,7 +74,6 @@ export default function OnboardingChecklist({
     } catch {
       // ignore storage errors
     }
-    setHydrated(true);
   }, [storageKey]);
 
   function handleDismiss() {
@@ -87,22 +85,7 @@ export default function OnboardingChecklist({
     }
   }
 
-  // Hide cleanly if explicitly dismissed after completion
-  if (hydrated && dismissed && allDone) return null;
-  if (dismissed) return null;
-
-  if (allDone && collapsed) {
-    return (
-      <section aria-label="Agency setup checklist"
-        className="cr-card mb-3 flex items-center justify-between gap-2 px-3 py-1 text-xs sm:mb-4 sm:px-4 sm:text-sm">
-        <h2 className="font-medium">Workspace setup complete <span className="text-[var(--text-2)]">· 4 of 4 done</span></h2>
-        <div className="flex shrink-0 items-center gap-3">
-          <button type="button" aria-expanded={false} onClick={() => setCollapsed(false)}>Show steps</button>
-          <button type="button" className="min-w-11 text-[var(--text-2)]" onClick={handleDismiss}>Dismiss</button>
-        </div>
-      </section>
-    );
-  }
+  if (allDone || dismissed) return null;
 
   const progressPct = Math.round((completedCount / steps.length) * 100);
 
@@ -116,7 +99,7 @@ export default function OnboardingChecklist({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[14px] font-semibold text-[var(--text)]">
-                {allDone ? "Workspace setup complete" : "Get your agency live in 4 steps"}
+                Get your agency live in 4 steps
               </h2>
               <span
                 className="rounded-full bg-[var(--surface)] px-2 py-1 font-mono text-xs text-[var(--text-2)]"
@@ -143,15 +126,10 @@ export default function OnboardingChecklist({
             <ChevronDownIcon rotated={!collapsed} className="h-3.5 w-3.5" />
           </button>
 
-          {allDone && (
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="cr-btn-secondary text-xs text-[var(--text)] pointer-fine:hover:border-[var(--border)]"
-            >
-              Dismiss
-            </button>
-          )}
+          <button type="button" onClick={handleDismiss}
+            className="text-[var(--text-2)] pointer-fine:hover:text-[var(--text)]">
+            Dismiss
+          </button>
         </div>
       </div>
 

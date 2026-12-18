@@ -39,7 +39,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       <a href="#workspace" className="sr-only focus-visible:not-sr-only">Skip to workspace</a>
       <WorkspaceHeader name={org.name} mobileOnly />
       <div className="workspace-shell lg:flex">
-        <aside className="min-w-0 border-b border-[var(--border)] bg-[var(--rail)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[236px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <aside className="min-w-0 border-b border-[#18191a] bg-[var(--rail)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[240px] lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
           <Link href="/" className="mx-5 mt-5 mb-3 hidden shrink-0 items-center gap-3 lg:flex" translate="no">
             <Image src="/cadence.svg" width={26} height={26} alt="" />
             <div className="min-w-0 text-sm font-semibold tracking-tight">
@@ -62,7 +62,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         <main id="workspace" className="min-w-0 flex-1">
           <ViewHeader path={path} />
           <div className="cr-safe-x mx-auto max-w-[1120px] py-3 sm:p-6">
-            <Suspense fallback={<div className="cr-card mb-4 h-14 motion-safe:animate-pulse" />}><Setup /></Suspense>
+            <Suspense fallback={null}><Setup /></Suspense>
             {children}
           </div>
         </main>

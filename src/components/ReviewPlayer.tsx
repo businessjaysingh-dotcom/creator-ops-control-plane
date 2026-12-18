@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsPresent } from "motion/react";
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -25,6 +26,7 @@ export function seekTime(key: string, time: number, duration: number) {
 export default function ReviewPlayer({ player, src, title, poster }: {
   player: RefObject<HTMLVideoElement | null>; src: string; title: string; poster: string | null;
 }) {
+  const present = useIsPresent();
   const frame = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -34,11 +36,24 @@ export default function ReviewPlayer({ player, src, title, poster }: {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!present) return;
     const video = player.current;
     function keydown(event: KeyboardEvent) {
-      if (!video || !playbackSpace(event)) return;
+      if (!video) return;
+      if (playbackSpace(event)) {
+        event.preventDefault();
+        if (!event.repeat) toggle(video);
+        return;
+      }
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || event.isComposing || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey ||
+        target?.isContentEditable || target?.closest("input, textarea, select, button, [role=textbox], .qa-list") ||
+        !Number.isFinite(video.duration)) return;
+      const next = seekTime(event.key, video.currentTime, video.duration);
+      if (next === undefined) return;
       event.preventDefault();
-      if (!event.repeat) toggle(video);
+      video.currentTime = next;
     }
     const changed = () => setFullscreen(document.fullscreenElement === frame.current);
     document.addEventListener("keydown", keydown);
@@ -48,7 +63,7 @@ export default function ReviewPlayer({ player, src, title, poster }: {
       document.removeEventListener("fullscreenchange", changed);
       video?.pause();
     };
-  }, [player]);
+  }, [player, present]);
 
   function toggle(video: HTMLVideoElement) {
     if (!video.paused) return video.pause();
@@ -78,7 +93,7 @@ export default function ReviewPlayer({ player, src, title, poster }: {
   }
 
   return (
-    <div ref={frame} className="qa-player">
+    <div ref={frame} className="qa-player" inert={!present}>
       <div className="qa-frame">
         <video ref={player} src={src} poster={poster ?? undefined} aria-label={title} playsInline preload="metadata"
           onClick={event => toggle(event.currentTarget)}
@@ -108,7 +123,7 @@ export function ReviewTransport({ playing, muted, fullscreen, duration, time, pl
     <div className="qa-transport">
       <input type="range" min={0} max={duration} step="any" disabled={!duration} value={time}
         aria-label="Seek video" aria-valuetext={timecode(time)} onChange={event => seek(event.currentTarget.valueAsNumber)}
-        style={{ backgroundImage: `linear-gradient(to right, var(--focus) ${progress}%, rgb(255 255 255 / 35%) ${progress}%)` }}
+        style={{ backgroundImage: `linear-gradient(to right, var(--focus) ${progress}%, rgb(255 255 255 / 40%) ${progress}%)` }}
         onKeyDown={event => {
           const next = seekTime(event.key, time, duration);
           if (next === undefined) return;
@@ -118,7 +133,7 @@ export function ReviewTransport({ playing, muted, fullscreen, duration, time, pl
       <div className="flex items-center">
         <button type="button" className="cr-press" aria-label={playing ? "Pause" : "Play"}
           onClick={play}><PlayIcon size={17} fill="currentColor" /></button>
-        <span className="mr-auto text-xs font-medium tabular-nums">
+        <span className="mr-auto whitespace-nowrap text-sm font-medium tabular-nums">
           {timecode(time)}{duration > 0 && <span className="text-white/80"> / {timecode(duration)}</span>}
         </span>
         <button type="button" className="cr-press" aria-label={muted ? "Unmute" : "Mute"}

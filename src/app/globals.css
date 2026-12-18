@@ -210,6 +210,11 @@ html:has(.cr > a[href="#main"]), body:has(.cr > a[href="#main"]), .cr:has(> a[hr
     transform: scale(0.97);
   }
 }
+/* Only the agency workspace uses the seamless rail and canvas. */
+html:has(.workspace-shell), body:has(.workspace-shell), .cr:has(.workspace-shell) {
+  --bg: #08090a;
+  --rail: #08090a;
+}
 .cr ::selection { background: color-mix(in srgb, var(--focus) 30%, transparent); }
 
 @layer components {

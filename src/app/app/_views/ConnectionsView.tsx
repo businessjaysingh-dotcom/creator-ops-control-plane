@@ -15,13 +15,13 @@ export default async function ConnectionsView() {
   return (
     <>
       <div className="agency-inline"><AgencyName name={org.name} /></div>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:space-y-6">
         {!available && (
           <p role="status" className="cr-card p-4 text-sm">
             Connections are temporarily unavailable. Try again later.
           </p>
         )}
-        <div className="grid gap-4 has-[form]:items-start min-[1152px]:grid-cols-3">
+        <div className="grid gap-4 lg:gap-x-8 lg:gap-y-6 has-[form]:items-start min-[1152px]:grid-cols-3">
           {summaries.map(summary => (
             <ConnectionCard key={summary.provider} summary={summary} available={available} />
           ))}

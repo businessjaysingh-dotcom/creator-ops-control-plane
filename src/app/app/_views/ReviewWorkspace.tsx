@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { syncPendingCount } from "./WorkspaceNav";
 import { ClipThumbnail } from "./ClipThumbnail";
 import Link from "next/link";
@@ -32,6 +33,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
   initial: ReviewClip[]; initialStatus?: string; now: number; spark: number;
 }) {
   const router = useRouter();
+  const [reduced, setReduced] = useState(true);
   const [clips, setClips] = useState(initial);
   const [filter, setFilter] = useState<Filter>(() => filters.find(f => f === initialStatus) ??
     (initial.some(c => c.qaStatus === "pending_qa") ? "pending_qa" : "all"));
@@ -39,6 +41,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [desktop, setDesktop] = useState(false);
+  const [animateStage, setAnimateStage] = useState(false);
   const [detail, setDetail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedbackError, setFeedbackError] = useState("");
@@ -69,12 +72,17 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
   useEffect(() => setFeedbackError(""), [active?.id]);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const resize = () => setDesktop(media.matches);
+    const updateMotion = () => setReduced(motionPreference.matches);
     resize();
+    updateMotion();
     media.addEventListener("change", resize);
+    motionPreference.addEventListener("change", updateMotion);
     const interval = setInterval(() => setClock(Date.now()), 60000);
     return () => {
       media.removeEventListener("change", resize);
+      motionPreference.removeEventListener("change", updateMotion);
       clearInterval(interval);
     };
   }, []);
@@ -82,12 +90,14 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
   function focusPane() {
     if (!desktop) requestAnimationFrame(() => pane.current?.scrollIntoView({ block: "start", behavior: "instant" }));
   }
-  function pick(id: string) {
+  function pick(id: string, animate = true) {
+    setAnimateStage(animate);
     setSelected(id);
     setDetail(true);
     if (!desktop) focusPane();
   }
   function selectStatus(value: Filter) {
+    setAnimateStage(false);
     setFilter(value);
     setSelected(null);
     setDetail(false);
@@ -110,6 +120,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
         const index = visible.indexOf(active) + (key === "j" ? 1 : -1);
         const next = visible[index];
         if (next) {
+          setAnimateStage(false);
           setSelected(next.id);
           requestAnimationFrame(() => list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", behavior: "instant" }));
         }
@@ -160,6 +171,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
       const next = nextPending(matches, active.id);
       if (next) {
         if (filter !== "all") setFilter("pending_qa");
+        setAnimateStage(true);
         setSelected(next);
         setDetail(true);
       } else {
@@ -233,19 +245,24 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
       </div>
       <div ref={pane} className="scroll-mt-28 lg:scroll-mt-20">
         <div role="status" aria-live="polite" aria-atomic="true">
-          {notice && (
-            <div className="cr-card qa-toast">
-              <span className="min-w-0 flex-1">
-                {notice.text}
-                {notice.warning && <span className="block text-xs text-[var(--text-2)]">
-                  {notice.warning} <Link href="/app?view=connections" className="underline">Connections</Link>
-                </span>}
-              </span>
-              {notice.undo && <button className="cr-press min-w-11 font-semibold" disabled={busy}
-                onClick={() => notice.undo && reopen(notice.undo, true)}>Undo</button>}
-              <button className="cr-press min-w-11 text-[var(--text-2)]" onClick={() => setNotice(null)}>Dismiss</button>
-            </div>
-          )}
+          <AnimatePresence>
+            {notice && (
+              <motion.div className="cr-card qa-toast" key={notice.text}
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: "none" }}
+                transition={{ duration: reduced ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}>
+                <span className="min-w-0 flex-1">
+                  {notice.text}
+                  {notice.warning && <span className="block text-xs text-[var(--text-2)]">
+                    {notice.warning} <Link href="/app?view=connections" className="underline">Connections</Link>
+                  </span>}
+                </span>
+                {notice.undo && <button className="cr-press min-w-11 font-semibold" disabled={busy}
+                  onClick={() => notice.undo && reopen(notice.undo, true)}>Undo</button>}
+                <button className="cr-press min-w-11 text-[var(--text-2)]" onClick={() => setNotice(null)}>Dismiss</button>
+              </motion.div>
+            )}
+          </AnimatePresence>
           {busy && <span className="sr-only">Saving…</span>}
         </div>
         <div className="qa-desk">
@@ -254,6 +271,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
               <input ref={search} type="search" name="clips" autoComplete="off" aria-label="Search clips"
                 placeholder="Search clips…" className="cr-input w-full"
                 value={query} disabled={busy} onChange={event => {
+                  setAnimateStage(false);
                   setQuery(event.target.value);
                   setSelected(null);
                   if (list.current) list.current.scrollTop = 0;
@@ -261,16 +279,19 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
             </div>
             <div ref={list} className="qa-list">
               {visible.map(clip => (
-                <button key={clip.id} disabled={busy} onClick={() => pick(clip.id)} aria-current={active.id === clip.id}>
+                <button key={clip.id} disabled={busy} onClick={event => pick(clip.id, event.detail > 0)} aria-current={active.id === clip.id}>
                   <ClipThumbnail key={clip.poster} clip={clip} />
                   <span className="min-w-0">
                     <span className="flex justify-between gap-2 text-xs text-[var(--text-2)]">
                       <span className="truncate">{clip.creatorHandle}</span>
                       <time className="shrink-0 tabular-nums" dateTime={clip.submittedAt}>{relativeTime(clip.submittedAt, clock)}</time>
                     </span>
-                    <span className="my-1.5 line-clamp-2 font-semibold">{clip.clipTitle}</span>
+                    <span className="my-1.5 line-clamp-2 font-semibold">{clip.clipTitle.replace(/\s*\(sample\)/i, "").trim() || clip.clipTitle}</span>
                     <span className="flex flex-wrap items-center gap-2 text-xs">
                       {filter === "all" && <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>}
+                      {clip.qaStatus === "pending_qa" && (!clip.creatorId || !clip.campaignId) &&
+                        <span className="qa-tag">Not linked</span>}
+                      {/\(sample\)/i.test(clip.clipTitle) && <span className="qa-tag">Sample</span>}
                       {clip.isDuplicateHash && clip.qaStatus !== "rejected_duplicate" && <span>Same file</span>}
                       {clip.qaResult.hasBlockingFlag && <span className="text-[var(--danger)]">Flagged</span>}
                     </span>
@@ -283,7 +304,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
           {!active && <p role="status" className="p-6 text-sm text-[var(--text-2)] lg:place-self-center">
             No matching clips. Try a different filter or search.
           </p>}
-          {showDetail && <ReviewDetails key={active.id} clip={active} connected={connected?.map(providerName) ?? null} creators={creators} campaigns={campaigns}
+          {showDetail && <ReviewDetails animateStage={animateStage && !reduced} clip={active} connected={connected?.map(providerName) ?? null} creators={creators} campaigns={campaigns}
             busy={busy} setBusy={setBusy} feedback={feedback} message={message}
             feedbackError={feedbackError}
             onMessage={text => {
