@@ -932,3 +932,9 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - V4 aligns the 240px rail and canvas, moves transport below the portrait video, adds left and right seeking, and labels unlinked, sample and external clips. Completed or dismissed setup takes no space. Kept 8% white dividers for legibility on the dark KPI and list surfaces.
 - All 373 Vitest tests, npx tsc --noEmit and npm run build passed. Local production Playwright verified Approve and Undo, keyboard controls, reduced motion, copied links and saved holds. All 15 PNGs in screenshots-app/B1-V4/ at 1440 and 390 px had zero page overflow and no console or page errors. Provider calls were simulated.
 - Stop before Batch 2. After deployment, verify an intake, an undone review and a retained review in an isolated test agency with test destinations. Confirm only the retained review appears in delivery history before starting F1 and F2.
+
+## 2026-12-18 · Pre-launch security pass (S-SEC)
+
+- Pinned Next.js 15.5.31. Enforced the existing CSP and applied no-referrer to /submit and /report/:path*. The report rule also applies to the current 404 response. Layouts and product copy are unchanged.
+- Added 18 local regression cases covering unauthenticated API access, agency isolation, webhook restrictions, CSV formulas and intake signatures. All 391 tests, standalone TypeScript and the production build passed. No matches for the three requested server variable names in .next/static/. Local Playwright saw no enforcing CSP violations or console errors on /, /login, /submit and the fixture workspace.
+- npm audit --omit=dev still reports two high findings (PostCSS and Zod) and one moderate finding (Next through PostCSS). The suggested fixes require major upgrades. Next step before launch is to review those findings and compatible remediation separately. Batch 2 remains pending.
