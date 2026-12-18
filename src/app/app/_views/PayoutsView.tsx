@@ -13,22 +13,22 @@ function FridayPreflight({ items, saved, hasEarnings }: {
   items: PreflightItem[]; saved: boolean; hasEarnings: boolean;
 }) {
   return (
-    <section className="cr-card px-4 sm:px-5" aria-labelledby="preflight">
-      <h2 id="preflight" className="py-4 text-base font-semibold">Friday preflight</h2>
+    <section className="payout-preflight cr-card px-4 py-2" aria-labelledby="preflight">
+      <h2 id="preflight" className="py-1 text-sm font-semibold">Friday preflight</h2>
       {items.length === 0 ? (
-        <div className="flex items-start gap-2 border-t border-[var(--border)] py-4 text-sm">
+        <div className="flex items-center gap-2 py-1 text-sm">
           <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-[var(--success)]" />
-          <div>
+          <div className="flex flex-wrap gap-x-2">
             <p className="font-medium">Nothing to fix</p>
-            <p className="mt-1 text-[var(--text-2)]">{saved ? "This week’s batch is already saved." :
+            <p className="text-[var(--text-2)]">{saved ? "This week’s batch is already saved." :
               hasEarnings ? "Ready to save this week's draft batch." : "No approved earnings this week."}</p>
           </div>
         </div>
       ) : (
-        <ul className="text-sm tabular-nums">
+        <ul className="divide-y divide-[var(--border)] text-sm tabular-nums">
           {items.map(item => (
             <li key={item.title + item.href}
-              className="grid items-center gap-x-6 border-t border-[var(--border)] pt-4 pb-1 sm:grid-cols-[1fr_auto] sm:py-3">
+              className="grid items-center gap-x-4 pt-1 sm:grid-cols-[1fr_auto] sm:py-1">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-medium">{item.title}</h3>
@@ -36,7 +36,7 @@ function FridayPreflight({ items, saved, hasEarnings }: {
                     "rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs " +
                     (item.badge === "Blocking" ? "font-semibold" : "text-[var(--text-2)]")}>{item.badge}</span>
                 </div>
-                <p className="mt-1 max-w-[70ch] text-[13px] text-[var(--text-2)]">{item.reason}</p>
+                <p className="mt-0.5 max-w-[70ch] text-[13px] text-[var(--text-2)]">{item.reason}</p>
               </div>
               <Link href={item.href} className="inline-flex min-h-11 items-center justify-self-start font-medium underline underline-offset-4 pointer-fine:hover:no-underline">
                 {item.action}
@@ -70,7 +70,7 @@ export default async function PayoutsView() {
 
   if (!hasAnyPayoutData) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         {preflight}
         <EmptyStateCard
           title="No approved clips ready for Friday payout"
@@ -83,27 +83,30 @@ export default async function PayoutsView() {
   }
 
   return (
-    <div className="space-y-5">
-      <dl className="cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="p-5">
-          <dt className="text-[13px] font-medium text-[var(--text-2)]">Ready total</dt>
-          <dd className="cr-money mt-1 text-[32px]"><Money cents={summary.verifiedReadyCents} /></dd>
+    <div className="space-y-4">
+      <dl className="payout-totals cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="min-w-0 px-4 py-3">
+          <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#34D399]" />Ready total
+          </dt>
+          <dd className="cr-money text-2xl"><Money cents={summary.verifiedReadyCents} /></dd>
           <dd className="mt-1 text-xs text-[var(--text-2)]">
             {summary.approvedVideoCount} linked {summary.approvedVideoCount === 1 ? "approval" : "approvals"} this week
           </dd>
         </div>
-        <div className="p-5">
-          <dt className="text-[13px] font-medium text-[var(--text-2)]">Held for review</dt>
-          <dd className="cr-money mt-1 text-[32px]"><Money cents={totalHeld} /></dd>
+        <div className="min-w-0 px-4 py-3">
+          <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--warning)]" />Held for review
+          </dt>
+          <dd className="cr-money text-2xl"><Money cents={totalHeld} /></dd>
           <dd className="mt-1 text-xs text-[var(--text-2)]">Creators with holds stay out of CSV exports.</dd>
         </div>
-        <div className="p-5">
+        <div className="min-w-0 px-4 py-3">
           <dt className="text-[13px] font-medium text-[var(--text-2)]">Creators in batch</dt>
-          <dd className="cr-money mt-1 text-[32px]">{summary.creatorCount}</dd>
+          <dd className="cr-money text-2xl">{summary.creatorCount}</dd>
           <dd className="mt-1 text-xs text-[var(--text-2)]">{summary.periodLabel}. Live estimates can change.</dd>
         </div>
       </dl>
-      <p className="text-xs text-[var(--text-2)]">Saved batches below show payment status. No transfers are sent.</p>
 
       {preflight}
 
@@ -125,10 +128,10 @@ export default async function PayoutsView() {
             </div>
           ) : (
             summary.creators.map((c) => (
-              <div key={c.creatorId} className="px-5 py-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div key={c.creatorId} className="px-5 py-3">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium">{c.handle}</span>
                       {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
                     </div>
@@ -136,22 +139,24 @@ export default async function PayoutsView() {
                       <p className="mt-1 text-xs tabular-nums text-[var(--text-2)]">{money(c.taxHeldCents + c.fraudHeldCents)} held</p>
                     )}
                   </div>
-                  <div className="tabular-nums sm:text-right">
-                    <div className="text-[16px] font-semibold text-[var(--text)]">
-                      {money(c.readyToPayCents)}
+                  {c.readyToPayCents === 0 && c.status !== "READY" ? (
+                    <span className="text-sm text-[var(--text-muted)]">Held</span>
+                  ) : (
+                    <div className="text-right tabular-nums">
+                      <div className="font-semibold">{money(c.readyToPayCents)}</div>
+                      <div className="text-xs text-[var(--text-2)]">ready</div>
                     </div>
-                    <div className="text-[11px] text-[var(--text-2)]">ready</div>
-                  </div>
+                  )}
                 </div>
 
                 {c.videos.length > 0 && (
-                  <div className="mt-3 divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]">
+                  <div className="mt-2 divide-y divide-[var(--border)] border-t border-[var(--border)]">
                     {c.videos.map((v) => (
                       <div
                         key={v.videoId}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-xs text-[var(--text-2)] last:pb-0"
                       >
-                        <span className="font-medium text-[var(--text)]">{v.clipTitle}</span>
+                        <span>{v.clipTitle}</span>
                         <span className="tabular-nums text-[var(--text-2)]">
                           {v.views > 0 && `${v.views.toLocaleString("en-US")} views · `}
                           {money(v.baseCents)} base
@@ -169,8 +174,9 @@ export default async function PayoutsView() {
 
       {/* Saved batches */}
       <div className="cr-card overflow-hidden bg-[var(--surface)]">
-        <div className="border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3 text-[13px] font-semibold text-[var(--text)]">
-          Saved payout batches
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3">
+          <h2 className="text-sm font-semibold">Saved payout batches</h2>
+          <p className="text-xs text-[var(--text-2)]">No transfers are sent automatically.</p>
         </div>
         <div className="divide-y divide-[var(--border)]">
           {!data.length ? (

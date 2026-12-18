@@ -77,7 +77,7 @@ export default function ReviewDetails({ clip, connected, creators, campaigns, bu
               <p className="pb-3 text-[var(--text-2)]">{check.detail}</p>
             </details>
           ))}
-          <details>
+          <details open={!!clip.transcriptSnippet?.trim() && clip.transcriptSnippet !== "No creator notes provided."}>
             <summary>Creator notes</summary>
             <p className="whitespace-pre-wrap pb-3 text-[var(--text-2)]">{clip.transcriptSnippet}</p>
           </details>
@@ -129,14 +129,12 @@ export default function ReviewDetails({ clip, connected, creators, campaigns, bu
           )}
           <div className="qa-note">
             <label htmlFor="review-note" className="block font-medium">Review note</label>
-            <p id="review-hint" className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">
-              Optional for Approve. For fixes or duplicates, enter 4+ characters excluding spaces.
-            </p>
             <textarea id="review-note" name="message" autoComplete="off" ref={feedback} disabled={busy}
               value={message} onChange={e => onMessage(e.target.value)} aria-invalid={!!feedbackError}
-              aria-describedby={feedbackError ? "review-hint review-error" : "review-hint"}
+              placeholder="Add feedback (required for fixes or duplicates)"
+              aria-describedby={feedbackError ? "review-error" : undefined}
               className="cr-input mt-2 block w-full scroll-mt-32 aria-invalid:border-[var(--danger)]"
-              maxLength={1200} rows={2} />
+              maxLength={1200} rows={3} />
             <p id="review-error" aria-live="polite" className="mt-2 text-sm text-[var(--danger)] empty:mt-0">
               {feedbackError}
             </p>

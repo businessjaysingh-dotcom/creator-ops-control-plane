@@ -85,8 +85,7 @@
 .qa-tools {
   position: relative;
   z-index: 10;
-  justify-content: space-between;
-  flex-wrap: wrap-reverse;
+  gap: 32px;
 }
 .qa-tools, .qa-filters { background: var(--bg); }
 .qa-filters {
@@ -187,10 +186,16 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: min(64dvh, 168vw);
+  height: min(64dvh, (100vw - 32px) * 16 / 9);
+  container-type: size;
   background: #000;
 }
 .qa-player:fullscreen { height: 100%; }
+.qa-frame {
+  position: relative;
+  width: min(100cqw, 100cqh * 9 / 16);
+  aspect-ratio: 9 / 16;
+}
 .qa-player video {
   position: absolute;
   width: 100%;
@@ -221,6 +226,10 @@
   background: transparent center / 100% 3px no-repeat;
   accent-color: var(--focus);
 }
+@container (max-width: 235px) {
+  .qa-transport { padding-inline: 0; }
+  .qa-transport span { font-size: 10px; }
+}
 .qa-transport input::-webkit-slider-thumb {
   appearance: none;
   width: 10px;
@@ -238,7 +247,7 @@
 .qa-rail details, .qa-note { border-top: 1px solid var(--border); font-size: 13px; }
 .qa-rail summary { cursor: pointer; padding-block: 8px; }
 .qa-rail summary span { margin-left: 6px; font-size: 12px; }
-.qa-note { padding-top: 14px; margin-top: auto; }
+.qa-note { padding-top: 16px; }
 .qa-decisions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -255,20 +264,22 @@
   .qa-reject:hover:not(:disabled) { background: var(--danger-soft); }
 }
 @media (min-width: 1024px) {
-  .workspace-shell header[data-view="qa"] { max-width: none; padding: 14px 20px; }
+  .workspace-shell main:has(.qa-desk) > header[data-view="qa"] { display: none; }
   .workspace-shell main:has(.qa-desk) > .cr-safe-x { max-width: none; padding: 0; }
-  .qa-tools { padding-inline: 16px; }
+  .qa-tools { padding-inline: 20px; }
+  .qa-filters button { min-height: 56px; }
   .qa-desk {
     display: grid;
     grid-template-columns: clamp(232px, 21vw, 304px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: max(560px, 100dvh - 102px);
+    height: max(560px, 100dvh - 56px);
   }
   .qa-queue { border-right: 1px solid var(--border); }
   .qa-list, .qa-rail { overflow-y: auto; overscroll-behavior: contain; }
   .qa-queue input { font-size: 14px; }
   .qa-review {
     min-width: 0;
+    grid-template-rows: minmax(0, 1fr);
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 380px);
   }
@@ -276,7 +287,7 @@
   .qa-rail { padding: 12px 20px 20px; border-left: 1px solid var(--border); }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .qa-tools { padding-inline: 12px; }
+  .qa-tools { padding-inline: 12px; gap: 20px; }
   .qa-filters { gap: 12px; }
   .qa-rail { padding: 8px 12px 12px; }
   .qa-queue input { padding-inline: 8px; }
@@ -506,4 +517,38 @@
   .creator-clip .qa-thumbnail { grid-row: span 2; align-self: start; }
   .creator-entry { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
   .creator-entry > div { grid-row: span 2; }
+}
+
+/* Friday payout close */
+@media (min-width: 768px) {
+  .payout-preflight { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 24px; }
+}
+@media (max-width: 639px) {
+  .payout-totals > div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding-block: 8px; }
+  .payout-totals .cr-money { font-size: 18px; text-align: right; }
+  .payout-totals dd:last-child { grid-column: 1 / -1; margin: 0; }
+}
+
+/* Keep the agency editor beside the view title without changing the setup checklist. */
+.agency-inline { margin-bottom: 12px; }
+.agency-inline > section { border: 0; box-shadow: none; background: transparent; padding: 0; }
+.agency-inline h2 { font-size: 13px; }
+.agency-inline button:not(.cr-btn, .cr-btn-secondary) { color: var(--text-2); text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .agency-inline button:not(.cr-btn, .cr-btn-secondary):hover { color: var(--text); }
+}
+@media (min-width: 1024px) {
+  .workspace-shell main:has(.agency-inline) {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 0 24px 24px;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto);
+    align-content: start;
+    align-items: center;
+  }
+  .workspace-shell main:has(.agency-inline) > .cr-safe-x { display: contents; }
+  .workspace-shell main:has(.agency-inline) > header { margin: 0; padding-inline: 0; border: 0; }
+  .agency-inline { grid-area: 1 / 2; max-width: 420px; margin: 0 0 0 16px; }
+  .workspace-shell main:has(.agency-inline) > .cr-safe-x > :not(.agency-inline) { grid-column: 1 / -1; min-width: 0; }
 }

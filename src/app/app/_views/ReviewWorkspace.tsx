@@ -10,7 +10,7 @@ import {
   type Filter, type ReviewClip,
 } from "@/lib/qa-queue";
 import ReviewDetails, { type AssignmentOptions, type Decision } from "./ReviewDetails";
-import WorkspaceNav from "./WorkspaceNav";
+import { viewMeta } from "./meta";
 import QueueMetrics from "./QueueMetrics";
 
 const decisions = { approve: "approved", request_fix: "revision_requested", reject_duplicate: "rejected_duplicate" } as const;
@@ -32,7 +32,7 @@ export function reviewDelivery(logs: Pick<WebhookDeliveryLogItem, "provider" | "
   return { suffix: sent ? " · Sent to " + sent : "", warning: failed ? "Delivery failed for " + failed + "." : "" };
 }
 
-export default function ReviewWorkspace({ connected, initial, initialStatus, now, spark, creators, campaigns }: AssignmentOptions & {
+export default function ReviewWorkspace({ connected, initial, initialStatus, now, creators, campaigns }: AssignmentOptions & {
   initial: ReviewClip[]; initialStatus?: string; now: number; spark: number;
 }) {
   const router = useRouter();
@@ -231,8 +231,8 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
   return (
     <>
       <div className="qa-tools">
+        <h1 className="hidden shrink-0 text-[19px] font-bold tracking-tight lg:block">{viewMeta.qa.title}</h1>
         <QueueMetrics counts={totals} active={filter} select={selectStatus} busy={busy} />
-        <WorkspaceNav tabs counts={{ spark }} />
       </div>
       <div ref={pane} className="scroll-mt-28 lg:scroll-mt-20">
         <div role="status" aria-live="polite" aria-atomic="true">
@@ -273,7 +273,7 @@ export default function ReviewWorkspace({ connected, initial, initialStatus, now
                     </span>
                     <span className="my-1.5 line-clamp-2 font-semibold">{clip.clipTitle}</span>
                     <span className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>
+                      {filter === "all" && <span className="qa-status" data-status={clip.qaStatus}>{statusLabels[clip.qaStatus]}</span>}
                       {clip.isDuplicateHash && clip.qaStatus !== "rejected_duplicate" && <span>Same file</span>}
                       {clip.qaResult.hasBlockingFlag && <span className="text-[var(--danger)]">Flagged</span>}
                     </span>

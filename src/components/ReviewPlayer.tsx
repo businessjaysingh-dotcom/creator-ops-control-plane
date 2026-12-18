@@ -79,17 +79,19 @@ export default function ReviewPlayer({ player, src, title, poster }: {
 
   return (
     <div ref={frame} className="qa-player">
-      <video ref={player} src={src} poster={poster ?? undefined} aria-label={title} playsInline preload="metadata"
-        onClick={event => toggle(event.currentTarget)}
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onVolumeChange={event => setMuted(event.currentTarget.muted)}
-        onDurationChange={event => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-        onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
-        onError={() => setError("Video unavailable. Try opening the full video.")} />
-      {error && <p role="alert" className="absolute top-3 rounded-lg bg-black/90 p-3 text-sm">{error}</p>}
-      <ReviewTransport playing={playing} muted={muted} fullscreen={fullscreen} duration={duration} time={time}
-        seek={seek} expand={expand} play={() => player.current && toggle(player.current)}
-        mute={() => { if (player.current) player.current.muted = !player.current.muted; }} />
+      <div className="qa-frame">
+        <video ref={player} src={src} poster={poster ?? undefined} aria-label={title} playsInline preload="metadata"
+          onClick={event => toggle(event.currentTarget)}
+          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+          onVolumeChange={event => setMuted(event.currentTarget.muted)}
+          onDurationChange={event => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+          onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
+          onError={() => setError("Video unavailable. Try opening the full video.")} />
+        {error && <p role="alert" className="absolute top-3 rounded-lg bg-black/90 p-3 text-sm">{error}</p>}
+        <ReviewTransport playing={playing} muted={muted} fullscreen={fullscreen} duration={duration} time={time}
+          seek={seek} expand={expand} play={() => player.current && toggle(player.current)}
+          mute={() => { if (player.current) player.current.muted = !player.current.muted; }} />
+      </div>
     </div>
   );
 }

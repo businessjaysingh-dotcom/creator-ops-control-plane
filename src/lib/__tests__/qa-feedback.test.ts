@@ -76,9 +76,10 @@ it.each(["request_fix", "reject_duplicate"])("blocks missing or short %s feedbac
     connected: ["Slack", "Discord"], creators: [], campaigns: [], busy: false, setBusy: vi.fn(), feedback: { current: null },
     message: "", feedbackError: feedbackHint, onMessage: vi.fn(), onDecision: vi.fn(), onReopen: vi.fn(), onAssign: vi.fn(), back: vi.fn(),
   }));
-  expect(html).toContain("Optional for Approve");
+  expect(html).toContain('placeholder="Add feedback (required for fixes or duplicates)"');
+  expect(html).not.toContain("Optional for Approve");
   expect(html).toContain('aria-invalid="true"');
-  expect(html).toContain('aria-describedby="review-hint review-error"');
+  expect(html).toContain('aria-describedby="review-error"');
   expect(html).toMatch(/id="review-error" aria-live="polite"[^>]*>Enter at least 4 characters/);
 });
 

@@ -41,6 +41,7 @@ function fixHint({ provider, httpStatus }: Delivery) {
 export default function DeliveryLog({ log, connected }: { log: Delivery; connected: boolean }) {
   const [open, setOpen] = useState(false);
   const failed = log.status === "failed";
+  const badge = failed ? "cr-pill-danger" : log.status === "delivered" ? "cr-pill-ok" : "text-xs text-[var(--text-2)]";
   const provider = log.provider.charAt(0).toUpperCase() + log.provider.slice(1).replaceAll("_", " ");
   const panel = "delivery-" + log.id;
   return (
@@ -49,7 +50,7 @@ export default function DeliveryLog({ log, connected }: { log: Delivery; connect
         <div className="min-w-0 grow basis-64">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-medium">{provider} · {outcome(log)}</h3>
-            <span className={failed ? "cr-pill-danger" : "text-xs text-[var(--text-2)]"}>
+            <span className={"ml-auto " + badge}>
               {failed ? "Failed" : log.status === "replayed" ? "Retried" : log.status === "delivered" ? "Delivered" : "Pending"}
             </span>
           </div>
@@ -58,7 +59,7 @@ export default function DeliveryLog({ log, connected }: { log: Delivery; connect
             {connected ? fixHint(log) : `Reconnect ${provider} before retrying.`}
           </p>}
         </div>
-        <div className="flex flex-wrap items-center gap-x-5">
+        <div className="flex flex-wrap items-center gap-x-5 sm:min-w-44 sm:justify-end">
           {failed && (
             <OperatorAction endpoint="webhooks/simulate" payload={{ provider: log.provider, action: "replay", originalId: log.id }}>
               <button type="submit" disabled={!connected} className="cr-btn text-sm">Retry</button>

@@ -54,7 +54,7 @@ export default function ConnectionCard({ summary, available }: {
         <IntegrationMark name={provider} />
         <h2 className="font-semibold">{label}</h2>
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-[var(--text-2)]">
-          <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[var(--focus)]" : "bg-[var(--text-muted)]")} />
+          <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[#34D399]" : "bg-[var(--text-muted)] opacity-60")} />
           {connected ? "Connected" : current.enabled ? "Update required" : "Not connected"}
         </span>
       </div>
@@ -113,7 +113,7 @@ export default function ConnectionCard({ summary, available }: {
               Test
             </button>
           )}
-          <button className={connected ? quiet : "cr-btn"} disabled={!available || busy}
+          <button className={connected ? quiet : "cr-btn-secondary"} disabled={!available || busy}
             aria-label={(connected ? "Update " : "Connect ") + label}
             onClick={() => { setMode("save"); setNotice(""); }}>
             {connected ? "Update" : "Connect"}
