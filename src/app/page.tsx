@@ -3,18 +3,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import IntegrationMark from "@/components/IntegrationMark";
-import AmbientLayer from "@/components/landing/AmbientLayer";
-import ambient from "@/components/landing/AmbientLayer.module.css";
 import BeforeAfter from "@/components/landing/BeforeAfter";
 import Faq, { questions } from "@/components/landing/Faq";
 import Reveal from "@/components/landing/Reveal";
-import { description, themeColor, title } from "@/components/landing/metadata";
+import { description, title } from "@/components/landing/metadata";
 import MotionStory from "@/components/landing/MotionStory";
 import ProofStage from "@/components/landing/ProofStage";
 import Features from "@/components/landing/Features";
 import LandingNav from "@/components/landing/LandingNav";
 import LandingMenu from "@/components/LandingMenu";
-import { buttonStyle } from "@/components/Ui";
 import s from "./landing.module.css";
 
 export const metadata: Metadata = {
@@ -35,7 +32,7 @@ const faqJsonLd = {
   })),
 };
 
-export const viewport = { themeColor, colorScheme: "dark" };
+export const viewport = { themeColor: "#08090a", colorScheme: "dark" };
 
 const integrations = ["slack", "discord", "airtable", "wise", "dots"] as const;
 
@@ -61,8 +58,8 @@ function SectionLinks() {
 function Actions() {
   return (
     <div className={s.actions}>
-      <Link href="/signup" className={buttonStyle()}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
-      <a href="#how" className={buttonStyle("secondary")}>See a Friday close</a>
+      <Link href="/signup" className={s.primary}>Create agency workspace <ArrowRight size={18} aria-hidden /></Link>
+      <a href="#how" className={s.secondary}>See a Friday close</a>
     </div>
   );
 }
@@ -79,40 +76,37 @@ export default function LandingPage() {
           </nav>
           <div className={s.account}>
             <Link href="/login">Sign in</Link>
-            <div className={s.workspace}><Link href="/signup" className={buttonStyle()}>Create workspace</Link></div>
+            <div className={s.workspace}><Link href="/signup" className={s.primary}>Create workspace</Link></div>
             <LandingMenu><SectionLinks /></LandingMenu>
           </div>
         </div>
       </LandingNav>
       <main id="main">
-        <div className={`${s.wrap} ${s.hero} ${ambient.scope}`}>
-          <AmbientLayer scene="studio" />
+        <div className={`${s.wrap} ${s.hero}`}>
           <p className={s.audience}>For UGC, creator and TikTok Shop agencies</p>
           <h1>Every Friday payout, backed by proof.</h1>
           <p className={s.intro}>
-            Cadence Ops checks each clip, holds anyone not ready to be paid and hands you the Wise or Dots payout file. Keep Discord and Airtable.
+            Cadence Ops checks each clip, holds anyone not ready to be paid and hands you the Wise or Dots payout file.
           </p>
           <Actions />
-          <p className={s.setup}>Sample data loads in one click.</p>
         </div>
         <div id="proof-stage-slot"><ProofStage /></div>
         <MotionStory />
         <div id="stack" className={`${s.wrap} ${s.integrations}`}>
-          <p id="tools-label">Keeps Slack, Discord, Airtable, Wise and Dots</p>
-          <ul aria-hidden="true">
+          <ul aria-label="Works with">
             {integrations.map(mark => (
-              <li key={mark} data-integration={mark}><IntegrationMark name={mark} /></li>
+              <li key={mark} data-integration={mark}><IntegrationMark name={mark} />{mark[0].toUpperCase() + mark.slice(1)}</li>
             ))}
           </ul>
         </div>
-        <Features className={s.wrap} />
         <BeforeAfter className={s.wrap} />
+        <Features className={s.wrap} />
         <Faq className={s.wrap} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
         <section id="get-started" className={`${s.wrap} ${s.end}`} aria-labelledby="closing-title">
           <h2 id="closing-title"><span>Send Friday money with nothing to double check.</span></h2>
           <p className={s.intro}>Keep Slack, Discord and Airtable. Load sample data in one click.</p>
-          <Link href="/signup" className={buttonStyle()} data-skip-reveal>
+          <Link href="/signup" className={s.primary} data-skip-reveal>
             Create agency workspace <ArrowRight size={18} aria-hidden />
           </Link>
         </section>
@@ -131,7 +125,7 @@ export default function LandingPage() {
         <nav aria-label="Creators">
           <strong>Creators</strong>
           <Link href="/submit">Submit a clip</Link>
-          <Link href="/portal">Creator portal</Link>
+          <Link href="/portal" prefetch={false}>Creator portal</Link>
         </nav>
         <nav aria-label="Account">
           <strong>Account</strong>

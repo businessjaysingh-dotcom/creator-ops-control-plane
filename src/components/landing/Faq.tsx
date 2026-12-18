@@ -28,7 +28,7 @@ export const questions = [
 export default function Faq({ className }: { className: string }) {
   return (
     <section id="faq" className={`${className} ${s.section}`} aria-labelledby="faq-heading">
-      <div className={s.heading}>
+      <div>
         <p className={s.eyebrow}>FAQ</p>
         <h2 id="faq-heading">Questions agency founders ask</h2>
       </div>

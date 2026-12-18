@@ -1,45 +1,30 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import s from "./HowItWorks.module.css";
+import { usePlayback } from "./Reveal";
 
-export default function ClipLoop({ clip, active }: { clip: string; active: boolean }) {
+type Clip = "hook" | "packing" | "phoneshoot" | "renamed" | "studio" | "edit";
+
+export default function ClipLoop({ clip }: { clip: Clip }) {
+  const { paused } = usePlayback();
   const ref = useRef<HTMLVideoElement>(null);
-  const src = `/demo/clips/${clip}`;
+  const src = (clip === "studio" || clip === "edit" ? "/demo/ambient/" : "/demo/clips/") + clip;
 
   useEffect(() => {
-    const video = ref.current;
-    if (!video || !active) return;
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    function sync() {
-      if (!video) return;
-      if (visible && !preference.matches) video.play().catch(() => {});
-      else {
-        video.pause();
-        if (preference.matches && video.readyState) video.load();
-      }
-    }
+    const video = ref.current!;
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .35;
-      sync();
-    }, { threshold: .35 });
+      if (entry.isIntersecting && !paused) video.play().catch(() => {});
+      else video.pause();
+    });
     observer.observe(video);
-    preference.addEventListener("change", sync);
-    return () => {
-      observer.disconnect();
-      preference.removeEventListener("change", sync);
-      video.pause();
-    };
-  }, [active]);
+    return () => observer.disconnect();
+  }, [paused]);
 
   return (
-    <div className={s.loop}>
-      <video ref={ref} muted playsInline loop preload="none" width={360} height={640}
-        poster={src + ".jpg"} aria-hidden="true" tabIndex={-1}>
-        <source src={src + ".webm"} type="video/webm" />
-        <source src={src + ".mp4"} type="video/mp4" />
-      </video>
-    </div>
+    <video ref={ref} autoPlay={!paused} muted playsInline loop preload="auto"
+      poster={src + ".jpg"} aria-hidden="true" tabIndex={-1}>
+      <source src={src + ".webm"} type="video/webm" />
+      <source src={src + ".mp4"} type="video/mp4" />
+    </video>
   );
 }

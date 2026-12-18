@@ -14,7 +14,6 @@ export default function BeforeAfter({ className }: { className: string }) {
     <section id="before-after" aria-labelledby="comparison-title" className={`${className} ${s.section}`}>
       <p className={s.eyebrow}>Why agencies switch</p>
       <h2 id="comparison-title">Close Friday without chasing anyone</h2>
-      <p className={s.lead}>Every clip moves from upload to review to a checked payout line. Creators can see where their clips stand.</p>
       <div className={s.split}>
         <div className={s.head} aria-hidden>
           <strong>Friday today</strong>
@@ -33,7 +32,7 @@ export default function BeforeAfter({ className }: { className: string }) {
           ))}
         </dl>
       </div>
-      <p className={s.note}>Cadence Ops exports the file; your agency sends the money.</p>
+      <p className={s.note}>Cadence Ops exports the file. Your agency sends the money.</p>
     </section>
   );
 }

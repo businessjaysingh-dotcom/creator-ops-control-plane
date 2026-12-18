@@ -1,55 +1,22 @@
-.section:global(#faq) { padding-top: 0; scroll-margin-top: 88px; }
-.heading h2 {
-  font-size: var(--fs-h2);
-  line-height: 1.06;
-  letter-spacing: -.03em;
-  text-wrap: balance;
-}
-.eyebrow {
-  font-size: var(--fs-eyebrow);
-  line-height: var(--lh-eyebrow);
-  color: var(--text-muted);
-  margin-bottom: var(--stack-md);
-  font-weight: 500;
-}
-.list { margin-top: var(--stack-xl); border-bottom: 1px solid var(--border); }
-.list details { border-top: 1px solid var(--border); }
+.eyebrow { font-size: var(--fs-mini); color: var(--text-muted); margin-bottom: 12px; }
+.list { margin-top: 32px; border-bottom: 1px solid var(--border-strong); }
+.list details { border-top: 1px solid var(--border-strong); }
 .list summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--stack-md);
-  padding-block: var(--inset);
+  gap: 16px;
+  padding-block: 20px;
   list-style: none;
   cursor: pointer;
-  font-weight: 500;
-  color: var(--text);
-  font-size: var(--fs-question);
-  line-height: var(--lh-meta);
-  letter-spacing: -.005em;
-  text-wrap: pretty;
+  font-weight: var(--weight-medium);
 }
-.list details summary:focus-visible { outline-offset: -2px; }
 .list summary::-webkit-details-marker { display: none; }
-.list svg { flex: none; color: var(--text-2); }
+.list svg { flex: none; color: var(--text-muted); transition: transform var(--dur-stage) var(--ease-stage); }
 .list [open] svg { transform: rotate(180deg); }
-.list details p { padding-bottom: var(--inset); font-size: var(--fs-brand); color: var(--text-2); text-wrap: pretty; }
-@media (hover: hover) {
-  .list summary:hover, .list summary:hover svg { color: var(--btn-hover); }
-}
-
-@media (min-width: 1024px) {
-  .section {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: var(--stack-xl);
-    align-items: start;
-  }
-  .heading { position: sticky; top: 120px; }
+.list details p { padding-bottom: 24px; color: var(--text-2); text-wrap: pretty; }
+.list summary:hover svg { color: var(--text); }
+@media (min-width: 960px) {
+  .section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; align-items: start; }
   .list { margin-top: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .list svg { transition: transform 240ms var(--ease-landing); }
-  .list [open] p { animation: answer 240ms var(--ease-landing); }
-}
-@keyframes answer { from { opacity: 0; } to { opacity: 1; } }
