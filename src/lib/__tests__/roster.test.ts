@@ -63,6 +63,14 @@ describe("authenticated agency record actions", () => {
       owner_user_id: "owner",
     });
   });
+  it("saves only trimmed brief fields, clears blank briefs and rejects overlong input", async () => {
+    expect((await save({ ...campaign, summary: " One shot ", hook: "", avoid: "Logos" })).ok).toBe(true);
+    expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ brief_rules_json: { summary: "One shot", avoid: "Logos" } }));
+    expect((await save({ ...campaign, id, summary: " " })).ok).toBe(true);
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ brief_rules_json: {} }));
+    expect((await save({ ...campaign, id, hook: "x".repeat(201) })).ok).toBe(false);
+    expect(db.update).toHaveBeenCalledTimes(1);
+  });
   it("stores integer campaign rates", async () => {
     expect((await save(campaign)).ok).toBe(true);
     expect(db.from).toHaveBeenCalledWith("campaigns");

@@ -1,3 +1,6 @@
+import CampaignBrief from "@/components/CampaignBrief";
+import { publicBriefs } from "@/lib/brief";
+import { missingTargetColumns, weekStart } from "@/lib/roster";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -50,18 +53,33 @@ async function saveProof(form: FormData) {
 
 // cadence_portal authenticates the confirmed email and supplies creator IDs,
 // but only returns the verification status. Never accept lookup IDs from a URL.
-async function portalForm(profile: Profile, email?: string) {
-  if (!email) return taxFormName();
+async function portalDetails(profile: Profile, email?: string) {
+  const empty = { form: taxFormName(), brief: undefined };
+  if (!email) return empty;
   const admin = getSupabaseAdmin();
-  if (!admin) return taxFormName();
-  const { data: creator } = await admin.from("creators").select("org_id")
+  if (!admin) return empty;
+  const result = await admin.from("creators").select("org_id,default_campaign_id")
     .eq("id", profile.id).eq("handle", profile.handle).eq("email", email).maybeSingle();
-  if (!creator) return taxFormName();
+  const creator = missingTargetColumns(result.error) ? (await admin.from("creators").select("org_id")
+    .eq("id", profile.id).eq("handle", profile.handle).eq("email", email).maybeSingle()).data : result.data;
+  if (!creator) return empty;
   const { data } = await admin.from("legal_payees").select("id,tax_form_type")
     .eq("org_id", creator.org_id).eq("primary_handle", profile.handle).limit(2);
   const payee = data?.find(p => p.id === profile.id) ?? (data?.length === 1 ? data[0] : null);
   const type = taxFormTypes.safeParse(payee?.tax_form_type);
-  return taxFormName(type.success ? type.data : undefined);
+  const form = taxFormName(type.success ? type.data : undefined);
+  let campaignId = "default_campaign_id" in creator ? creator.default_campaign_id : undefined;
+  if (campaignId === null) {
+    const { data: latest } = await admin.from("video_submissions").select("campaign_id")
+      .eq("org_id", creator.org_id).eq("creator_id", profile.id).not("campaign_id", "is", null)
+      .gte("submitted_at", weekStart(new Date()).toISOString()).order("submitted_at", { ascending: false })
+      .order("id").limit(1).maybeSingle();
+    campaignId = latest?.campaign_id;
+  }
+  if (!campaignId) return { form, brief: undefined };
+  const { data: campaign } = await admin.from("campaigns").select("client_name,brief_rules_json")
+    .eq("org_id", creator.org_id).eq("id", campaignId).maybeSingle();
+  return { form, brief: campaign ? publicBriefs([campaign])[0] : undefined };
 }
 
 function clipStatusPill(status: string): { label: string; cls: string; showNote?: boolean } {
@@ -119,7 +137,7 @@ export default async function PortalPage() {
   ]);
   const portalOnly = !campaigns.data?.length && !creators.data?.length;
   const profiles: Profile[] = data ?? [];
-  const forms = await Promise.all(profiles.map(profile => portalForm(profile, user.email)));
+  const details = await Promise.all(profiles.map(profile => portalDetails(profile, user.email)));
 
   return (
     <div className="cr [&_header_button]:min-h-11">
@@ -170,7 +188,7 @@ export default async function PortalPage() {
 
         <div className="space-y-6">
           {profiles.map((profile, index) => {
-            const form = forms[index];
+            const { form, brief } = details[index];
             const { pendingTotal, paidTotal, heldTotal } = portalEarnings(profile.entries);
             const targetDays = Math.max(1, profile.target || 21);
             const streakBlocks = 21;
@@ -259,6 +277,8 @@ export default async function PortalPage() {
                   </div>}
                 </div>
 
+                {brief && <div className="mt-5"><CampaignBrief {...brief} /></div>}
+
                 {/* Drafts & Analytics Proof */}
                 <div className="mt-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -287,7 +307,7 @@ export default async function PortalPage() {
                               <span className={pill.cls}>{pill.label}</span>
                             </div>
                             {clip.proof?.startsWith("https://") && (
-                              <a href={clip.proof} target="_blank" rel="noreferrer"
+                              <a href={clip.proof} target="_blank" rel="noreferrer noopener"
                                 className="ml-auto inline-flex min-h-11 items-center gap-1 pointer-fine:hover:underline sm:ml-0">
                                 Saved link <ExternalLink size={14} aria-hidden />
                               </a>

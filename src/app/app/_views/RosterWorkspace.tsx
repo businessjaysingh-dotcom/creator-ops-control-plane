@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ExternalLink, ListFilter, Plus, Search, Upload } from "lucide-react";
+import { ArrowDownRight, ListFilter, Plus, Search, Upload } from "lucide-react";
+import PostStatus from "@/components/PostStatus";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, filterRoster, rosterFilters, rosterHref, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
 import { editClass, rails, TaxControl, useCreatorNotice } from "./CreatorControls";
@@ -15,6 +16,7 @@ export function creatorSubmitPath(path: string, creator: Creator, campaigns: Cam
   if (url.pathname !== "/submit") return null;
   url.searchParams.set("creator", creator.handle);
   const campaign = campaigns.find(c => c.id === creator.default_campaign_id);
+  if (campaign?.agencyToken) url.searchParams.set("agency", campaign.agencyToken);
   if (campaign) url.searchParams.set("campaign", campaign.client_name);
   return url.pathname + url.search;
 }
@@ -172,11 +174,9 @@ export default function RosterWorkspace({ submitPath, creators: initialCreators,
                       ) : `${row.approved} approved`}
                     </p>
                     {row.pending > 0 && <p>{row.pending} pending</p>}
-                    {row.livePost && (
-                      <a className="roster-post" href={row.livePost} target="_blank" rel="noopener noreferrer"
-                        aria-label={`Live post by ${row.handle} (opens in a new tab)`}>
-                        Live post <ExternalLink size={13} aria-hidden />
-                      </a>
+                    {row.approved > 0 && <PostStatus href={row.livePost} title={row.handle} count={row.posted} />}
+                    {row.posted > 0 && row.approved > row.posted && (
+                      <p className="text-[var(--text-muted)]">{row.approved - row.posted} not posted yet</p>
                     )}
                   </td>
                   <td className="roster-unpaid">

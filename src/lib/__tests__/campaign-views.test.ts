@@ -14,7 +14,7 @@ vi.mock("../audit", () => ({ weeklyAudit: async () => ({
   orgId: "agency", approvals: [], conflictingRates: true, unlinked: 0,
   summary: { creatorCount: 1, creators: [], taxHeldCents: 0, fraudHeldCents: 0, verifiedReadyCents: 0 },
 }) }));
-vi.mock("../intake", () => ({ intakePath: () => "/submit" }));
+vi.mock("../intake", () => ({ intakePath: () => "/submit", campaignAgency: () => undefined }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/_views/EmptyStateCard", () => ({ SampleLoader: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));

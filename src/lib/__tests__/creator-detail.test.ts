@@ -91,7 +91,7 @@ it("renders scoped history, notes, real balances and the creator controls", asyn
   const html = render(await page());
   expect(html).toMatch(/@kai.*Edit creator.*Wise.*1 \/ 4.*kai@example.org.*Verify W-8BEN for @kai/);
   expect(html).toMatch(/Unpaid.*\$35\.00.*Held.*\$10\.00.*Paid.*\$12\.00/);
-  expect(html).toMatch(/Unboxing.*Studio.*Approved.*Live post.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
+  expect(html).toMatch(/Unboxing.*Studio.*Approved.*Posted.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
   expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
   expect(html).toContain("/api/videos/a/poster");
   expect(html).toContain(`dateTime="${now}"`);

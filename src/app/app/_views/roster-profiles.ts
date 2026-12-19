@@ -1,3 +1,4 @@
+import { campaignAgency } from "@/lib/intake";
 import type { workspace } from "@/lib/session";
 import { payeeForms } from "@/lib/payee-forms";
 import { readPages } from "@/lib/read-pages";
@@ -16,8 +17,8 @@ export async function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof wo
     readPages<Campaign>((a, b) => {
       const table = db.from("campaigns");
       const query = targets
-        ? table.select("id,client_name,monthly_retainer_cents,base_rate_cents,streak_bonus_cents,weekly_clip_target", { count: "exact" })
-        : table.select("id,client_name,monthly_retainer_cents,base_rate_cents,streak_bonus_cents", { count: "exact" });
+        ? table.select("id,client_name,brief_rules_json,monthly_retainer_cents,base_rate_cents,streak_bonus_cents,weekly_clip_target", { count: "exact" })
+        : table.select("id,client_name,brief_rules_json,monthly_retainer_cents,base_rate_cents,streak_bonus_cents", { count: "exact" });
       return query.eq("org_id", orgId).order("client_name").order("id").range(a, b);
     }),
   ]);
@@ -30,5 +31,6 @@ export async function rosterProfiles({ db, orgId }: Awaited<ReturnType<typeof wo
     ] as const;
   });
   const [[creators, campaigns], forms] = await Promise.all([load, payeeForms({ db, orgId })]);
-  return [creators.map(c => ({ ...c, tax_form_type: forms.type(c) })), campaigns] as const;
+  return [creators.map(c => ({ ...c, tax_form_type: forms.type(c) })),
+    campaigns.map(c => ({ ...c, agencyToken: campaignAgency(orgId, c.client_name) }))] as const;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import CampaignBrief from "./CampaignBrief";
+import type { PublicBrief } from "@/lib/brief";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -20,18 +22,21 @@ function formatFileSize(bytes: number): string {
 
 export default function CreatorSubmitForm({
   configured,
+  briefs = [],
   initialCreator = "",
   initialCampaign = "",
   agency,
   uploads,
 }: {
   configured: boolean;
+  briefs?: PublicBrief[] | null;
   initialCreator?: string;
   initialCampaign?: string;
   agency?: string;
   uploads: boolean;
 }) {
   const demo = useSearchParams().get("demo");
+  const locked = agency?.split(".")[1] === "c";
   const showDemo = !configured || demo === "1";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -90,7 +95,7 @@ export default function CreatorSubmitForm({
     if (kind === "clean") {
       setCreatorHandle("@sofia.ugc");
       setSocialHandle("@sofia.macros");
-      setClientName("Field Notes");
+      if (!locked) setClientName("Field Notes");
       setBriefRef("Brief #FN-104");
       setClipTitle("Field Notes · Opening Hook");
       setVideoUrl(`https://drive.google.com/file/d/demo-clean-${suffix}/view`);
@@ -101,7 +106,7 @@ export default function CreatorSubmitForm({
     } else {
       setCreatorHandle("@tessa.creates");
       setSocialHandle("@tessa.glow2");
-      setClientName("GlowTrack");
+      if (!locked) setClientName("GlowTrack");
       setBriefRef("Airtable Brief #GT-109");
       setClipTitle(`GlowTrack · Morning Routine #${suffix}`);
       setVideoUrl(`https://drive.google.com/file/d/demo-flag-${suffix}/view`);
@@ -137,7 +142,7 @@ export default function CreatorSubmitForm({
         const presign = await fetch("/api/submissions/presign", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ agency, size: file.size, type: file.type, posterSize: frame?.size }),
+          body: JSON.stringify({ agency, clientName, size: file.size, type: file.type, posterSize: frame?.size }),
         });
         const signed = await presign.json();
         if (!presign.ok) {
@@ -329,6 +334,14 @@ export default function CreatorSubmitForm({
           </div>
         )}
 
+        {!created && briefs === null && (
+          <p role="status" className="mb-5 text-sm text-[var(--text-2)]">Couldn’t load campaign briefs. Refresh to try again.</p>
+        )}
+        {!created && !!briefs?.length && (
+          <div className="mb-6 space-y-2">
+            {briefs.map((brief, index) => <CampaignBrief key={index} {...brief} />)}
+          </div>
+        )}
         <form
           onSubmit={handleSubmit}
           hidden={Boolean(created)}
@@ -566,6 +579,8 @@ export default function CreatorSubmitForm({
                   required
                   placeholder="Field Notes"
                   name="clientName"
+                  readOnly={locked}
+                  maxLength={120}
                   autoComplete="off"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}

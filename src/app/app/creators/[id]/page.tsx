@@ -1,6 +1,7 @@
 import { intakePath } from "@/lib/intake";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import PostStatus from "@/components/PostStatus";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { z } from "zod";
 import LocalTime from "@/components/LocalTime";
@@ -91,8 +92,9 @@ export default async function CreatorDetail({ params, searchParams }: {
               </div>
               <div className="flex flex-wrap items-center gap-x-4">
                 <span className={clip.qa_status === "approved" ? "cr-pill-ok" : "detail-pill"}>{statusLabels[clip.qa_status]}</span>
-                {live && <a className="detail-link" href={live} rel="noopener noreferrer" target="_blank">
-                  Live post <ExternalLink size={14} aria-hidden />
+                {clip.qa_status === "approved" ? <PostStatus href={live} title={creator.handle} /> :
+                  live && <a className="detail-link" href={live} rel="noopener noreferrer" target="_blank">
+                  Saved link <ExternalLink size={14} aria-hidden />
                 </a>}
               </div>
             </li>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { briefFields, parseBrief } from "@/lib/brief";
 import TaxFormSelect from "./TaxFormSelect";
 import { defaultTaxForm } from "@/lib/tax-forms";
 import { saveRecord } from "@/app/app/roster-actions";
@@ -42,6 +43,7 @@ export default function RecordEditor(props: Props) {
   const originalForm = creator?.tax_form_type ?? defaultTaxForm;
   const [taxForm, setTaxForm] = useState(originalForm);
   const campaign = props.kind === "campaign" ? props.record : undefined;
+  const brief = parseBrief(campaign?.brief_rules_json);
   const item = props.kind === "creator" ? "creator" : "campaign";
   const isNew = !props.record;
 
@@ -263,6 +265,19 @@ export default function RecordEditor(props: Props) {
                 Enter 1 to 50 clips per week, or 0 for no target.
               </p>
             </div>
+            {props.kind === "campaign" && (
+              <fieldset className="grid min-w-0 gap-3 border-t border-[var(--border)] pt-3 sm:col-span-2 sm:grid-cols-2">
+                <legend className="pr-3 text-sm font-semibold text-[var(--text)]">Campaign brief (optional)</legend>
+                <p className="sm:col-span-2">Creators can read this on the intake form and in their portal. Leave out rates and private notes.</p>
+                {briefFields.map(([key, label, limit]) => (
+                  <label key={key} className="min-w-0">
+                    <span className="font-medium text-[var(--text)]">{label}</span>
+                    <textarea name={key} maxLength={limit} rows={3} autoComplete="off"
+                      defaultValue={brief[key]} className="cr-input mt-1.5 block w-full resize-y" />
+                  </label>
+                ))}
+              </fieldset>
+            )}
           </fieldset>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">

@@ -1,3 +1,4 @@
+import type { Brief } from "./brief";
 import { taxFormTypes } from "./tax-forms";
 import { z } from "zod";
 
@@ -20,6 +21,8 @@ export type Campaign = {
   id: string; client_name: string; monthly_retainer_cents: number;
   base_rate_cents: number; streak_bonus_cents: number;
   weekly_clip_target?: number;
+  brief_rules_json?: Brief;
+  agencyToken?: string;
 };
 
 // Postgres reports missing columns on reads, PostgREST can report a schema cache miss on writes.
@@ -65,7 +68,7 @@ type WeeklyClip = {
 };
 
 type Activity = Creator & {
-  approved: number; pending: number; unpaid: number; held: number; portal: boolean;
+  approved: number; posted: number; pending: number; unpaid: number; held: number; portal: boolean;
   weeklyCampaignId: string | null; livePost: string | null;
 };
 
@@ -89,7 +92,7 @@ export function rosterRows(
 ) {
   const rows: Activity[] = creators.map(creator => ({
     weeklyCampaignId: null, livePost: null,
-    ...creator, approved: 0, pending: 0, unpaid: 0, held: 0,
+    ...creator, approved: 0, posted: 0, pending: 0, unpaid: 0, held: 0,
     portal: creatorFields.shape.email.safeParse(creator.email).success,
   }));
   const byId = new Map(rows.map(row => [row.id, row]));
@@ -105,10 +108,16 @@ export function rosterRows(
     if (!row.weeklyCampaignId && clip.campaign_id && campaignsById.has(clip.campaign_id)) {
       row.weeklyCampaignId = clip.campaign_id;
     }
-    row.livePost ??= livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
     if (clip.qa_status === "approved" && clip.reviewed_at) {
       const reviewed = Date.parse(clip.reviewed_at);
-      if (reviewed >= start && reviewed <= now.getTime()) row.approved++;
+      if (reviewed >= start && reviewed <= now.getTime()) {
+        row.approved++;
+        const link = livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
+        if (link) {
+          row.posted++;
+          row.livePost ??= link;
+        }
+      }
     }
     if (clip.qa_status === "pending_qa") row.pending++;
   }

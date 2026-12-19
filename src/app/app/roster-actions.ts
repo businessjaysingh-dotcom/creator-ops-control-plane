@@ -1,5 +1,7 @@
 "use server";
 
+import { briefFields, briefSchema } from "@/lib/brief";
+import { campaignAgency } from "@/lib/intake";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { taxFormName } from "@/lib/tax-forms";
@@ -31,6 +33,7 @@ const schema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("campaign"),
+      brief_rules_json: briefSchema.optional(),
       id,
       client_name: z.string().trim().min(1).max(120),
       monthly_retainer_cents: cents,
@@ -50,6 +53,11 @@ export async function saveRecord(
   const fields = Object.fromEntries(
     [...form].filter(([key]) => !key.startsWith("$ACTION_")),
   );
+  if (fields.kind === "campaign" && briefFields.some(([key]) => form.has(key))) {
+    const brief = Object.fromEntries(briefFields.map(([key]) => [key, fields[key]]));
+    for (const [key] of briefFields) delete fields[key];
+    Object.assign(fields, { brief_rules_json: brief });
+  }
   const parsed = schema.safeParse(fields);
   if (!parsed.success)
     return { ok: false, message: parsed.error.issues[0].message };
@@ -111,7 +119,8 @@ export async function saveRecord(
   revalidatePath("/portal");
   return {
     ok: true,
-    saved: { ...values, id: data.id },
+    saved: { ...values, id: data.id, ...("client_name" in values
+      ? { agencyToken: campaignAgency(orgId, values.client_name) } : {}) },
     message: id
       ? "Changes saved."
       : kind === "creator"

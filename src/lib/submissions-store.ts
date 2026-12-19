@@ -190,7 +190,7 @@ export async function pendingCount({ db, orgId }: ScopedDb) {
   return error ? null : count;
 }
 
-async function intakeLinks({ db, orgId }: ScopedDb, handle: string, client: string) {
+async function intakeLinks({ db, orgId }: ScopedDb, handle: string, client: string, scoped: boolean) {
   // Compare literal names. Handles and client names may contain wildcard characters.
   const [creators, campaigns] = await Promise.all([
     readPages((a, b) => db.from("creators").select("id,handle,default_campaign_id", { count: "exact" })
@@ -202,7 +202,7 @@ async function intakeLinks({ db, orgId }: ScopedDb, handle: string, client: stri
   const matches = creators.filter(c => normalize(c.handle) === normalize(handle));
   const creator = matches.length === 1 ? matches[0] : null;
   const named = campaigns.filter(c => c.client_name.trim().toLowerCase() === client.trim().toLowerCase());
-  const campaign = named.length ? (named.length === 1 ? named[0] : null)
+  const campaign = named.length || scoped ? (named.length === 1 ? named[0] : null)
     : campaigns.find(c => c.id === creator?.default_campaign_id);
   return { creator_id: creator?.id ?? null, campaign_id: campaign?.id ?? null };
 }
@@ -215,7 +215,7 @@ export async function insertLiveSubmission(
   submission?: SubmissionClip;
   duplicateDetected?: boolean;
 }> {
-  const context = await intakeContext(input.agency);
+  const context = await intakeContext(input.agency, input.clientName);
   if (!context) return { ok: false, error: "This intake link is unavailable." };
   const { supabase, org } = context;
   const upload = input.receipt
@@ -269,8 +269,10 @@ export async function insertLiveSubmission(
         .digest("hex")
         .slice(0, 24);
 
-  const links = await intakeLinks({ db: supabase, orgId: org.id }, normalizedHandle, input.clientName)
+  const scoped = input.agency?.split(".")[1] === "c";
+  const links = await intakeLinks({ db: supabase, orgId: org.id }, normalizedHandle, input.clientName, scoped)
     .catch(() => ({ creator_id: null, campaign_id: null }));
+  if (scoped && !links.campaign_id) return { ok: false, error: "Ask your agency for a current campaign link." };
   const record = {
     ...links,
     org_id: org.id,

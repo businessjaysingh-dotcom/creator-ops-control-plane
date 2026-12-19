@@ -63,6 +63,12 @@ it("chooses the latest valid posted link independently of the latest campaign", 
   expect(rosterRows([creator], [{ ...clip, submitted_at: sunday }], [], campaigns, now)[0].livePost).toBeNull();
 });
 
+it("counts only approved posts even when a pending clip has a newer link", () => {
+  const [row] = rosterRows([creator], [clip, { ...fresh, qa_status: "pending_qa" },
+    { ...fresh, live_post_url: null }], [], campaigns, now);
+  expect(row).toMatchObject({ approved: 2, posted: 1, livePost: clip.live_post_url });
+});
+
 it("shows safe portal links when a live post is absent", () => {
   const proof = { ...clip, live_post_url: null, analytics_proof_url: "https://example.org/proof" };
   const creators = rosterRows([creator], [proof], [], campaigns, now);
@@ -86,8 +92,9 @@ it("renders real ratios, pending counts, one safe link and the same count as the
   for (const label of ["Clips this week", "1 / 4", "1 pending", "0 / 2", "0 approved", "1 / 1",
     "2 behind pace", "Behind pace (2)", "4 clips / week", "No weekly target"]) expect(html).toContain(label);
   expect(html).not.toContain("0 pending");
-  expect(html.match(/>Live post/g)).toHaveLength(1);
+  expect(html.match(/>Posted/g)).toHaveLength(1);
+  expect(html).toContain("Not posted yet");
   expect(html).toContain('href="https://example.org/post" target="_blank" rel="noopener noreferrer"');
-  expect(render(rows.slice(2))).not.toMatch(/roster-pace|Live post/);
+  expect(render(rows.slice(2))).not.toMatch(/roster-pace|>Posted/);
   expect(withPacing(rows, [{ ...campaigns[0], weekly_clip_target: 1 }])[0].behindPace).toBe(false);
 });

@@ -6,7 +6,7 @@ import { issueUpload, uploadsEnabled } from "@/lib/r2";
 import { posterSize, videoSpec } from "@/lib/video-upload";
 
 const requestSchema = videoSpec
-  .extend({ posterSize: posterSize.optional(), agency: z.string().max(128).optional() })
+  .extend({ posterSize: posterSize.optional(), clientName: z.string().max(120).optional(), agency: z.string().max(128).optional() })
   .strict();
 
 export async function POST(request: Request) {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       { error: "Uploads unavailable. Submit a link instead." },
       { status: 503 },
     );
-  const context = await intakeContext(parsed.data.agency);
+  const context = await intakeContext(parsed.data.agency, parsed.data.clientName);
   if (!context)
     return Response.json(
       { error: "This intake link is unavailable." },

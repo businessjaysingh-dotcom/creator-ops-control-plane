@@ -79,6 +79,19 @@ it("names only the payee form for the confirmed portal creator and agency", asyn
     ["org_id", "agency"], ["primary_handle", "@example"]]);
 });
 
+it("scopes the portal brief to the verified creator’s agency and assignment", async () => {
+  const db = {
+    from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValueOnce({ data: { org_id: "mine", default_campaign_id: "assigned" } })
+      .mockResolvedValueOnce({ data: { client_name: "Field Notes", brief_rules_json: { hook: "Show the cover", rate: "private" } } }),
+    limit: async () => ({ data: [] }),
+  };
+  admin.mockReturnValueOnce(db);
+  expect(await renderClip("approved")).toMatch(/Field Notes.*Show the cover.*Submitted drafts/);
+  expect(db.eq.mock.calls.slice(-2)).toEqual([["org_id", "mine"], ["id", "assigned"]]);
+  expect(db.select).toHaveBeenLastCalledWith("client_name,brief_rules_json");
+});
+
 it("shows the switch for either kind of owned record, independent of the creator profile", async () => {
   expect(await renderClip("approved")).not.toContain("Workspace");
   owned.mockReturnValueOnce({ data: ["campaign"] });

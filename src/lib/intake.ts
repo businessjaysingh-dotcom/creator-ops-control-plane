@@ -28,9 +28,20 @@ export function intakePath(orgId: string) {
   return "/submit?agency=" + orgId + "." + signIntake("agency:" + orgId);
 }
 
-export function intakeOrgId(agency?: string) {
+// Bind newly copied campaign links to the name, so dropping the prefill
+// cannot turn a creator link into an agency-wide brief directory.
+export function campaignAgency(orgId: string, name: string) {
+  if (!canSign()) return undefined;
+  return orgId + ".c." + signIntake("campaign:" + orgId + ":" + name.trim());
+}
+
+export function intakeOrgId(agency?: string, campaign?: string) {
   if (agency === undefined) return process.env.CADENCE_AGENCY_ORG_ID;
   const [id, sig, ...extra] = agency.split(".");
+  if (sig === "c") {
+    if (!campaign?.trim() || extra.length !== 1 || !z.string().uuid().safeParse(id).success) return;
+    return validSignature("campaign:" + id + ":" + campaign.trim(), extra[0]) ? id : undefined;
+  }
   return !extra.length &&
     z.string().uuid().safeParse(id).success &&
     sig &&
@@ -39,8 +50,8 @@ export function intakeOrgId(agency?: string) {
     : undefined;
 }
 
-export async function intakeContext(agency?: string) {
-  const orgId = intakeOrgId(agency);
+export async function intakeContext(agency?: string, campaign?: string) {
+  const orgId = intakeOrgId(agency, campaign);
   const supabase = getSupabaseAdmin();
   if (!supabase || !orgId) return null;
   const { data: org } = await supabase
