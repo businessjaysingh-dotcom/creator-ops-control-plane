@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Files, Fingerprint, LockKeyhole, MessageSquare } from "lucide-react";
+import { Files, FileVideo, Fingerprint, LockKeyhole } from "lucide-react";
 import { hook, portal, renamed, status } from "./samplePayouts";
 import { hookHash } from "./clipHashes";
 import { storyStops } from "./motion";
-import ClipLoop from "./ClipLoop";
 import { DemoExports, DemoLedger, type Review } from "./DemoLedger";
 import { ReviewControls } from "./ProofStage";
 import s from "./MotionStory.module.css";
@@ -20,18 +19,14 @@ const beats = [
 function Uploads() {
   return (
     <div className={s.pile}>
-      <div className={s.message}><MessageSquare size={15} />{hook.handle}<span>Did this one go through?</span></div>
-      {[hook.file, renamed].map((name, i) => (
+      {[hook.file, renamed].map(name => (
         <div className={s.upload} key={name}>
-          <ClipLoop clip={i ? "renamed" : "hook"} />
-          <div>
-            <strong>{name}</strong>
-            <code><Fingerprint size={14} aria-label="SHA-256" />{hookHash}</code>
-            {i ? <span className={s.blocked}>Blocked: same SHA-256</span>
-              : <span><ArrowDownToLine size={14} />Upload received</span>}
-          </div>
+          <FileVideo size={28} aria-hidden />
+          <strong>{name}</strong>
+          <code>{hookHash}</code>
         </div>
       ))}
+      <span className={s.blocked}><Fingerprint size={16} />Blocked: same SHA-256</span>
     </div>
   );
 }
@@ -40,7 +35,6 @@ function ReviewClip() {
   const [decision, setDecision] = useState<Review>(status.review);
   return (
     <div className={s.review}>
-      <ClipLoop clip="hook" />
       <ReviewControls compact value={decision} onChange={setDecision} />
     </div>
   );
@@ -85,7 +79,7 @@ export default function MotionStory() {
     function update() {
       if (!media.matches) return;
       const { top, height } = section.getBoundingClientRect();
-      const progress = (header - top) / (height - innerHeight + header);
+      const progress = (header - top) / Math.max(1, height - innerHeight + header);
       setBeat(storyStops.reduce((current, stop, i) => progress >= stop ? i : current, 0));
     }
     function sync() {
@@ -105,7 +99,7 @@ export default function MotionStory() {
 
   function jump(index: number) {
     const { top, height } = track.current!.getBoundingClientRect();
-    scrollTo({ top: scrollY + top - header + (height - innerHeight + header) * (storyStops[index] + 0.01), behavior: "instant" });
+    scrollTo({ top: scrollY + top - header + Math.max(1, height - innerHeight + header) * (storyStops[index] + 0.01), behavior: "instant" });
   }
 
   return (

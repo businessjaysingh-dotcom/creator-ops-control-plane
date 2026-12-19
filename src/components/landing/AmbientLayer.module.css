@@ -1,2 +1,0 @@
-.preview { overflow: hidden; border-radius: var(--radius-8); background: var(--player-bg); }
-.preview video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }

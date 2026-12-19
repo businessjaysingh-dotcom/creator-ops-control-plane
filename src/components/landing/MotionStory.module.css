@@ -2,9 +2,16 @@
 .pin { display: grid; gap: 48px; }
 .beat { display: grid; gap: 24px; min-width: 0; }
 .copySlot { background: var(--bg); }
-.copySlot > span, .beat nav, .label, .message, .portal, .upload span { font-size: var(--fs-mini); }
-.copySlot > span, .label, .message, .upload code { color: var(--text-muted); }
-.copySlot h2 { margin: 14px 0; }
+.beat nav, .label, .portal, .blocked, .upload { font-size: var(--fs-mini); }
+.label, .upload svg { color: var(--text-muted); }
+.copySlot > span {
+  font: var(--weight-medium) 12px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: block;
+}
+.copySlot h2 { margin: 9px 0 14px; }
 .copySlot p { color: var(--text-2); max-width: 48ch; }
 .beat nav { display: flex; gap: 8px; margin-top: 32px; }
 .beat nav button {
@@ -14,7 +21,8 @@
   color: var(--text-muted);
   transition: background-color var(--dur-ui) var(--ease-ui), color var(--dur-ui) var(--ease-ui);
 }
-.beat nav button:hover, .beat nav button[aria-current] { color: var(--text); background: var(--surface); }
+.beat nav button[aria-current] { color: var(--text); background: var(--surface); }
+.stage, .upload { box-shadow: var(--surface-highlight); }
 .stage {
   min-height: 500px;
   min-width: 0;
@@ -25,29 +33,54 @@
   border-radius: var(--radius-16);
   container-type: inline-size;
 }
-.label, .portal > div, .message, .upload code, .upload span { display: flex; align-items: center; gap: 8px; }
+.label, .portal > div, .blocked { display: flex; align-items: center; gap: 8px; }
 .label { padding: 16px 24px; justify-content: space-between; border-bottom: 1px solid var(--border-strong); }
 .label span { color: var(--text-2); font-weight: var(--weight-medium); }
 .visual { display: grid; align-content: center; gap: 28px; padding: 24px clamp(16px, 7cqw, 56px); flex: 1; }
-.pile { display: grid; gap: 12px; width: min(100%, 396px); margin: auto; }
-.message { flex-wrap: wrap; padding-bottom: 4px; }
-.message span { color: var(--text-2); }
+.pile {
+  --link-width: clamp(16px, 7cqw, 40px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px var(--link-width);
+  width: min(100%, 460px);
+  margin: auto;
+}
 .upload {
-  display: flex;
-  gap: 20px;
-  padding: 14px;
-  align-items: center;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 0;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-12);
-  opacity: 1;
 }
-.upload video { width: 68px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius-6); }
-.upload code { margin-bottom: 12px; font: var(--fs-mini)/var(--lh-small) var(--font-mono); }
-.upload span { color: var(--text-2); width: fit-content; }
-.upload .blocked { background: var(--danger-soft); color: var(--danger); padding: 2px 8px; border-radius: var(--radius-4); }
-.review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 1.1fr); align-items: center; gap: 28px; }
-.review video { width: 100%; max-height: 380px; aspect-ratio: 9 / 16; object-fit: contain; background: var(--player-bg); border-radius: var(--radius-8); }
+.upload:first-child { grid-column: 1; }
+.upload:nth-child(2) { grid-column: 2; }
+.pile::before {
+  content: "";
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+  width: var(--link-width);
+  height: 1px;
+  background: var(--border-control);
+}
+.upload code {
+  padding: 4px 6px;
+  background: var(--surface-hover);
+  color: var(--text-2);
+  border-radius: var(--radius-4);
+  font: 12px/1.4 var(--font-mono);
+}
+.blocked {
+  grid-column: 1 / -1;
+  justify-self: center;
+  background: var(--danger-soft);
+  color: var(--danger);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+.review { width: min(100%, 360px); margin: auto; }
 .portal { padding: 8px 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-12); background: var(--surface); }
 .portal > div { padding-block: 10px; flex-wrap: wrap; }
 .portal > div + div { border-top: 1px solid var(--border-strong); }
@@ -56,29 +89,35 @@
 .portal > div:nth-child(2) span { color: var(--success); }
 
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .story { height: 380svh; margin-block: 0; }
-  .pin { position: sticky; top: 64px; height: calc(100svh - 64px); align-content: center; }
-  .beat { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 76px); }
-  .copySlot { min-height: 220px; display: flex; justify-content: center; flex-direction: column; }
+  .story {
+    display: flow-root;
+    height: 320svh;
+    margin-block: clamp(48px, 6vw, 80px) 0;
+  }
+  .pin {
+    --inset: clamp(40px, 7svh, 72px);
+    position: sticky;
+    top: 64px;
+    min-height: 0;
+    height: auto;
+    /* Reserve the inset under the sticky nav without adding it to the entry gap. */
+    margin-top: calc(-1 * var(--inset));
+    padding-block: var(--inset) 48px;
+    align-content: start;
+  }
+  .beat { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: start; gap: clamp(32px, 5vw, 76px); }
   .copySlot, .visual { animation: enter var(--dur-stage) var(--ease-stage); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .upload { animation: drop var(--dur-stage) var(--ease-stage); }
-  .upload:last-child { animation-delay: var(--dur-ui); }
   .visual > div:first-child > strong { animation: enter var(--dur-stage) var(--ease-stage); }
 }
 @container (max-width: 458px) {
   .visual { padding: 18px 14px; }
-  .review { gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
-  .upload { gap: 12px; padding: 10px; }
-  .upload video { width: 54px; }
-}
-@container (max-width: 388px) {
-  .review { grid-template-columns: minmax(0, 1fr); }
-  .review video { height: 242px; }
   .label { padding-inline: 16px; }
-  .message { gap: 5px; }
-  .upload span { line-height: var(--lh-small); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .beat nav button:hover { color: var(--text); background: var(--surface); }
 }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes drop { from { transform: translateY(-6px); } to { transform: translateY(0); } }

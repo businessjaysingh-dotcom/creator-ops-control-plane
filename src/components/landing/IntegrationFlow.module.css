@@ -1,0 +1,31 @@
+.flow {
+  display: flex;
+  gap: 4px;
+  width: min(100%, 400px);
+  align-self: center;
+  margin-inline: auto;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.tool { display: grid; justify-items: center; gap: 10px; }
+.tool svg { width: 24px; height: 24px; }
+.line {
+  flex: 1;
+  height: 1px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: var(--border-solid);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, .55), transparent);
+    animation: travel 3.2s linear infinite;
+  }
+}
+@keyframes travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

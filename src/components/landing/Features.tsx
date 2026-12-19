@@ -1,8 +1,7 @@
-import { Check, LockKeyhole } from "lucide-react";
-import IntegrationMark from "../IntegrationMark";
-import { creator, hook, portal, status } from "./samplePayouts";
-import ClipLoop from "./ClipLoop";
-import AmbientLayer from "./AmbientLayer";
+import { FileVideo, Fingerprint, LockKeyhole } from "lucide-react";
+import IntegrationFlow from "./IntegrationFlow";
+import { creator, hook, portal, renamed, status } from "./samplePayouts";
+import { hookHash } from "./clipHashes";
 import s from "./Features.module.css";
 
 export default function Features({ className }: { className: string }) {
@@ -20,29 +19,24 @@ export default function Features({ className }: { className: string }) {
           <p>Held lines stay out of the Wise or Dots file.</p>
         </article>
         <article>
-          <div className={s.clips}>
-            <ClipLoop clip="hook" /><ClipLoop clip="packing" /><ClipLoop clip="phoneshoot" />
-            <div><ClipLoop clip="renamed" /><span>Blocked</span></div>
+          <div className={s.match}>
+            <div><FileVideo size={16} />{hook.file}</div>
+            <div><FileVideo size={16} />{renamed}<span>{status.blocked}</span></div>
+            <code><Fingerprint size={16} />{hookHash}</code>
           </div>
           <h3>Never pay twice for one clip.</h3>
           <p>A repeat upload is stopped before anyone reviews it.</p>
         </article>
         <article>
-          <div className={s.tools}>
-            {(["discord", "airtable", "wise", "dots"] as const).map(name => (
-              <span key={name}><IntegrationMark name={name} />{name[0].toUpperCase() + name.slice(1)}</span>
-            ))}
-          </div>
+          <IntegrationFlow />
           <h3>Your team hears it where they already work.</h3>
-          <p>Send reviews to Discord and Airtable. Export cleared payouts to Wise or Dots.</p>
+          <p>Send reviews to Slack, Discord and Airtable. Export cleared payouts to Wise or Dots.</p>
         </article>
         <article>
           <div className={s.portal}>
-            <AmbientLayer scene="edit" />
-            <div><span><LockKeyhole size={14} /> Creator portal</span>
-              <span><Check size={14} />{status.approved}</span>
-              <span>Pending <b>{portal.pending}</b></span>
-            </div>
+            <div><LockKeyhole size={15} /> Creator portal <span>{hook.handle}</span></div>
+            <div>Pending <b>{portal.pending}</b></div>
+            <div>Bonus <span className={s.hold}>{status.held}</span></div>
           </div>
           <h3>Bonuses wait for proof.</h3>
           <p>Creators see pending earnings while you check a view spike.</p>
