@@ -26,7 +26,7 @@ export const viewMeta = {
   clients: {
     title: "Clients",
     subtitle:
-      "Compare monthly client retainers against linked creator ledger costs recorded this month.",
+      "Track approvals and live posts, then share this week’s delivery with each client.",
     group: "clients" as const,
   },
   roster: {

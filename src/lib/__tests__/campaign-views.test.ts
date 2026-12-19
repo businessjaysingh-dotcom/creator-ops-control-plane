@@ -14,7 +14,7 @@ vi.mock("../audit", () => ({ weeklyAudit: async () => ({
   orgId: "agency", approvals: [], conflictingRates: true, unlinked: 0,
   summary: { creatorCount: 1, creators: [], taxHeldCents: 0, fraudHeldCents: 0, verifiedReadyCents: 0 },
 }) }));
-vi.mock("../intake", () => ({ intakePath: () => "/submit", campaignAgency: () => undefined }));
+vi.mock("../intake", () => ({ intakePath: () => "/submit", campaignAgency: () => undefined, canSign: () => false }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/_views/EmptyStateCard", () => ({ SampleLoader: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -33,7 +33,7 @@ const db = {
     return {
       select(fields: string) {
         return {
-          eq() { return this; }, neq() { return this; }, gte() { return this; }, lte() { return this; }, order() { return this; },
+          eq() { return this; }, neq() { return this; }, gte() { return this; }, lt() { return this; }, lte() { return this; }, order() { return this; },
           throwOnError: async () => page,
           range: async () => fields.includes("weekly_clip_target") ? { error: { code: targetError } } : page,
         };
@@ -47,13 +47,16 @@ it("keeps delivery history in Connections and removes campaign editing", async (
   expect(html).toContain("Event delivery log");
   expect(html).not.toMatch(/Campaign payout rules|Save rates|Base clip rate/);
 });
-it("links read-only margins and conflicting rates to the Roster campaigns section", async () => {
-  for (const view of [ClientsView, PayoutsView]) {
-    const html = render(await view());
-    expect(html).toContain('href="/app?view=roster#campaigns"');
-    expect(html).toContain("Edit rates in Roster");
-    expect(html).not.toMatch(/Save rates|name="retainer"/);
-  }
+it("edits the campaign in Clients while payout conflicts still link to Roster", async () => {
+  const html = render(await ClientsView());
+  expect(html).toContain("Agency client");
+  expect(html).toContain("Edit brief &amp; rates");
+  expect(html).toContain("0 approved · 0 posted this week");
+  expect(html).toContain("Monthly retainer $100.00");
+  expect(html).not.toContain("Edit rates in Roster");
+  const payout = render(await PayoutsView());
+  expect(payout).toContain('href="/app?view=roster#campaigns"');
+  expect(payout).toContain("Edit rates in Roster");
 });
 it("loads existing rates and creators before 010, without masking unrelated errors", async () => {
   targetError = "42703";

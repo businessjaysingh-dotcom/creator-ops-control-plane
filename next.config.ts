@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
           ].join("; "),
         },
       ],
-    }, ...["/submit", "/report/:path*"].map(source => ({
+    }, ...["/submit", "/report/:path*", "/api/report/:path*"].map(source => ({
       source,
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
     }))];

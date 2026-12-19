@@ -30,7 +30,7 @@ it("keeps the original posted instant for local formatting and removes visible z
   const html = render(React.createElement(BatchClose, { batch }));
   expect(html).toContain('dateTime="' + approved_at + '"');
   expect(html).not.toContain("UTC");
-  for (const [file, label] of [["PostsView", "Expires"], ["ClientsView", "Linked creator costs this month"],
+  for (const [file, label] of [["PostsView", "Expires"], ["ClientsView", "Linked creator pay this month"],
     ["PayoutsView", "{summary.periodLabel}. Live estimates"]]) {
     const view = readFileSync("src/app/app/_views/" + file + ".tsx", "utf8");
     expect(view).toContain(label);

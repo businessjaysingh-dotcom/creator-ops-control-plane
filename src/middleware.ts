@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Only the report media handler authenticates with a report signature.
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      /^\/api\/report\/[^/]+\/video\/[^/]+$/.test(path)) return NextResponse.next();
   if (
     (path === "/api/submissions" || path === "/api/submissions/presign") &&
     request.method === "POST"

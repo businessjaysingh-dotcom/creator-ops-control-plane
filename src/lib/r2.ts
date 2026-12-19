@@ -162,7 +162,7 @@ export async function archiveVideo(org: string, receipt: string, posterKey?: str
   return { sha256, url: "r2://" + destination };
 }
 
-export async function previewUrl(org: string, uri: string) {
+export async function previewUrl(org: string, uri: string, expiresIn = 900) {
   const prefix = "r2://videos/" + org + "/";
   if (
     !uri.startsWith(prefix) ||
@@ -172,7 +172,7 @@ export async function previewUrl(org: string, uri: string) {
   const { client, Bucket } = bucket();
   return getSignedUrl(
     client,
-    new GetObjectCommand({ Bucket, Key: uri.slice(5) }),
-    { expiresIn: 900 },
+    new GetObjectCommand({ Bucket, Key: uri.slice(5), ResponseCacheControl: "private, no-store" }),
+    { expiresIn },
   );
 }
