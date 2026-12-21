@@ -1,0 +1,28 @@
+name: Sync post views
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: view-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refresh due posts
+        env:
+          VIEW_SYNC_URL: ${{ secrets.VIEW_SYNC_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [[ -z "$VIEW_SYNC_URL" || -z "$CRON_SECRET" ]]; then
+            echo "::notice::View sync skipped. Configure VIEW_SYNC_URL and CRON_SECRET to enable it."
+            exit 0
+          fi
+          curl --proto '=https' --fail --silent --show-error --max-time 240 \
+            --request POST --header "Authorization: Bearer $CRON_SECRET" "$VIEW_SYNC_URL"

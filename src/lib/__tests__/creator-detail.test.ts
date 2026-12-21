@@ -9,6 +9,7 @@ import CreatorDetail from "@/app/app/creators/[id]/page";
 import RosterWorkspace from "@/app/app/_views/RosterWorkspace";
 import { rosterHref, rosterRows, rosterState, type RosterQuery } from "../roster";
 
+vi.mock("server-only", () => ({}));
 vi.mock("../session", () => ({ workspace: async () => ({ db, orgId }) }));
 vi.mock("../submissions-store", () => ({ missingPosterColumn: (e: { code: string }) => e.code === "42703" }));
 vi.mock("@/app/app/roster-actions", () => ({ toggleW9: vi.fn(), saveRecord: vi.fn() }));
@@ -26,7 +27,8 @@ const tables: Record<string, object[]> = {
   creators: [creator, { ...creator, id: other, org_id: "theirs" }],
   campaigns: [{ id: "c", org_id: orgId, client_name: "Studio" }],
   social_accounts: [
-    { ...scoped, id: "acct1", platform: "youtube", handle: "kai", last_post_views: 0, stall_flagged: true },
+    { ...scoped, id: "acct1", platform: "youtube", handle: "kai", last_post_views: 0, stall_flagged: true,
+      live_posts: [{ id: "latest", platform: null, status: "live_tracking", sync_locked_at: null }] },
     { ...scoped, id: "acct2", platform: "instagram", handle: "@kai.studio", last_post_views: null, stall_flagged: false },
     { ...scoped, id: "acct3", creator_id: other, platform: "tiktok", handle: "unrelated" },
     { ...scoped, id: "acct4", org_id: "theirs", platform: "instagram", handle: "foreign" },
@@ -59,6 +61,8 @@ const db = { from: vi.fn((table: string) => {
       if (!key.includes(".")) rows = rows.filter(row => Reflect.get(row, key) === value);
       return this;
     },
+    not() { return this; },
+    limit() { return this; },
     order(key: string, options?: { ascending: boolean }) {
       if (["created_at", "submitted_at"].includes(key)) expect(options?.ascending).toBe(false);
       return this;
@@ -72,8 +76,8 @@ const db = { from: vi.fn((table: string) => {
 }) };
 const page = (value = id, query: RosterQuery = {}) =>
   CreatorDetail({ params: Promise.resolve({ id: value }), searchParams: Promise.resolve(query) });
-beforeEach(() => { vi.stubGlobal("React", React); failure = ""; });
-afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+beforeEach(() => { vi.stubGlobal("React", React); vi.stubEnv("YOUTUBE_API_KEY", ""); failure = ""; });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 it("returns 404 before loading histories for invalid and foreign IDs", async () => {
   await expect(page("bad")).rejects.toThrow("404");
@@ -102,6 +106,8 @@ it("renders scoped history, notes, real balances and the creator controls", asyn
   expect(html).toContain("/api/videos/a/poster");
   expect(html).toContain("Low views, check for shadowban");
   expect(html).toContain("No views synced yet");
+  expect(html).toContain("Sync not configured");
+  expect(html.match(/Refresh now/g)).toHaveLength(1);
   expect(html).toContain("Remove @kai.studio");
   expect(html).not.toMatch(/@@kai|@foreign|@unrelated/);
   expect(html).toContain(`dateTime="${now}"`);
