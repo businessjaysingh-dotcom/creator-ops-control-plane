@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import { briefFields, parseBrief } from "@/lib/brief";
 import TaxFormSelect from "./TaxFormSelect";
 import { defaultTaxForm } from "@/lib/tax-forms";
+import PayoutRuleFields, { validateRuleDraft, type RuleChange } from "./PayoutRuleFields";
+import { saveCampaignPayoutRule } from "@/app/app/payout-rule-actions";
 import { saveRecord } from "@/app/app/roster-actions";
 
 import { dollars, type Creator, type Campaign } from "@/lib/roster";
@@ -45,7 +47,9 @@ export default function RecordEditor(props: Props) {
   const campaign = props.kind === "campaign" ? props.record : undefined;
   const brief = parseBrief(campaign?.brief_rules_json);
   const item = props.kind === "creator" ? "creator" : "campaign";
-  const isNew = !props.record;
+  const [ruleChange, setRuleChange] = useState<RuleChange>();
+  const [recordId, setRecordId] = useState(props.record?.id);
+  const isNew = !recordId;
 
   const [retainerVal, setRetainerVal] = useState(
     campaign ? String(campaign.monthly_retainer_cents) : "",
@@ -68,21 +72,43 @@ export default function RecordEditor(props: Props) {
         </div>
         <form onSubmit={async event => {
           event.preventDefault();
+          const rule = ruleChange && validateRuleDraft(ruleChange, baseVal);
+          if (rule && !rule.success) {
+            const issue = rule.error.issues[0];
+            setNotice(issue.code === "custom" ? issue.message : issue.path[0] === "milestones_json"
+              ? "Each milestone needs a positive view count and a bonus of at least $0.01."
+              : "Check your payout amounts. Use nonnegative dollars with up to two decimal places.");
+            return;
+          }
           setBusy(true);
+          setNotice("");
+          let campaignSaved = false;
           try {
             const result = await saveRecord({ ok: false, message: "" }, new FormData(event.currentTarget));
-            if (result.ok && result.saved) await close(result.message, result.saved as Creator | Campaign);
-            else setNotice(result.message);
+            if (!result.ok || !result.saved) {
+              setNotice(result.message);
+              return;
+            }
+            if (props.kind === "campaign" && rule !== undefined) {
+              // A failed second write must retry against the newly created campaign.
+              campaignSaved = true;
+              setRecordId(result.saved.id);
+              const saved = await saveCampaignPayoutRule({ campaignId: result.saved.id, rule: rule?.data ?? null });
+              if (!saved.ok) {
+                setNotice("Campaign saved. " + saved.message);
+                return;
+              }
+            }
+            await close(result.message, result.saved as Creator | Campaign);
           } catch {
-            setNotice("Could not confirm the save. Refresh and check the roster.");
+            setNotice(campaignSaved ? "Campaign saved. Couldn’t confirm the payout rules. Try again."
+              : "Could not confirm the save. Refresh and check the roster.");
           } finally {
             setBusy(false);
           }
         }} className="mt-4 border-t border-[var(--border)] pt-4">
           <input type="hidden" name="kind" value={props.kind} />
-          {props.record && (
-            <input type="hidden" name="id" value={props.record.id} />
-          )}
+          {recordId && <input type="hidden" name="id" value={recordId} />}
 
           <fieldset
             disabled={busy}
@@ -277,6 +303,10 @@ export default function RecordEditor(props: Props) {
                   </label>
                 ))}
               </fieldset>
+            )}
+            {props.kind === "campaign" && (
+              <PayoutRuleFields campaignId={campaign?.id} baseRate={baseVal} change={ruleChange}
+                onChange={value => { setNotice(""); setRuleChange(value); }} />
             )}
           </fieldset>
 
