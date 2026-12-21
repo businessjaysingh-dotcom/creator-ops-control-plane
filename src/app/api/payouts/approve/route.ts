@@ -46,8 +46,9 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, result: "already_posted" });
   const monday = week.safeParse(b.period_label.replace(/^Week of /, ""));
   if (b.status !== "draft" || !monday.success) return stale();
-  const audit = await weeklyAudit(monday.data);
+  const audit = await weeklyAudit(monday.data, "settle").catch(() => null);
   if (
+    !audit || audit.trackingIssue ||
     audit.unlinked ||
     audit.conflictingRates ||
     audit.summary.periodLabel !== b.period_label

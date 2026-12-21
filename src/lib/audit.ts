@@ -1,8 +1,9 @@
+import { payoutEvidence } from "./payout-lock";
 import { payeeForms } from "./payee-forms";
 import { workspace } from "./session";
 import { runWeeklyPayoutAudit, type CreatorPayoutInput } from "./payout-engine";
 
-export async function weeklyAudit(monday?: string) {
+export async function weeklyAudit(monday?: string, mode: "preview" | "settle" = "preview") {
   const { db, orgId } = await workspace();
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0);
@@ -31,6 +32,7 @@ export async function weeklyAudit(monday?: string) {
       roster.data!.some((c) => c.id === v.creator_id) &&
       campaigns.data!.some((c) => c.id === v.campaign_id),
   );
+  const evidence = await payoutEvidence(db, orgId, linked, mode === "settle");
   let conflictingRates = false;
   const creators: CreatorPayoutInput[] = roster.data!.flatMap((c) => {
     const clips = linked.filter((v) => v.creator_id === c.id);
@@ -62,17 +64,30 @@ export async function weeklyAudit(monday?: string) {
         baselineEngagementRate: c.baseline_engagement_rate,
         videos: clips.map((v) => {
           const client = campaigns.data!.find((a) => a.id === v.campaign_id)!;
+          const estimate = evidence.estimates.get(v.id);
+          const metrics = estimate?.sample ?? v;
           return {
             id: v.id,
             clipTitle: v.clip_title,
             clientName: client.client_name,
             qaStatus: v.qa_status,
-            views: v.views,
-            likes: v.likes,
-            comments: v.comments,
-            shares: v.shares,
+            views: metrics.views,
+            likes: metrics.likes,
+            comments: metrics.comments,
+            shares: metrics.shares,
             videoSha256: v.video_sha256,
             baseRateCents: client.base_rate_cents,
+            // Never show legacy milestones for a rule whose evidence is missing.
+            ...(evidence.pending.has(v.id) && { overrideMilestoneCents: 0, milestoneLabel: "Waiting for views" }),
+            ...(estimate && {
+              views4hDelta: estimate.sample.views_4h_delta,
+              overrideMilestoneCents: estimate.detail.milestone_cents + estimate.detail.cpm_cents,
+              milestoneLabel: "Performance pay",
+              lockStatus: estimate.detail.unavailable ? "missing_or_privated" as const
+                : estimate.locked ? "locked" as const : "tracking" as const,
+              performanceHoldReason: estimate.detail.unavailable
+                ? "Post unavailable. Verify the last recorded views before paying the performance bonus." : undefined,
+            }),
           };
         }),
       },
@@ -88,7 +103,9 @@ export async function weeklyAudit(monday?: string) {
     approvals: videos.data!.map(({ id, video_sha256 }) => ({ id, video_sha256 })),
     summary,
     roster: roster.data!,
-    clips: linked,
+    clips: linked.map(clip => ({ ...clip, performance: evidence.estimates.get(clip.id)?.detail })),
+    lockCandidates: evidence.candidates,
+    trackingIssue: evidence.issue,
     conflictingRates,
     unlinked: videos.data!.length - linked.length,
   };

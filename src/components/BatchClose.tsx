@@ -137,8 +137,15 @@ export default function BatchClose({ batch: b }: { batch: Batch }) {
                         className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[var(--text-2)]"
                       >
                         <span>
-                          {l.entry_type.replaceAll("_", " ")}
+                          {l.performance ? "Performance pay" : l.entry_type.replaceAll("_", " ")}
                           {l.submission_id ? ` · ${l.submission_id.slice(0, 8)}` : ""}
+                          {l.performance && (
+                            <span className="mt-1 block font-sans text-xs text-[var(--text-2)]">
+                              {l.performance.views.toLocaleString("en-US")} {l.performance.unavailable
+                                ? "last known views · Post unavailable" : "locked views"}
+                              <span className="block">{money(l.performance.milestone_cents)} milestones · {money(l.performance.cpm_cents)} CPM</span>
+                            </span>
+                          )}
                         </span>
                         <span className="tabular-nums">
                           {money(l.amount_cents)} ·{" "}

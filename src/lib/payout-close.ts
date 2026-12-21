@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import type { Performance } from "./payout-lock";
 import type { WeeklyAuditSummary } from "./payout-engine";
 
 export const lineSchema = z
@@ -9,12 +10,24 @@ export const lineSchema = z
     campaign_id: z.string().uuid().nullable(),
     entry_type: z.enum(["base_video", "view_milestone", "streak_bonus"]),
     amount_cents: z.number().int().positive().max(2147483647),
+    performance: z.object({
+      views: z.number().int().nonnegative(),
+      milestone_cents: z.number().int().nonnegative(),
+      cpm_cents: z.number().int().nonnegative(),
+      milestone_keys: z.array(z.string().regex(/^[0-9a-f]{24}$/)).max(10),
+      unavailable: z.boolean(),
+    }).strict().optional(),
     status: z.enum(["approved", "missing_w9", "hold_for_audit"]),
     name: z.string().trim().min(1),
     email: z.string().email(),
     rail: z.enum(["wise", "dots", "paypal", "trolley"]),
   })
-  .strict();
+  .strict()
+  .refine(line => !line.performance || (
+    line.entry_type === "view_milestone" && !!line.submission_id &&
+    line.amount_cents === line.performance.milestone_cents + line.performance.cpm_cents &&
+    (!line.performance.unavailable || line.status === "hold_for_audit")
+  ), "Performance pay does not reconcile.");
 export type Line = z.infer<typeof lineSchema>;
 export const snapshot = z.array(lineSchema).nonempty();
 export const week = z
@@ -29,7 +42,7 @@ export const week = z
 export function buildLines(
   summary: WeeklyAuditSummary,
   roster: { id: string; email: string }[],
-  clips: { id: string; campaign_id: string }[],
+  clips: { id: string; campaign_id: string; performance?: Performance }[],
 ) {
   const lines: Line[] = [];
   for (const c of summary.creators) {
@@ -40,13 +53,14 @@ export function buildLines(
       hold = false,
     ) {
       if (amount === 0) return;
+      const clip = submission ? clips.find(v => v.id === submission) : null;
+      const performance = type === "view_milestone" && clip?.performance;
       lines.push(
         lineSchema.parse({
           creator_id: c.creatorId,
           submission_id: submission,
-          campaign_id: submission
-            ? clips.find((v) => v.id === submission)?.campaign_id
-            : null,
+          campaign_id: submission ? clip?.campaign_id : null,
+          ...(performance ? { performance } : {}),
           entry_type: type,
           amount_cents: amount,
           status: hold
@@ -72,11 +86,7 @@ export function buildLines(
     }
     add("streak_bonus", c.streakBonusCents, null);
   }
-  const gross = lines.reduce((sum, l) => sum + l.amount_cents, 0);
-  const ready = lines.reduce(
-    (sum, l) => sum + (l.status === "approved" ? l.amount_cents : 0),
-    0,
-  );
+  const { total_cents: gross, ready_cents: ready } = lineTotals(lines);
   if (
     gross !== summary.totalBatchCents ||
     ready !== summary.verifiedReadyCents ||
@@ -91,6 +101,13 @@ export function buildLines(
     }
   }
   return lines.sort((a, b) => key(a).localeCompare(key(b)));
+}
+
+export function lineTotals(lines: Line[]) {
+  const total = lines.reduce((sum, line) => sum + line.amount_cents, 0);
+  const ready = lines.reduce((sum, line) => sum + (line.status === "approved" ? line.amount_cents : 0), 0);
+  if (!Number.isSafeInteger(total) || total > 2147483647) throw new Error("Draft exceeds batch limit.");
+  return { total_cents: total, ready_cents: ready, held_cents: total - ready };
 }
 
 function key(l: Line) {

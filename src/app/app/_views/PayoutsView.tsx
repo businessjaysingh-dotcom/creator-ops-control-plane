@@ -56,7 +56,7 @@ function FridayPreflight({ items, saved, hasEarnings }: {
 export default async function PayoutsView() {
   const { db, orgId, org } = await workspace();
   const [audit, data, ledger, history] = await Promise.all([
-    weeklyAudit(),
+    weeklyAudit().catch(() => null),
     readPages((a, b) => db.from("payout_batches")
       .select("id,org_id,period_label,status,posting_lines,ready_cents,held_cents,total_cents,approved_at", { count: "exact" })
       .eq("org_id", orgId).order("created_at", { ascending: false }).order("id").range(a, b)),
@@ -67,7 +67,9 @@ export default async function PayoutsView() {
       .select("org_id,creator_id,reason,attempt_count,last_chased_at,next_chase_at", { count: "exact" })
       .eq("org_id", orgId).order("id").range(a, b)).catch(() => null),
   ]);
+  if (!audit) return <p className="cr-card p-5" role="alert">Couldn’t verify payout data. Refresh before saving a draft.</p>;
   const { summary, unlinked } = audit;
+  const performanceIds = new Set(audit.clips?.filter(clip => clip.performance).map(clip => clip.id));
   const items = payoutPreflight(orgId, audit, data, ledger);
   const saved = data.some(b => b.period_label === summary.periodLabel);
   const batches = data.map(batch => ({
@@ -109,7 +111,7 @@ export default async function PayoutsView() {
 
   return (
     <div className="space-y-4">
-      <dl className="payout-totals cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {!audit.trackingIssue && <dl className="payout-totals cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="min-w-0 px-4 py-3">
           <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#34D399]" />Ready total
@@ -135,11 +137,11 @@ export default async function PayoutsView() {
           <dd className="cr-money text-2xl">{summary.creatorCount}</dd>
           <dd className="mt-1 text-xs text-[var(--text-2)]">{summary.periodLabel}. Live estimates can change.</dd>
         </div>
-      </dl>
+      </dl>}
 
       {preflight}
 
-      <div className="cr-card overflow-hidden bg-[var(--surface)]">
+      {!audit.trackingIssue && <div className="cr-card overflow-hidden bg-[var(--surface)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-2)] px-5 py-3.5">
           <h2 className="text-sm font-semibold">Creator payouts</h2>
           {summary.creatorCount > 0 && summary.totalBatchCents > 0 && !saved &&
@@ -189,7 +191,8 @@ export default async function PayoutsView() {
                         <span className="tabular-nums text-[var(--text-2)]">
                           {v.views > 0 && `${v.views.toLocaleString("en-US")} views · `}
                           {money(v.baseCents)} base
-                          {v.milestoneCents > 0 && ` · ${money(v.milestoneCents)} milestone`}
+                          {v.milestoneCents > 0 && ` · ${money(v.milestoneCents)} ${performanceIds.has(v.videoId) ? "performance" : "milestone"}`}
+                          {v.lockStatus === "missing_or_privated" && " · Post unavailable"}
                         </span>
                       </div>
                     ))}
@@ -199,7 +202,7 @@ export default async function PayoutsView() {
             ))
           )}
         </div>
-      </div>
+      </div>}
 
       {/* Saved batches */}
       <div id="saved-batches" className="cr-card overflow-hidden bg-[var(--surface)]">

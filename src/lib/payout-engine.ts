@@ -56,7 +56,8 @@ export interface CreatorVideoMetric {
   baseRateCents: number;
   overrideMilestoneCents?: number;
   milestoneLabel?: string;
-  lockStatus?: "locked_day_14" | "tracking" | "missing_or_privated";
+  performanceHoldReason?: string;
+  lockStatus?: "locked_day_14" | "locked" | "tracking" | "missing_or_privated";
 }
 
 export interface CreatorPayoutInput {
@@ -85,7 +86,7 @@ export interface VideoAuditLine {
   clientName: string;
   socialHandle: string;
   qaStatus: "pending_qa" | "approved" | "revision_requested";
-  lockStatus: "locked_day_14" | "tracking" | "missing_or_privated";
+  lockStatus: "locked_day_14" | "locked" | "tracking" | "missing_or_privated";
   views: number;
   engagementRate: number;
   baseCents: number;
@@ -338,21 +339,21 @@ export function runWeeklyPayoutAudit(params: {
         fraudSignals.push(`Duplicate SHA-256 clip uploaded across multiple accounts`);
       }
 
-      // Require 2+ disagreeing signals OR an exact duplicate video hash
-      const isSuspectedBotViews = fraudSignals.length >= 2 || isDuplicateHash;
+      // Unavailable performance evidence holds the bonus independently of fraud checks.
+      const holdForAudit = !!v.performanceHoldReason || fraudSignals.length >= 2 || isDuplicateHash;
 
-      const fraudReason = isSuspectedBotViews
+      const fraudReason = v.performanceHoldReason ?? (holdForAudit
         ? `${v.views.toLocaleString("en-US")} views logged with ${fraudSignals.length} corroborating anomalies (${fraudSignals.join(
             "; "
           )}). Milestone bonus paused cleanly pending a 15-second live TikTok Analytics recording.`
-        : null;
+        : null);
 
       baseCents += vBase;
       bonusCents += calcMilestone.cents;
       totalViewsForEngagement += v.views;
       totalWeightedInteractions += v.likes + v.comments + v.shares;
 
-      if (isSuspectedBotViews) {
+      if (holdForAudit) {
         fraudHeldCents += calcMilestone.cents;
       } else if (!rules.excludeUnder1kViewsFromEcpm || v.views >= MIN_VIEWS_FOR_MILESTONE) {
         verifiedViews += v.views;
@@ -370,11 +371,11 @@ export function runWeeklyPayoutAudit(params: {
         baseCents: vBase,
         milestoneCents: calcMilestone.cents,
         milestoneReason: calcMilestone.label,
-        fraudStatus: isSuspectedBotViews ? "hold_for_audit" : "clean",
+        fraudStatus: holdForAudit ? "hold_for_audit" : "clean",
         fraudSignals,
         fraudReason,
-        totalPayableCents: isSuspectedBotViews ? vBase : vBase + calcMilestone.cents,
-        heldCents: isSuspectedBotViews ? calcMilestone.cents : 0,
+        totalPayableCents: holdForAudit ? vBase : vBase + calcMilestone.cents,
+        heldCents: holdForAudit ? calcMilestone.cents : 0,
         idempotencyKey: computeLedgerIdempotencyKey([params.periodLabel, creator.id, v.id]),
       });
     }

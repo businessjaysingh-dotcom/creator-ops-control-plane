@@ -1,3 +1,5 @@
+import { computeLedgerIdempotencyKey } from "../payout-engine";
+import { snapshot } from "../payout-close";
 import { rosterRows, type Creator } from "../roster";
 import { portalEarnings } from "../portal-earnings";
 import { PGlite } from "@electric-sql/pglite";
@@ -182,6 +184,33 @@ it("closes once, freezes approved batches and exposes approved and held entries 
     expect.objectContaining({ status: "hold_for_audit", amount: 500 }),
   );
 });
+it("posts combined milestone and CPM once and rejects a second milestone even after re-review", async () => {
+  const amount = 1300;
+  const performance = {
+    views: 15400, milestone_cents: 700, cpm_cents: 600, unavailable: false,
+    milestone_keys: [5000, 10000].map(tier => computeLedgerIdempotencyKey(["view_milestone", org, video, tier])),
+  };
+  const bonus = { ...line, entry_type: "view_milestone", amount_cents: amount, performance };
+  const items = [line, bonus];
+  expect(snapshot.parse(items)).toEqual(items);
+  await db.query("update payout_batches set posting_lines=$1, total_cents=2300, ready_cents=2300, held_cents=0 where id=$2",
+    [JSON.stringify(items), batch]);
+  await db.exec("set role service_role");
+  expect((await post(org, items)).rows).toEqual([{ result: "posted" }]);
+  expect((await post(org, items)).rows).toEqual([{ result: "already_posted" }]);
+  await db.exec("set role authenticated; update video_submissions set reviewed_at='2026-12-15'");
+  const next = randomUUID();
+  await db.query(`insert into payout_batches(id,org_id,owner_user_id,period_label,total_cents,ready_cents,held_cents,posting_lines)
+    values($1,$2,$3,'Week of 2026-12-14',$4,$4,0,$5)`, [next, org, owner, amount, JSON.stringify([bonus])]);
+  await db.exec("set role service_role; savepoint duplicate");
+  await expect(db.query("select cadence_post_batch($1,$2,$3,$4,$5)", [
+    org, owner, next, "Week of 2026-12-14", JSON.stringify([bonus]),
+  ])).rejects.toMatchObject({ code: "23505" });
+  await db.exec("rollback to duplicate; set role authenticated");
+  expect((await db.query("select amount_cents from ledger_entries where entry_type='view_milestone'")).rows)
+    .toEqual([{ amount_cents: amount }]);
+});
+
 it("blocks a second base payout on re-review in a later week", async () => {
   await db.exec("set role service_role");
   await post();
