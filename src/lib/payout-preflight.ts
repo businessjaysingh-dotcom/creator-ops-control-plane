@@ -6,6 +6,7 @@ import { dollars, rosterHref } from "./roster";
 type Audit = {
   orgId: string;
   summary: WeeklyAuditSummary;
+  trackingIssue?: string;
   conflictingRates: boolean;
   unlinked: number;
   approvals: { id: string; video_sha256: string | null }[];
@@ -57,6 +58,10 @@ export function payoutPreflight(orgId: string, audit: Audit, batches: Batch[], l
   if (audit.orgId !== orgId) throw new Error("Payout audit belongs to another workspace.");
   const { summary, conflictingRates, unlinked, approvals } = audit;
   const items: PreflightItem[] = [];
+  if (audit.trackingIssue) items.push({
+    title: "Check performance tracking", badge: "Blocking", reason: audit.trackingIssue,
+    href: "/app?view=watch", action: "Check posts",
+  });
   if (conflictingRates) items.push({
     title: "Conflicting campaign rates", badge: "Blocking",
     reason: "One creator has different streak bonus rates across campaigns. Match them before saving.",
@@ -100,7 +105,9 @@ export function payoutPreflight(orgId: string, audit: Audit, batches: Batch[], l
   const held = creators.filter(c => c.fraudHeldCents > 0);
   if (held.length) items.push({
     title: "Views need review", badge: "Held",
-    reason: `Unusual views put CSV payments on hold for ${held.map(c => c.handle).join(", ")}.`,
+    reason: held.some(c => c.videos.some(v => v.lockStatus === "missing_or_privated"))
+      ? "Check unavailable posts and held view counts before exporting payments."
+      : `Unusual views put CSV payments on hold for ${held.map(c => c.handle).join(", ")}.`,
     href: "/app?view=watch", action: "Check Watchlist",
   });
 
