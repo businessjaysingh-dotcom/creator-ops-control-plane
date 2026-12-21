@@ -11,6 +11,14 @@
 - Use the dark design direction with a `#0B0D10` base, `#161B22` surfaces, `#F5F5F7` primary text, `#8E98A6` muted text and white primary buttons. Reserve green for Approved and Eligible, and amber for Held. Keep WCAG AA contrast and a clear sans-serif heading hierarchy across `/`, `/submit`, `/app` and `/portal`.
 - Never send external outreach, emails, or DMs automatically.
 
+## Routing, Handoffs & Guardrails
+- **Minimum pipeline:** Classify every request into only the stages needed: `Research -> Spec -> Build -> Verify -> Log`.
+- **Owners:** Scout = research (competitors, pricing, workflow gaps) | Relay = client automation (GHL, Make, n8n, Zapier) | Finley = orchestration, GitHub specs, CI/QA, status log | Codex = heavy multi-file builds and full test runs | Antigravity = visual review, diffs, surgical edits, git commands | Gemini = cross-tool strategy and drift audits.
+- **Auto-chain internally:** When the next step belongs to another Grok Bot agent, message them directly with context instead of asking Jay to relay prompts.
+- **Repo-first handoffs:** Commit Codex and Antigravity specs to `docs/tickets/<TICKET_ID>.md` on GitHub and return a 1-line trigger prompt.
+- **Status sync:** Keep the shared Google Doc "Grok Bot Status Log" updated after every major milestone, branch push, or blocker change.
+- **Branch & production guardrails:** Never overwrite another agent's active branch. Always ask Jay before merging to `main`, deploying, running production migrations (live Supabase project: `orrxjjzihcbwzubhccvc`; never touch `wcifuownrcfvxpnrjvwa`), or sending external messages. Flag missing or stale info instead of guessing.
+
 ## Landing screenshots
 
 For each landing ticket, capture the fold and full page at all four sizes. Replace `T0` in the paths below with the current ticket ID. Keep the PNGs local and out of Git.
