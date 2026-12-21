@@ -29,8 +29,13 @@ export const margin = retainer - costs;
 export const streak = { day: 14, length: 21 };
 const kaiPay = 1240;
 const ariPay = 900;
+export const demoLines = [
+  { handle: hook.handle, name: "Kai", amount: kaiPay, rail: "Wise", clip: "hook", title: hook.title },
+  { handle: packing.handle, name: "Ari", amount: ariPay, rail: "Dots", clip: "packing", title: packing.title },
+  { handle: creator.devon, name: "Devon", amount: 1490, rail: "Wise", clip: "phoneshoot", title: phone.title },
+] as const;
 export const portal = { pending: money(kaiPay), paid: money(1500) };
-export const totals = { ready: money(kaiPay + ariPay), held: money(1490) };
+export const totals = { ready: money(kaiPay + ariPay), held: money(demoLines[2].amount) };
 
 const readyReason = "QA approved · W-9 verified";
 export const rows = [

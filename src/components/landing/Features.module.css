@@ -31,41 +31,31 @@
 .rows .hold, .portal .hold { color: var(--warning); }
 .match, .portal { width: min(100%, 348px); margin: auto; }
 .match {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 0 16px;
+  justify-content: center;
+  gap: clamp(10px, 5cqw, 24px);
 }
-.match div, .match code, .portal > div { display: flex; align-items: center; gap: 8px; }
-.match div { min-height: 44px; grid-column: 1; }
-.match svg, .portal > div:first-child { color: var(--text-muted); }
-.match span, .portal .hold { padding: 0 8px; border-radius: var(--radius-pill); font-size: 12px; }
-.match span { background: var(--danger-soft); color: var(--danger); }
-.match code {
-  grid-area: 1 / 2 / 3;
-  font: 12px/1.5 var(--font-mono);
+.pair { display: flex; gap: 6px; min-width: 0; }
+.pair video {
+  width: min(22cqw, 86px);
+  min-width: 0;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius-6);
 }
-.match code::before {
-  content: "";
-  width: 12px;
-  height: 45px;
-  border: 1px solid var(--border-control);
-  border-left: none;
-  border-radius: 0 var(--radius-6) var(--radius-6) 0;
-}
+.files { display: grid; gap: 6px; flex: none; }
+.files span, .files code, .portal > div { display: flex; align-items: center; gap: 8px; }
+.files svg, .portal > div:first-child { color: var(--text-muted); }
+.files code { font: 12px/1.5 var(--font-mono); }
+.files b, .portal .hold { padding: 0 8px; border-radius: var(--radius-pill); font-size: 12px; }
+.files b { justify-self: start; background: var(--danger-soft); color: var(--danger); }
 .portal > div { min-height: 42px; }
 .portal > div + div { border-top: 1px solid var(--border-strong); }
 .portal span, .portal b { margin-left: auto; }
 .portal b { font-size: var(--fs-lead); color: var(--text); }
 .portal .hold { background: var(--warning-soft); }
-@container (max-width: 340px) {
-  .match { column-gap: 8px; }
-  .match div { font-size: 12px; gap: 4px; }
-  .match div svg, .match code svg { display: none; }
-  .match code { gap: 4px; }
-  .match code::before { width: 8px; }
-}
 @media (max-width: 740px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .grid article { grid-template-rows: 144px auto 1fr; }
+  .grid article { grid-template-rows: 156px auto 1fr; }
 }

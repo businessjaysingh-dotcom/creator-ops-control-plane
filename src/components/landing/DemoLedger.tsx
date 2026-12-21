@@ -1,14 +1,8 @@
 import { Check, Download, LockKeyhole } from "lucide-react";
-import { creator, money, status } from "./samplePayouts";
+import { demoLines as lines, money, status } from "./samplePayouts";
 import s from "./DemoLedger.module.css";
 
 export type Review = "Needs review" | "Approved" | "Held";
-
-const lines = [
-  { handle: creator.kai, name: "Kai", amount: 1240, rail: "Wise" },
-  { handle: creator.ari, name: "Ari", amount: 900, rail: "Dots" },
-  { handle: creator.devon, name: "Devon", amount: 1490, rail: "Wise" },
-];
 
 export function DemoLedger({ decision = status.approved, checks = false }: { decision?: Review; checks?: boolean }) {
   const rows = lines.map((line, index) => ({

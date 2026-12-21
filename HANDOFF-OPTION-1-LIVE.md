@@ -947,6 +947,14 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - All 411 tests, standalone TypeScript and the production build passed. Local production Playwright checked brief editing, scoped submit links, portal, report copying, signed redirects, invalid links and isolation with synthetic Supabase data and local media at 1440 and 390 px. No console errors, CSP violations or page overflow.
 - Next step after deployment is to use an isolated test agency to approve a private R2 upload, open its report signed out, then reopen the clip in QA and confirm the report and playback route stop serving it. Check the existing dependency findings separately before launch.
 
+## 2026-12-21 · L6 landing freeze
+
+- Restored ClipLoop from a46fdcd and reused existing media in the intake, review, comparison and duplicate examples. Daily QA now fills the portrait column. Roster, Clients and Connections show more sample detail.
+- The comparison uses three review rows with local Approve, Hold, Undo and W-9 controls. The sample Friday total and ledger use the same amounts. No production payout logic, media, migrations or dependencies changed.
+- Added the missing npm typecheck script. All 411 tests and the production build passed. The build cleared duplicate generated Next types and npm run typecheck passed on the refreshed output.
+- Two local production Playwright checks at 1440x900 and 390x844 verified playback, reduced motion, controls, totals and layout. All videos reached readyState 4, including the dynamically mounted second beat. No console errors, CSP violations or page overflow. The desktop check also tested the comparison at the 772px content width used by an 820px viewport. Both screenshots remain local in screenshots-landing/L6/.
+- Keep the landing page frozen. Next step remains the isolated test agency check for signed report playback before and after reopening an approved clip in QA.
+
 ## 2026-12-21 · B3-1 self-serve creator onboarding
 
 - Built on a feature branch from d465aaa. Roster copies a purpose-specific signed onboarding link. Agency review remains required. No schema, provider or dependency changes.
