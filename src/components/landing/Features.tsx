@@ -1,4 +1,5 @@
 import { FileVideo, Fingerprint, LockKeyhole } from "lucide-react";
+import ClipLoop from "./ClipLoop";
 import IntegrationFlow from "./IntegrationFlow";
 import { creator, hook, portal, renamed, status } from "./samplePayouts";
 import { hookHash } from "./clipHashes";
@@ -20,9 +21,16 @@ export default function Features({ className }: { className: string }) {
         </article>
         <article>
           <div className={s.match}>
-            <div><FileVideo size={16} />{hook.file}</div>
-            <div><FileVideo size={16} />{renamed}<span>{status.blocked}</span></div>
-            <code><Fingerprint size={16} />{hookHash}</code>
+            <div className={s.pair}>
+              <ClipLoop clip="hook" />
+              <ClipLoop clip="renamed" />
+            </div>
+            <div className={s.files}>
+              <span><FileVideo size={16} aria-hidden />{hook.file}</span>
+              <span><FileVideo size={16} aria-hidden />{renamed}</span>
+              <code><Fingerprint size={16} aria-label="SHA-256" />{hookHash}</code>
+              <b>{status.blocked}</b>
+            </div>
           </div>
           <h3>Never pay twice for one clip.</h3>
           <p>A repeat upload is stopped before anyone reviews it.</p>

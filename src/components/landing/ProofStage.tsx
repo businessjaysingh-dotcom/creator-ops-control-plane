@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BarChart3, Building2, Check, CircleCheck, CirclePause, CirclePlay, Fingerprint, Maximize, Minimize,
   Pause, Play, Plug, SquarePlay, Undo2, Users, Wallet } from "lucide-react";
 import IntegrationMark from "../IntegrationMark";
-import { campaign, costs, creator, hook, margin, money, portal, retainer, status } from "./samplePayouts";
+import { campaign, costs, creator, demoLines, hook, margin, money, packing, portal, renamed, retainer, status } from "./samplePayouts";
 import { hookHash } from "./clipHashes";
 import { DemoLedger, type Review } from "./DemoLedger";
 import { usePlayback } from "./Reveal";
@@ -46,39 +46,31 @@ function Player({ active }: { active: boolean }) {
   }
   return (
     <div className={s.player} ref={frame}>
-      <div className={s.metadata}>
-        <span translate="no">{hook.file}</span>
-        <span>9:16</span>
-        <span className={s.ticks} data-playing={playing} aria-hidden />
-        <span>Sample clip</span>
-      </div>
-      <div className={s.matte}>
-        <div className={s.frame}>
-          <SampleVideo ref={ref} failed={failed} onFailure={() => setFailed(true)}
-            autoPlay={active && !paused} loop preload="auto" onClick={toggle}
-            onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-            onDurationChange={e => setDuration(e.currentTarget.duration)}
-            onTimeUpdate={e => setTime(e.currentTarget.currentTime)} />
-          {!failed && <>
+      <div className={s.frame}>
+        <SampleVideo ref={ref} failed={failed} onFailure={() => setFailed(true)}
+          autoPlay={active && !paused} loop preload="auto" onClick={toggle}
+          onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+          onDurationChange={e => setDuration(e.currentTarget.duration)}
+          onTimeUpdate={e => setTime(e.currentTarget.currentTime)} />
+        {!failed && (
+          <div className={s.transport}>
+            <button type="button" aria-label={playing ? "Pause video" : "Play video"} onClick={toggle}>
+              {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+            </button>
             <input name="sample-time" aria-label="Seek sample video" type="range" min={0} max={duration} step="any" value={time}
               aria-valuetext={timecode(time)} disabled={!duration}
               style={{ backgroundSize: (duration ? time / duration * 100 : 0) + "% var(--scrubber-h), 100% var(--scrubber-h)" }}
               onChange={e => { if (ref.current) ref.current.currentTime = e.target.valueAsNumber; setTime(e.target.valueAsNumber); }} />
-            <div className={s.transport}>
-              <button type="button" aria-label={playing ? "Pause video" : "Play video"} onClick={toggle}>
-                {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
-              </button>
-              <span>{timecode(time)}<span> / {timecode(duration)}</span></span>
-              <button type="button" aria-label={full ? "Exit fullscreen" : "Fullscreen"} onClick={() => {
-                if (full) document.exitFullscreen().catch(() => {});
-                else if (frame.current?.requestFullscreen) frame.current.requestFullscreen().catch(() => {});
-                else (ref.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void })?.webkitEnterFullscreen?.();
-              }}>
-                {full ? <Minimize size={16} /> : <Maximize size={16} />}
-              </button>
-            </div>
-          </>}
-        </div>
+            <span>{timecode(time)}<span> / {timecode(duration)}</span></span>
+            <button type="button" aria-label={full ? "Exit fullscreen" : "Fullscreen"} onClick={() => {
+              if (full) document.exitFullscreen().catch(() => {});
+              else if (frame.current?.requestFullscreen) frame.current.requestFullscreen().catch(() => {});
+              else (ref.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void })?.webkitEnterFullscreen?.();
+            }}>
+              {full ? <Minimize size={16} /> : <Maximize size={16} />}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -91,6 +83,7 @@ export function ReviewControls({ compact = false, value, onChange, idle = true }
   const [manual, setManual] = useState(false);
   const [hover, setHover] = useState(false);
   const { paused } = usePlayback();
+  const clip = compact ? packing : hook;
   const pending = value === status.review;
   const approved = value === status.approved;
   const automatic = idle && !manual && !hover && !paused;
@@ -126,11 +119,11 @@ export function ReviewControls({ compact = false, value, onChange, idle = true }
         <span data-status={value}>{value}</span>
       </div>
       <div>
-        <h3>{hook.title}</h3>
-        <p>{hook.handle} · {campaign}</p>
+        <h3>{clip.title}</h3>
+        <p>{clip.handle} · {campaign}</p>
       </div>
       {!compact && <div className={s.proof}>
-        <span><CircleCheck size={16} /> Original upload</span>
+        <span><CircleCheck size={16} /> {hook.file} · 9:16 · Original upload</span>
         <code><Fingerprint size={16} /> SHA-256 {hookHash}</code>
       </div>}
       <div className={s.decisions} aria-live={manual ? "polite" : "off"}>
@@ -171,21 +164,45 @@ function Panel({ tab, decision }: { tab: Exclude<Tab, "Daily QA">; decision: Rev
       <h3>{tab === "Payouts" ? "Friday Payout Close" : tab}</h3>
       {tab === "Payouts" && <DemoLedger decision={decision} />}
       {tab === "Roster" && ([
-        [creator.kai, "KL", status.verified], [creator.ari, "AP", status.verified],
-        [creator.devon, "DW", status.missing],
-      ] as const).map(([handle, initials, tax]) => (
-        <div key={handle} className={s.row}><b className={s.avatar} aria-hidden>{initials}</b>{handle}
-          <span data-status={tax === status.missing ? status.held : status.approved}>{tax}</span>
+        [creator.kai, "KL", hook.title, status.verified, status.approved],
+        [creator.ari, "AP", packing.title, status.verified, status.approved],
+        [creator.devon, "DW", "Tax form needed", status.missing, status.held],
+        [creator.tessa, "T", "View milestone", status.audit, status.held],
+        [creator.maya, "M", "Live post link needed", status.held, status.held],
+        [creator.lena, "L", renamed, status.blocked, status.blocked],
+      ] as const).map(([handle, initials, detail, label, state]) => (
+        <div key={handle} className={s.row}>
+          <b className={s.avatar} aria-hidden>{initials}</b>
+          <div>{handle}<small>{detail}</small></div>
+          <span data-status={state}>{label}</span>
         </div>
       ))}
       {tab === "Clients" && <>
         <div className={s.client}><Building2 size={16} />Campaign brief · <b>{campaign}</b></div>
-        {([["Monthly retainer", retainer], ["Creator costs", costs], ["Client margin", margin]] as const).map(([label, amount]) =>
-          <div key={label} className={s.row}>{label}<span>{money(amount)}</span></div>)}
+        {demoLines.map(({ clip, handle, title }) => {
+          const review = clip === "hook" ? decision : status.approved;
+          return <div key={clip} className={s.row}>
+            <SquarePlay size={18} />
+            <div>{title}<small>{handle}</small></div>
+            <span data-status={review}>{review}</span>
+          </div>;
+        })}
+        <dl className={s.costs}>
+          {([["Retainer", retainer], ["Creator costs", costs], ["Margin", margin]] as const).map(([label, amount]) =>
+            <div key={label}><dt>{label}</dt><dd>{money(amount)}</dd></div>)}
+        </dl>
       </>}
-      {tab === "Connections" && (["slack", "discord", "airtable"] as const).map(provider => (
-        <div key={provider} className={s.row}><IntegrationMark name={provider} />{provider[0].toUpperCase() + provider.slice(1)}
-          <span data-status={status.approved}>Connected</span>
+      {tab === "Connections" && ([
+        ["slack", "Slack", "Review notifications", "Connected"],
+        ["discord", "Discord", "Creator updates", "Connected"],
+        ["airtable", "Airtable", "Clip status sync", "Connected"],
+        ["wise", "Wise", "Friday payouts", "CSV export"],
+        ["dots", "Dots", "Friday payouts", "CSV export"],
+      ] as const).map(([provider, name, detail, label]) => (
+        <div key={provider} className={s.row}>
+          <IntegrationMark name={provider} />
+          <div>{name}<small>{detail}</small></div>
+          <span data-status={label === "Connected" ? status.approved : undefined}>{label}</span>
         </div>
       ))}
     </div>
