@@ -22,6 +22,18 @@ export function validSignature(value: string, signature: string) {
   );
 }
 
+export function onboardPath(orgId: string) {
+  if (!canSign()) return undefined;
+  return "/onboard?agency=" + orgId + "." + signIntake("onboard:v1:" + orgId);
+}
+
+export function onboardOrgId(agency: unknown) {
+  if (typeof agency !== "string" || agency.length !== 80) return;
+  const [id, sig] = agency.split(".");
+  if (!z.string().uuid().safeParse(id).success || sig?.length !== 43) return;
+  return validSignature("onboard:v1:" + id, sig) ? id : undefined;
+}
+
 export function intakePath(orgId: string) {
   if (orgId === process.env.CADENCE_AGENCY_ORG_ID) return "/submit";
   if (!canSign()) return "/app?view=roster";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ListFilter, Plus, Search, Upload } from "lucide-react";
+import { ArrowDownRight, Link2, ListFilter, Plus, Search, Upload } from "lucide-react";
 import PostStatus from "@/components/PostStatus";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, filterRoster, rosterFilters, rosterHref, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
@@ -48,8 +48,8 @@ export function CopySubmitLink({ path, creator, campaigns }: {
   );
 }
 
-export default function RosterWorkspace({ submitPath, creators: initialCreators, campaigns: initialCampaigns, initial }: {
-  submitPath?: string; initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
+export default function RosterWorkspace({ submitPath, onboarding, creators: initialCreators, campaigns: initialCampaigns, initial }: {
+  onboarding?: string; submitPath?: string; initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
   const [query, setQuery] = useState(initial?.q ?? "");
   const [filter, setFilter] = useState<RosterFilter>(initial?.filter ?? "All");
   const [editor, setEditor] = useState<(Editor & { animate: boolean }) | null>(null);
@@ -96,8 +96,8 @@ export default function RosterWorkspace({ submitPath, creators: initialCreators,
     <>
       {toast}
       <section id="creators" className="scroll-mt-32" aria-label="Creators">
-        <div className="roster-toolbar">
-          <label className="roster-search">
+        <div className="roster-toolbar md:flex! md:flex-wrap">
+          <label className="roster-search md:flex-[1_0_160px]">
             <Search size={16} aria-hidden />
             <input className="cr-input w-full" type="search" name="creators" autoComplete="off" spellCheck={false}
               aria-label="Search creators" placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} />
@@ -119,6 +119,18 @@ export default function RosterWorkspace({ submitPath, creators: initialCreators,
           </label>
           <button className="cr-btn-secondary" aria-expanded={importing} disabled={importing} onClick={() => setImporting(true)}>
             <Upload size={16} aria-hidden /> Import CSV
+          </button>
+          <button type="button" className="cr-btn-secondary max-md:col-span-full max-md:-order-1"
+            disabled={!onboarding} onClick={async () => {
+              if (!onboarding) return;
+              try {
+                await navigator.clipboard.writeText(window.location.origin + onboarding);
+                setNotice({ text: "Onboarding link copied" });
+              } catch {
+                setNotice({ text: "Could not copy the link. Allow clipboard access and try again." });
+              }
+            }}>
+            <Link2 size={16} aria-hidden />{onboarding ? "Copy onboarding link" : "Link unavailable"}
           </button>
           <button className="cr-btn" onClick={event => setEditor({ animate: event.detail > 0, kind: "creator" })}>
             <Plus size={16} aria-hidden /> Add creator

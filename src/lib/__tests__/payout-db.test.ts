@@ -57,6 +57,7 @@ beforeAll(async () => {
     "010_weekly_clip_targets.sql",
     "011_clip_thumbnails.sql",
     "012_security_hardening.sql",
+    "013_payout_chases.sql",
   ])
     await db.exec(
       readFileSync("supabase/migrations/" + f, "utf8").replace(
@@ -412,4 +413,32 @@ it.each(["verified", "missing"])("keeps the original payout gate for a %s W-8BEN
   await post(org, items);
   await db.exec("set role authenticated");
   expect((await db.query("select status from ledger_entries")).rows).toEqual([{ status: items[0].status }]);
+});
+
+it("upserts one chase per reason with an exact 48-hour snooze under the owner role", async () => {
+  for (const channel of ["manual", "copy", "email"])
+    await db.query("select cadence_record_chase($1,$2,'missing_w9',$3)", [org, creator, channel]);
+  await db.query("select cadence_record_chase($1,$2,'hold_for_audit','manual')", [org, creator]);
+  expect((await db.query(`select reason, attempt_count, last_channel,
+    next_chase_at = last_chased_at + interval '48 hours' as snoozed
+    from payout_chases order by reason`)).rows).toEqual([
+    { reason: "hold_for_audit", attempt_count: 1, last_channel: "manual", snoozed: true },
+    { reason: "missing_w9", attempt_count: 3, last_channel: "email", snoozed: true },
+  ]);
+});
+
+it("denies reads, edits and RPC upserts from another agency", async () => {
+  await db.query("select cadence_record_chase($1,$2,'missing_w9','manual')", [org, creator]);
+  await db.exec(`set local app.uid='${randomUUID()}'`);
+  expect((await db.query("select * from payout_chases")).rows).toEqual([]);
+  expect((await db.query("update payout_chases set attempt_count=0 returning id")).rows).toEqual([]);
+  await expect(db.query("select cadence_record_chase($1,$2,'missing_w9','copy')", [org, creator]))
+    .rejects.toThrow(/row-level security/i);
+});
+
+it("rejects a creator from a different workspace even for the same owner", async () => {
+  const other = randomUUID();
+  await db.query("insert into organizations(id,owner_user_id,name,slug) values($1,$2,'Other','other')", [other, owner]);
+  await expect(db.query("select cadence_record_chase($1,$2,'missing_w9','copy')", [other, creator]))
+    .rejects.toThrow(/row-level security/i);
 });

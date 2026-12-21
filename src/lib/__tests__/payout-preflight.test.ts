@@ -6,7 +6,7 @@ import { runWeeklyPayoutAudit, type CreatorPayoutInput } from "../payout-engine"
 import { buildLines, fingerprint, payoutCsv } from "../payout-close";
 import { payoutPreflight } from "../payout-preflight";
 
-vi.mock("../session", () => ({ workspace: async () => ({ db, orgId }) }));
+vi.mock("../session", () => ({ workspace: async () => ({ db, orgId, org: { name: "Agency" } }) }));
 vi.mock("../audit", () => ({ weeklyAudit: async () => current }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -26,6 +26,8 @@ const creator: CreatorPayoutInput = {
 
 function audit(creators = [creator]) {
   return {
+    roster: creators.map(c => ({ id: c.id, handle: c.handle, display_name: c.displayName,
+      email: "kai@example.org", w9_status: c.w9Status })),
     orgId, conflictingRates: false, unlinked: 0,
     approvals: creators.flatMap(c => c.videos.map(v => ({ id: v.id, video_sha256: v.videoSha256 ?? null }))),
     summary: runWeeklyPayoutAudit({ periodLabel: "Week of 2026-12-07", creators }),
@@ -43,7 +45,7 @@ const db = {
       },
       order() { return this; },
       range: async () => {
-        expect(["ledger_entries", "payout_batches"]).toContain(table);
+        expect(["ledger_entries", "payout_batches", "payout_chases", "legal_payees"]).toContain(table);
         const data = table === "payout_batches" ? savedBatches : [];
         return { data, count: data.length };
       },

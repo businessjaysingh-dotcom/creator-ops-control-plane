@@ -954,3 +954,17 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Added the missing npm typecheck script. All 411 tests and the production build passed. The build cleared duplicate generated Next types and npm run typecheck passed on the refreshed output.
 - Two local production Playwright checks at 1440x900 and 390x844 verified playback, reduced motion, controls, totals and layout. All videos reached readyState 4, including the dynamically mounted second beat. No console errors, CSP violations or page overflow. The desktop check also tested the comparison at the 772px content width used by an 820px viewport. Both screenshots remain local in screenshots-landing/L6/.
 - Keep the landing page frozen. Next step remains the isolated test agency check for signed report playback before and after reopening an approved clip in QA.
+
+## 2026-12-21 · B3-1 self-serve creator onboarding
+
+- Built on a feature branch from d465aaa. Roster copies a purpose-specific signed onboarding link. Agency review remains required. No schema, provider or dependency changes.
+- The shared limiter returns 429 after eight requests per minute. The server action represents that error with only ok and message. The two inserts use the same new UUID. A failed payee write attempts scoped cleanup and reports a retry error. No duplicate updates.
+- 420 Vitest cases, standalone TypeScript and the production build passed. Two local production Playwright runs used synthetic Supabase responses at 1440 and 390 px. Verified submission, invalid repeated agency parameters, robots and referrer headers, zero console errors and no horizontal overflow. Screenshots stay in screenshots-app/B3/.
+- Next step is B3-2 on this branch. Before release, confirm the intended deployment has the required service-role grants for onboarding and test a pending profile with an isolated agency.
+
+## 2026-12-21 · B3-2 manual payout follow-up
+
+- Payouts combines live holds, validated draft lines and posted ledger entries by creator and reason. A saved amount takes precedence over the same current-week estimate. Prior holds add to that amount. Tax verification removes tax chases. An audit chase remains while any source still reports an audit hold, including a historical posted line. No ledger or payout updates.
+- Copy and email drafts are manual. Only Mark chased increments the count, using an atomic, RLS-scoped upsert in 013. Waiting lasts 48 hours. Three attempts keep a row visible as escalated. Clearing a hold preserves the count.
+- 428 Vitest cases, standalone TypeScript and the production build passed. Applied and replayed 013 only in local PGlite, including isolation and increment checks. Local production Playwright tested synthetic queue and Roster data at 1440 and 390 px, including clipboard, draft URL, missing email, explicit marking and waiting. No console errors, CSP violations or horizontal overflow. Two queue screenshots stay in screenshots-app/B3/.
+- Next step is isolated preview acceptance of 013 with two test workspaces. Check onboarding and manual chase persistence with a real test database before release. Production was not migrated. The branch starts at d465aaa and leaves L6 on main untouched.

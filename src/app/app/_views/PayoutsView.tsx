@@ -7,6 +7,10 @@ import { readPages } from "@/lib/read-pages";
 import { payoutPreflight, type PreflightItem } from "@/lib/payout-preflight";
 import { Money, money } from "@/components/WorkspaceHeader";
 import { workspace } from "@/lib/session";
+import ChaseQueue from "./ChaseQueue";
+import { buildChaseQueue, type ChaseHistory } from "@/lib/chase-queue";
+import { snapshot } from "@/lib/payout-close";
+import { payeeForms } from "@/lib/payee-forms";
 import { weeklyAudit } from "@/lib/audit";
 
 function FridayPreflight({ items, saved, hasEarnings }: {
@@ -50,20 +54,41 @@ function FridayPreflight({ items, saved, hasEarnings }: {
 }
 
 export default async function PayoutsView() {
-  const { db, orgId } = await workspace();
-  const [audit, data, ledger] = await Promise.all([
+  const { db, orgId, org } = await workspace();
+  const [audit, data, ledger, history] = await Promise.all([
     weeklyAudit(),
     readPages((a, b) => db.from("payout_batches")
       .select("id,org_id,period_label,status,posting_lines,ready_cents,held_cents,total_cents,approved_at", { count: "exact" })
       .eq("org_id", orgId).order("created_at", { ascending: false }).order("id").range(a, b)),
     readPages((a, b) => db.from("ledger_entries")
-      .select("org_id,batch_id,creator_id,submission_id,amount_cents", { count: "exact" })
+      .select("org_id,batch_id,creator_id,submission_id,amount_cents,status", { count: "exact" })
       .eq("org_id", orgId).order("id").range(a, b)),
+    readPages<ChaseHistory>((a, b) => db.from("payout_chases")
+      .select("org_id,creator_id,reason,attempt_count,last_chased_at,next_chase_at", { count: "exact" })
+      .eq("org_id", orgId).order("id").range(a, b)).catch(() => null),
   ]);
   const { summary, unlinked } = audit;
   const items = payoutPreflight(orgId, audit, data, ledger);
   const saved = data.some(b => b.period_label === summary.periodLabel);
-  const preflight = <FridayPreflight items={items} saved={saved} hasEarnings={summary.totalBatchCents > 0} />;
+  const batches = data.map(batch => ({
+    ...batch, draft: batch.status === "draft" ? snapshot.safeParse(batch.posting_lines).data : [],
+  }));
+  // A historical hold may belong to someone with no approvals in the live week.
+  const active = new Set(summary.creators.map(c => c.creatorId));
+  const historicalTax = (line: { status: string; creator_id: string }) =>
+    line.status === "missing_w9" && !active.has(line.creator_id);
+  const forms = ledger.some(historicalTax) || batches.some(b => b.draft?.some(historicalTax))
+    ? await payeeForms({ db, orgId }) : null;
+  const queue = history && batches.every(b => b.draft) ? buildChaseQueue({
+    orgId, history, period: summary.periodLabel, live: summary.creators, ledger,
+    batches: batches.map(b => ({ ...b, draft: b.draft ?? [] })),
+    roster: audit.roster.map(c => ({ ...c, tax_form_type: forms?.type(c) })),
+  }) : null;
+  const preflight = <>
+    <FridayPreflight items={items} saved={saved} hasEarnings={summary.totalBatchCents > 0} />
+    {queue ? <ChaseQueue items={queue} agency={org.name} asOf={Date.now()} /> :
+      <p role="alert" className="cr-card p-4 text-sm">The chase queue couldn’t load. Refresh to try again.</p>}
+  </>;
   const totalHeld = summary.taxHeldCents + summary.fraudHeldCents;
   const hasAnyPayoutData =
     summary.creatorCount > 0 || unlinked > 0 || data.length > 0;

@@ -1,4 +1,4 @@
-import { intakePath } from "@/lib/intake";
+import { intakePath, onboardPath } from "@/lib/intake";
 import { workspace } from "@/lib/session";
 import { readPages } from "@/lib/read-pages";
 import { rosterRows, rosterState, weekStart, type RosterQuery } from "@/lib/roster";
@@ -24,7 +24,7 @@ export default async function Roster(query: RosterQuery = {}) {
   const [[creators, campaigns], clips, ledger] = results;
   return (
     <div className="roster">
-      <RosterWorkspace submitPath={intakePath(orgId)} key={JSON.stringify(initial)} initial={initial} creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
+      <RosterWorkspace submitPath={intakePath(orgId)} onboarding={onboardPath(orgId)} key={JSON.stringify(initial)} initial={initial} creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
     </div>
   );
 }
