@@ -983,3 +983,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - The bearer-protected GET/POST cron endpoint returns counts. GitHub Actions runs at minute 17 every three hours and skips cleanly without VIEW_SYNC_URL or CRON_SECRET. No Vercel cron, migration, payout calculation or clip-linking changes.
 - 492 tests passed, including mocked providers and database failures. npm run typecheck and npm run build passed. Local production Playwright verified disabled refresh controls with no overflow, CSP violations or console errors. Two local screenshots are in screenshots-app/B4/posts-{1440,390}.png.
 - Next step is review and isolated preview validation against 014 with existing tracked posts before enabling provider or scheduler credentials. No live provider calls, paid credits or hosted database changes during verification. Clip linking stays with B4-5.
+
+## 2026-12-21 · B4-4 campaign performance payout rules
+
+- Roster and Clients share the campaign editor. Opt in with Add performance rules. New rule amounts use dollars and initialize base pay from the campaign base rate. Use flat rate removes the rule on save. Unchanged rules are left alone.
+- Rule reads and writes use the current workspace. The existing campaign action saves first. If the separate rule write fails, the editor shows the partial save and keeps the campaign ID for retry.
+- The pure calculator applies the view floor, unpaid milestone thresholds and capped CPM in integer cents. A null rule signals flat-rate fallback. Friday drafts, posting, payout engine functions and database schema are unchanged.
+- 525 tests, standalone typecheck and production build passed. Local Playwright checked rule validation, save, reload, deletion, flat-rate edits and retry after a simulated failure. No overflow, console errors or CSP violations. Two local screenshots are in screenshots-app/B4/campaign-editor-{1440,390}.png. No hosted database writes.
+- Next step is review and preview verification with 014. Before B4-5, decide whether to settle once in the review week or support later milestone payments. No settlement decision was made in B4-4.
