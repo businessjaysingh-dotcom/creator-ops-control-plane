@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, Link2, ListFilter, Plus, Search, Upload } from "lucide-react";
+import { stallLabel, type summarizeHandles } from "@/lib/social-accounts";
 import PostStatus from "@/components/PostStatus";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, filterRoster, rosterFilters, rosterHref, rosterRows, withPacing, type Creator, type RosterFilter, type RosterRow, type Campaign } from "@/lib/roster";
@@ -48,7 +49,8 @@ export function CopySubmitLink({ path, creator, campaigns }: {
   );
 }
 
-export default function RosterWorkspace({ submitPath, onboarding, creators: initialCreators, campaigns: initialCampaigns, initial }: {
+export default function RosterWorkspace({ handles, submitPath, onboarding, creators: initialCreators, campaigns: initialCampaigns, initial }: {
+  handles?: ReturnType<typeof summarizeHandles> | null;
   onboarding?: string; submitPath?: string; initial?: { filter: RosterFilter; q: string }; creators: RosterRow[]; campaigns: Campaign[] }) {
   const [query, setQuery] = useState(initial?.q ?? "");
   const [filter, setFilter] = useState<RosterFilter>(initial?.filter ?? "All");
@@ -159,6 +161,8 @@ export default function RosterWorkspace({ submitPath, onboarding, creators: init
           </thead>
           <tbody>
             {visible.map(row => {
+              const summary = handles?.[row.id];
+              const count = summary?.count ?? 0;
               return (
                 <tr key={row.id}>
                   <th scope="row" className="roster-person">
@@ -168,6 +172,12 @@ export default function RosterWorkspace({ submitPath, onboarding, creators: init
                     <Link className="creator-link flex min-w-0 flex-col justify-center" prefetch={false} href={rosterHref({ filter, q: query }, row.id)}>
                       <span className="block truncate font-semibold" title={row.handle}>{row.handle}</span>
                       <span className="block truncate text-[var(--text-2)]" title={row.display_name}>{row.display_name}</span>
+                      {handles && <span className="text-xs text-[var(--text-muted)]">
+                        {count} {count === 1 ? "handle" : "handles"}
+                      </span>}
+                      {summary?.stalled && <span className="mt-1 self-start rounded-lg bg-[var(--warning-soft)] px-2 py-1 text-xs text-[var(--warning)]">
+                        {stallLabel}
+                      </span>}
                     </Link>
                   </th>
                   <td><span className="roster-label">Pays via</span>{rails[row.payout_rail]}</td>

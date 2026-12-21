@@ -13,7 +13,8 @@ import { statusLabels } from "@/lib/qa-queue";
 import { missingPosterColumn, type VideoSubmissionDbRow } from "@/lib/submissions-store";
 import { rosterProfiles } from "../../_views/roster-profiles";
 import { ClipThumbnail } from "../../_views/ClipThumbnail";
-import CreatorDetailClient from "./CreatorDetailClient";
+import type { SocialAccount } from "@/lib/social-accounts";
+import CreatorDetailClient, { CreatorHandles } from "./CreatorDetailClient";
 
 export const metadata = { title: "Creator details", robots: { index: false } };
 
@@ -51,7 +52,7 @@ export default async function CreatorDetail({ params, searchParams }: {
     return query.eq("org_id", orgId).eq("creator_id", id)
       .order("submitted_at", { ascending: false }).order("id").range(from, to);
   });
-  const [clips, ledger] = await Promise.all([
+  const [clips, ledger, accounts] = await Promise.all([
     submissions(true).catch(error => {
       if (!missingPosterColumn(error.cause)) throw error;
       return submissions(false);
@@ -60,6 +61,10 @@ export default async function CreatorDetail({ params, searchParams }: {
       .select("id,creator_id,entry_type,amount_cents,status,hold_reason,payout_batches(period_label)", { count: "exact" })
       .eq("org_id", orgId).eq("creator_id", id).eq("payout_batches.org_id", orgId)
       .order("created_at", { ascending: false }).order("id").range(from, to)),
+    readPages<SocialAccount>((from, to) => db.from("social_accounts")
+      .select("id,platform,handle,last_post_views,stall_flagged", { count: "exact" })
+      .eq("org_id", orgId).eq("creator_id", id)
+      .order("platform").order("handle").order("id").range(from, to)).catch(() => null),
   ]);
   const [row] = rosterRows([creator], clips, ledger, campaigns);
   const paid = ledger.reduce((sum, entry) => sum + (entry.status === "paid" ? entry.amount_cents : 0), 0);
@@ -69,6 +74,7 @@ export default async function CreatorDetail({ params, searchParams }: {
     <div className="roster creator-detail text-sm">
       <Link className="detail-link mb-2" href={rosterHref(await searchParams)}><ArrowLeft size={16} aria-hidden />Back to Roster</Link>
       <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid} />
+      <CreatorHandles creatorId={id} accounts={accounts} />
       <section aria-labelledby="clips" className="mt-6">
         <div className="flex items-center justify-between">
           <h2 id="clips" className="text-lg font-semibold">Clips</h2>

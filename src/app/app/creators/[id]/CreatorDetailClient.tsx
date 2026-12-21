@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { Plus } from "lucide-react";
+import { platformNames, showStall, socialPlatform, stallLabel, type SocialAccount } from "@/lib/social-accounts";
+import { addCreatorHandle, removeCreatorHandle } from "../../social-account-actions";
 import { CopySubmitLink } from "../../_views/RosterWorkspace";
 import RecordEditor from "@/components/RecordEditor";
 import { dollars, withPacing, type Campaign, type RosterRow } from "@/lib/roster";
@@ -52,6 +55,78 @@ export default function CreatorDetailClient({ creator, campaigns, paid, submitPa
           if (saved && "handle" in saved) setProfile(old => ({ ...old, ...saved, portal: !!saved.email }));
           if (message) setNotice({ text: message });
         }} />}
+    </section>
+  );
+}
+
+export function CreatorHandles({ creatorId, accounts }: { creatorId: string; accounts: SocialAccount[] | null }) {
+  const [adding, setAdding] = useState(false);
+  const [busy, start] = useTransition();
+  const [result, setResult] = useState<{ ok: boolean; message: string }>();
+
+  function save(action: () => Promise<{ ok: boolean; message: string }>) {
+    setResult(undefined);
+    start(async () => {
+      try {
+        const response = await action();
+        setResult(response);
+        if (response.ok) setAdding(false);
+      } catch {
+        setResult({ ok: false, message: "Couldn’t confirm the change. Refresh before trying again." });
+      }
+    });
+  }
+
+  return (
+    <section aria-labelledby="handles" className="mt-6">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 id="handles" className="text-lg font-semibold">Handles</h2>
+        {accounts && <button type="button" className="cr-btn-secondary text-sm" disabled={busy}
+          aria-expanded={adding} onClick={() => { setAdding(!adding); setResult(undefined); }}>
+          {adding ? "Cancel" : <><Plus size={16} aria-hidden />Add handle</>}
+        </button>}
+      </div>
+      {adding && <form className="mb-3 grid gap-3 sm:grid-cols-[160px_1fr_auto] sm:items-end"
+        onSubmit={event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const platform = socialPlatform.parse(form.get("platform"));
+          const handle = String(form.get("handle"));
+          save(() => addCreatorHandle({ creatorId, platform, handle }));
+        }}>
+        <label className="grid min-w-0 gap-1.5">Platform
+          <select name="platform" className="cr-input" disabled={busy}>
+            {socialPlatform.options.map(p => <option key={p} value={p}>{platformNames[p]}</option>)}
+          </select>
+        </label>
+        <label className="grid min-w-0 gap-1.5">Handle or profile URL
+          <input name="handle" className="cr-input" required maxLength={512} placeholder="@handle"
+            disabled={busy} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+        </label>
+        <button className="cr-btn" type="submit" disabled={busy}>{busy ? "Saving…" : "Save handle"}</button>
+      </form>}
+      {result && <p role={result.ok ? "status" : "alert"}
+        className={result.ok ? "mb-2 text-[var(--text-2)]" : "mb-2 text-[var(--danger)]"}>{result.message}</p>}
+      {accounts === null ? <p role="alert" className="detail-empty">Handles couldn’t load. Refresh to try again.</p> :
+        !accounts.length ? <p className="detail-empty">No handles linked yet.</p> :
+        <ul>{accounts.map(account => {
+          const handle = "@" + account.handle.replace(/^@/, "");
+          const platform = platformNames[account.platform];
+          return (
+            <li key={account.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-[var(--border)] py-2 sm:grid-cols-[96px_minmax(0,1fr)_auto_auto]">
+              <span className="text-[var(--text-2)] max-sm:text-xs">{platform}</span>
+              <span className="font-medium max-sm:col-start-1 max-sm:row-start-2">{handle}</span>
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-2)] max-sm:col-span-full sm:justify-end">
+                {showStall(account) && <span className="cr-pill-held">{stallLabel}</span>}
+                <span className="tabular-nums">{account.last_post_views === null
+                  ? "No views synced yet" : account.last_post_views.toLocaleString("en-US") + " views on latest post"}</span>
+              </div>
+              <button type="button" className="roster-action rounded-lg px-2 text-[13px] font-medium max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2"
+                disabled={busy || adding} aria-label={"Remove " + handle + " from " + platform}
+                onClick={() => save(() => removeCreatorHandle({ accountId: account.id }))}>Remove</button>
+            </li>
+          );
+        })}</ul>}
     </section>
   );
 }

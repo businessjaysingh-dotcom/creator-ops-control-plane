@@ -33,7 +33,7 @@ const db = {
     return {
       select(fields: string) {
         return {
-          eq() { return this; }, neq() { return this; }, gte() { return this; }, lt() { return this; }, lte() { return this; }, order() { return this; },
+          eq() { return this; }, not() { return this; }, neq() { return this; }, gte() { return this; }, lt() { return this; }, lte() { return this; }, order() { return this; },
           throwOnError: async () => page,
           range: async () => fields.includes("weekly_clip_target") ? { error: { code: targetError } } : page,
         };

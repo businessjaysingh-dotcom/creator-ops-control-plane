@@ -25,6 +25,12 @@ const tables: Record<string, object[]> = {
   legal_payees: [{ id, org_id: orgId, primary_handle: creator.handle, tax_form_type: "w8ben" }],
   creators: [creator, { ...creator, id: other, org_id: "theirs" }],
   campaigns: [{ id: "c", org_id: orgId, client_name: "Studio" }],
+  social_accounts: [
+    { ...scoped, id: "acct1", platform: "youtube", handle: "kai", last_post_views: 0, stall_flagged: true },
+    { ...scoped, id: "acct2", platform: "instagram", handle: "@kai.studio", last_post_views: null, stall_flagged: false },
+    { ...scoped, id: "acct3", creator_id: other, platform: "tiktok", handle: "unrelated" },
+    { ...scoped, id: "acct4", org_id: "theirs", platform: "instagram", handle: "foreign" },
+  ],
   video_submissions: [
     { ...scoped, id: "a", clip_title: "Unboxing", qa_status: "approved", campaign_id: "c",
       submitted_at: now, duration_seconds: 76, reviewed_at: now, poster_url: "private", live_post_url: "https://example.org/post", analytics_proof_url: "https://ignored.example.org" },
@@ -94,6 +100,10 @@ it("renders scoped history, notes, real balances and the creator controls", asyn
   expect(html).toMatch(/Unboxing.*Studio.*Approved.*Posted.*Packing.*Show the label.*Fix requested.*Needs review.*Duplicate/);
   expect(html).toMatch(/Week of 2026-12-07.*Base pay.*\$25\.00.*Approved.*View milestone.*Review spike.*Held.*Streak bonus.*Paid/);
   expect(html).toContain("/api/videos/a/poster");
+  expect(html).toContain("Low views, check for shadowban");
+  expect(html).toContain("No views synced yet");
+  expect(html).toContain("Remove @kai.studio");
+  expect(html).not.toMatch(/@@kai|@foreign|@unrelated/);
   expect(html).toContain(`dateTime="${now}"`);
   expect(html).toMatch(/Unboxing.*1:16.*Packing/);
   expect(html).not.toContain(">0:30<");
