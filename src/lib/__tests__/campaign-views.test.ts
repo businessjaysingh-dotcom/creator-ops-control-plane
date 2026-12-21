@@ -14,7 +14,7 @@ vi.mock("../audit", () => ({ weeklyAudit: async () => ({
   orgId: "agency", approvals: [], conflictingRates: true, unlinked: 0,
   summary: { creatorCount: 1, creators: [], taxHeldCents: 0, fraudHeldCents: 0, verifiedReadyCents: 0 },
 }) }));
-vi.mock("../intake", () => ({ intakePath: () => "/submit", campaignAgency: () => undefined, canSign: () => false }));
+vi.mock("../intake", () => ({ intakePath: () => "/submit", onboardPath: () => undefined, campaignAgency: () => undefined, canSign: () => false }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/_views/EmptyStateCard", () => ({ SampleLoader: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -61,6 +61,7 @@ it("edits the campaign in Clients while payout conflicts still link to Roster", 
 it("loads existing rates and creators before 010, without masking unrelated errors", async () => {
   targetError = "42703";
   const html = render(await Roster());
+  expect(html).toContain("Link unavailable");
   expect(html).toContain("@alex");
   expect(html).toContain("No weekly target");
   expect(html).toContain("$2.00");

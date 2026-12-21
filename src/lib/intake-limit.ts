@@ -5,8 +5,8 @@ import { getSupabaseAdmin } from "./supabase-admin";
 const local = new Map<string, number>();
 let minute = -1;
 export async function intakeLimit(
-  request: Request,
-  route: "presign" | "submit",
+  request: Pick<Request, "headers">,
+  route: "presign" | "submit" | "onboard",
 ) {
   const now = Math.floor(Date.now() / 1000);
   const win = Math.floor(now / 60);
@@ -23,7 +23,7 @@ export async function intakeLimit(
   const key = createHash("sha256")
     .update(route + ":" + ip)
     .digest("hex");
-  const limit = route === "presign" ? 10 : 20;
+  const limit = { presign: 10, submit: 20, onboard: 8 }[route];
   const count = (local.get(key) ?? 0) + 1;
   if (local.size < 25000 || local.has(key)) local.set(key, count);
   const blocked = (seconds: number) =>

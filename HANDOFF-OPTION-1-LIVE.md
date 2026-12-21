@@ -946,3 +946,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Anyone with a signed report link can read that campaign and week while the signature remains valid. The report is a live view of approvals. Each playback request rechecks the scope and approval before issuing a two-minute R2 URL. Posters use five minutes. External-only uploads have no R2 preview. No new schema, RLS, dependencies or payout calculations.
 - All 411 tests, standalone TypeScript and the production build passed. Local production Playwright checked brief editing, scoped submit links, portal, report copying, signed redirects, invalid links and isolation with synthetic Supabase data and local media at 1440 and 390 px. No console errors, CSP violations or page overflow.
 - Next step after deployment is to use an isolated test agency to approve a private R2 upload, open its report signed out, then reopen the clip in QA and confirm the report and playback route stop serving it. Check the existing dependency findings separately before launch.
+
+## 2026-12-21 · B3-1 self-serve creator onboarding
+
+- Built on a feature branch from d465aaa. Roster copies a purpose-specific signed onboarding link. Agency review remains required. No schema, provider or dependency changes.
+- The shared limiter returns 429 after eight requests per minute. The server action represents that error with only ok and message. The two inserts use the same new UUID. A failed payee write attempts scoped cleanup and reports a retry error. No duplicate updates.
+- 420 Vitest cases, standalone TypeScript and the production build passed. Two local production Playwright runs used synthetic Supabase responses at 1440 and 390 px. Verified submission, invalid repeated agency parameters, robots and referrer headers, zero console errors and no horizontal overflow. Screenshots stay in screenshots-app/B3/.
+- Next step is B3-2 on this branch. Before release, confirm the intended deployment has the required service-role grants for onboarding and test a pending profile with an isolated agency.
