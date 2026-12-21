@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Plus } from "lucide-react";
+import RefreshPostViews from "@/components/RefreshPostViews";
 import { platformNames, showStall, socialPlatform, stallLabel, type SocialAccount } from "@/lib/social-accounts";
 import { addCreatorHandle, removeCreatorHandle } from "../../social-account-actions";
 import { CopySubmitLink } from "../../_views/RosterWorkspace";
@@ -59,7 +60,9 @@ export default function CreatorDetailClient({ creator, campaigns, paid, submitPa
   );
 }
 
-export function CreatorHandles({ creatorId, accounts }: { creatorId: string; accounts: SocialAccount[] | null }) {
+type Handle = SocialAccount & { refresh?: { livePostId: string; configured: boolean } };
+
+export function CreatorHandles({ creatorId, accounts }: { creatorId: string; accounts: Handle[] | null }) {
   const [adding, setAdding] = useState(false);
   const [busy, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
@@ -124,6 +127,9 @@ export function CreatorHandles({ creatorId, accounts }: { creatorId: string; acc
               <button type="button" className="roster-action rounded-lg px-2 text-[13px] font-medium max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2"
                 disabled={busy || adding} aria-label={"Remove " + handle + " from " + platform}
                 onClick={() => save(() => removeCreatorHandle({ accountId: account.id }))}>Remove</button>
+              {account.refresh && <div className="col-span-full flex sm:justify-end">
+                <RefreshPostViews {...account.refresh} />
+              </div>}
             </li>
           );
         })}</ul>}

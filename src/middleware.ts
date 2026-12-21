@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // This exact endpoint authenticates the scheduler with a bearer secret.
+  if (path === "/api/cron/view-sync" && (request.method === "GET" || request.method === "POST"))
+    return NextResponse.next();
   // Only the report media handler authenticates with a report signature.
   if ((request.method === "GET" || request.method === "HEAD") &&
       /^\/api\/report\/[^/]+\/video\/[^/]+$/.test(path)) return NextResponse.next();

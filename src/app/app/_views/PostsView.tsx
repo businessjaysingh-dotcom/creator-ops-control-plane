@@ -1,3 +1,5 @@
+import RefreshPostViews from "@/components/RefreshPostViews";
+import { providerConfigured } from "@/lib/view-sync/providers";
 import EmptyStateCard from "./EmptyStateCard";
 import { workspace } from "@/lib/session";
 import { renewSpark } from "../actions";
@@ -10,7 +12,7 @@ export default async function PostsView({
   const { db, orgId } = await workspace();
   const query = db
     .from("live_posts")
-    .select("*,social_accounts(handle),campaigns(client_name)")
+    .select("*,social_accounts(handle,platform),campaigns(client_name)")
     .eq("org_id", orgId);
 
   const { data } = await (
@@ -18,6 +20,7 @@ export default async function PostsView({
       ? query.not("spark_code", "is", null).order("spark_expires_at")
       : query
           .in("status", [
+            "live_tracking",
             "missing_or_privated",
             "hold_for_audit",
             "approved_to_post",
@@ -45,9 +48,9 @@ export default async function PostsView({
       {data.map((post) => (
         <article key={post.id} className="cr-card min-h-14 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
               <h2 className="text-[15px] font-semibold text-[var(--text)]">
-                {post.social_accounts?.handle ?? "Unassigned handle"} ·{" "}
+                {post.social_accounts?.handle ? "@" + post.social_accounts.handle.replace(/^@/, "") : "Unassigned handle"} ·{" "}
                 {post.campaigns?.client_name ?? "Unassigned campaign"}
               </h2>
               <p className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
@@ -65,14 +68,15 @@ export default async function PostsView({
               </p>
             </div>
             {post.post_url?.startsWith("https://") && (
-              <a
-                href={post.post_url}
-                target="_blank"
-                rel="noreferrer"
-                className="cr-btn-secondary text-sm"
-              >
-                Open post ↗
-              </a>
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                {!post.sync_locked_at && post.status !== "locked_verified" && (
+                  <RefreshPostViews livePostId={post.id}
+                    configured={providerConfigured(post.platform ?? post.social_accounts?.platform)} />
+                )}
+                <a href={post.post_url} target="_blank" rel="noreferrer" className="cr-btn-secondary text-sm">
+                  Open post ↗
+                </a>
+              </div>
             )}
           </div>
 

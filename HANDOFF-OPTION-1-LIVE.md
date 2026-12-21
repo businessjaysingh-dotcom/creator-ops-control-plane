@@ -975,3 +975,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - New accounts store lowercase handles without the leading @. Lookups also check older @-prefixed values. A referenced handle is unlinked on foreign key restriction so past posts retain their account. All changes use the signed-in workspace.
 - 474 Vitest cases, npm run typecheck and npm run build passed. Playwright used local Supabase fixtures for add, duplicate ownership, removal, unlink and relink. Inspected screenshots-app/B4/creator-detail-{1440,390}.png locally. No horizontal overflow, console errors or CSP violations.
 - Before release, check the same flows in an isolated preview with 014 applied. No hosted database was used for verification. B4-3 is the separate view sync ticket.
+
+## 2026-12-21 · B4-3 view sync engine
+
+- Existing tracked posts can refresh from Posts and the latest linked post in Creator Detail. Manual refresh checks the signed-in workspace and the latest capture for a ten-minute cooldown. Missing provider keys disable refresh and produce no snapshots.
+- YouTube batches up to 50 video IDs. TikTok and Instagram share a profile request per workspace, platform and handle under an atomic per-workspace UTC daily cap. A missing profile-feed result retries because the feed can be incomplete. Missing YouTube IDs record unavailable. Only the latest tracked post updates the account view count and stall flag.
+- The bearer-protected GET/POST cron endpoint returns counts. GitHub Actions runs at minute 17 every three hours and skips cleanly without VIEW_SYNC_URL or CRON_SECRET. No Vercel cron, migration, payout calculation or clip-linking changes.
+- 492 tests passed, including mocked providers and database failures. npm run typecheck and npm run build passed. Local production Playwright verified disabled refresh controls with no overflow, CSP violations or console errors. Two local screenshots are in screenshots-app/B4/posts-{1440,390}.png.
+- Next step is review and isolated preview validation against 014 with existing tracked posts before enabling provider or scheduler credentials. No live provider calls, paid credits or hosted database changes during verification. Clip linking stays with B4-5.

@@ -13,6 +13,7 @@ import { statusLabels } from "@/lib/qa-queue";
 import { missingPosterColumn, type VideoSubmissionDbRow } from "@/lib/submissions-store";
 import { rosterProfiles } from "../../_views/roster-profiles";
 import { ClipThumbnail } from "../../_views/ClipThumbnail";
+import { providerConfigured } from "@/lib/view-sync/providers";
 import type { SocialAccount } from "@/lib/social-accounts";
 import CreatorDetailClient, { CreatorHandles } from "./CreatorDetailClient";
 
@@ -21,6 +22,9 @@ export const metadata = { title: "Creator details", robots: { index: false } };
 const fields = "id,creator_id,campaign_id,client_name,clip_title,qa_status,submitted_at,duration_seconds,qa_flags_json,reviewed_at,review_note,live_post_url,analytics_proof_url";
 type Clip = Pick<VideoSubmissionDbRow, "id" | "creator_id" | "campaign_id" | "client_name" | "clip_title" |
   "qa_status" | "submitted_at" | "duration_seconds" | "qa_flags_json" | "reviewed_at" | "review_note" | "analytics_proof_url" | "poster_url"> & { live_post_url: string | null };
+type Account = SocialAccount & {
+  live_posts: { id: string; platform: SocialAccount["platform"] | null; status: string; sync_locked_at: string | null }[];
+};
 const types = { base_video: "Base pay", view_milestone: "View milestone", streak_bonus: "Streak bonus", adjustment: "Adjustment" };
 const statuses = { ready: "Ready", approved: "Approved", paid: "Paid", missing_w9: "Held", hold_for_audit: "Held" };
 type Period = { period_label: string };
@@ -61,11 +65,22 @@ export default async function CreatorDetail({ params, searchParams }: {
       .select("id,creator_id,entry_type,amount_cents,status,hold_reason,payout_batches(period_label)", { count: "exact" })
       .eq("org_id", orgId).eq("creator_id", id).eq("payout_batches.org_id", orgId)
       .order("created_at", { ascending: false }).order("id").range(from, to)),
-    readPages<SocialAccount>((from, to) => db.from("social_accounts")
-      .select("id,platform,handle,last_post_views,stall_flagged", { count: "exact" })
+    readPages<Account>((from, to) => db.from("social_accounts")
+      .select("id,platform,handle,last_post_views,stall_flagged,live_posts(id,platform,status,sync_locked_at)", { count: "exact" })
       .eq("org_id", orgId).eq("creator_id", id)
+      .eq("live_posts.org_id", orgId).not("live_posts.post_url", "is", null)
+      .order("published_at", { referencedTable: "live_posts", ascending: false, nullsFirst: false })
+      .order("created_at", { referencedTable: "live_posts", ascending: false })
+      .order("id", { referencedTable: "live_posts" }).limit(1, { referencedTable: "live_posts" })
       .order("platform").order("handle").order("id").range(from, to)).catch(() => null),
   ]);
+  const handles = accounts?.map(({ live_posts, ...account }) => {
+    const latest = live_posts?.[0];
+    if (!latest || latest.sync_locked_at || latest.status === "locked_verified") return account;
+    return { ...account, refresh: {
+      livePostId: latest.id, configured: providerConfigured(latest.platform ?? account.platform),
+    } };
+  });
   const [row] = rosterRows([creator], clips, ledger, campaigns);
   const paid = ledger.reduce((sum, entry) => sum + (entry.status === "paid" ? entry.amount_cents : 0), 0);
   const names = new Map(campaigns.map(c => [c.id, c.client_name]));
@@ -74,7 +89,7 @@ export default async function CreatorDetail({ params, searchParams }: {
     <div className="roster creator-detail text-sm">
       <Link className="detail-link mb-2" href={rosterHref(await searchParams)}><ArrowLeft size={16} aria-hidden />Back to Roster</Link>
       <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid} />
-      <CreatorHandles creatorId={id} accounts={accounts} />
+      <CreatorHandles creatorId={id} accounts={handles ?? null} />
       <section aria-labelledby="clips" className="mt-6">
         <div className="flex items-center justify-between">
           <h2 id="clips" className="text-lg font-semibold">Clips</h2>
