@@ -968,3 +968,10 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Copy and email drafts are manual. Only Mark chased increments the count, using an atomic, RLS-scoped upsert in 013. Waiting lasts 48 hours. Three attempts keep a row visible as escalated. Clearing a hold preserves the count.
 - 428 Vitest cases, standalone TypeScript and the production build passed. Applied and replayed 013 only in local PGlite, including isolation and increment checks. Local production Playwright tested synthetic queue and Roster data at 1440 and 390 px, including clipboard, draft URL, missing email, explicit marking and waiting. No console errors, CSP violations or horizontal overflow. Two queue screenshots stay in screenshots-app/B3/.
 - Next step is isolated preview acceptance of 013 with two test workspaces. Check onboarding and manual chase persistence with a real test database before release. Production was not migrated. The branch starts at d465aaa and leaves L6 on main untouched.
+
+## 2026-12-21 · B4-2 multi-account handles
+
+- Creator Detail manages TikTok, Instagram and YouTube handles. Roster shows linked counts and the low-view warning in the existing creator column. Both screens require a stored stall flag and a known count from 0 through 200. No sync or payout changes.
+- New accounts store lowercase handles without the leading @. Lookups also check older @-prefixed values. A referenced handle is unlinked on foreign key restriction so past posts retain their account. All changes use the signed-in workspace.
+- 474 Vitest cases, npm run typecheck and npm run build passed. Playwright used local Supabase fixtures for add, duplicate ownership, removal, unlink and relink. Inspected screenshots-app/B4/creator-detail-{1440,390}.png locally. No horizontal overflow, console errors or CSP violations.
+- Before release, check the same flows in an isolated preview with 014 applied. No hosted database was used for verification. B4-3 is the separate view sync ticket.
