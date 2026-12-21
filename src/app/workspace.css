@@ -12,6 +12,9 @@
 }
 .workspace-shell summary { align-content: center; }
 .workspace-shell :is(input, textarea, select) { max-width: 100%; }
+/* Match the pre-paint script even before the toggle hydrates. */
+.cr[data-theme="light"] .theme-to-light,
+.cr[data-theme="dark"] .theme-to-dark { display: none; }
 .workspace-nav {
   display: flex;
   gap: 4px;
@@ -62,11 +65,11 @@
 }
 .workspace-link[aria-current="page"] {
   color: var(--focus);
-  background: rgb(123 140 255 / 9%);
+  background: var(--accent-soft);
 }
 @media (min-width: 1024px) {
   .workspace-nav .workspace-link[aria-current="page"] {
-    background: #141516;
+    background: var(--surface-2);
     color: var(--text);
   }
   .workspace-nav [aria-current="page"] svg { color: var(--focus); }
@@ -77,9 +80,25 @@
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
-  .workspace-shell .workspace-footer :is(a, button), .connection-actions button { min-height: 32px; }
+  .workspace-shell .workspace-footer :is(a, button:not(.theme-toggle)), .connection-actions button { min-height: 32px; }
   .connection-actions .cr-btn-secondary { padding: 4px 12px; }
   .workspace-shell a[href="#saved-batches"], .workspace-shell [aria-label="Held recipients"] a { min-height: 24px; }
+}
+
+/* Keep only the first available row action primary, independent of open dialogs. */
+.workspace-shell :is(
+  article ~ article,
+  li:has(.cr-btn:enabled) ~ li,
+  #saved-batches > div > div:has(.cr-btn:enabled) ~ div,
+  div:has(.cr-btn:enabled) ~ #saved-batches
+) .cr-btn:enabled:not(dialog *) {
+  background: var(--secondary-bg);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  box-shadow: var(--specular);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--secondary-hover); border-color: var(--border-control-hover); }
+  }
 }
 
 /* Daily QA */
@@ -107,9 +126,9 @@
   gap: 6px;
   border-bottom: 2px solid transparent;
 }
-.qa-filters button[aria-pressed="true"] { color: var(--text); border-color: #7B8CFF; }
+.qa-filters button[aria-pressed="true"] { color: var(--text); border-color: var(--focus); }
 .qa-filters span { color: var(--text-muted); }
-.qa-filters button[aria-pressed="true"] span { color: #7B8CFF; }
+.qa-filters button[aria-pressed="true"] span { color: var(--focus); }
 .qa-toast {
   position: fixed;
   z-index: 40;
@@ -164,7 +183,7 @@
   padding: 12px;
   text-align: left;
 }
-.qa-list button[aria-current="true"] { background: rgb(123 140 255 / 12%); }
+.qa-list button[aria-current="true"] { background: var(--accent-soft); }
 .qa-filters button:focus-visible, .qa-list button:focus-visible { outline-offset: -3px; }
 .qa-status {
   display: inline-flex;
@@ -176,12 +195,12 @@
   color: var(--text-2);
   background: var(--bg);
 }
-.qa-status[data-status="pending_qa"] { color: #B9C2FF; background: rgb(123 140 255 / 14%); }
+.qa-status[data-status="pending_qa"] { color: var(--focus); background: var(--accent-soft); }
 .qa-status[data-status="revision_requested"] { color: var(--danger); background: var(--danger-soft); }
 .qa-status[data-status="approved"] { color: var(--success); background: var(--success-soft); }
 .qa-tag {
   color: var(--text-2);
-  background: rgb(255 255 255 / 6%);
+  background: var(--surface-2);
   border-radius: 4px;
   padding: 2px 6px;
 }
@@ -199,7 +218,7 @@
   gap: 12px;
   margin: 24px;
   padding: 24px;
-  background: #0f1011;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -214,6 +233,8 @@
   }
 }
 .qa-player {
+  color: var(--player-ink);
+  --focus: var(--player-focus);
   --scrub-height: 44px;
   --control-height: 44px;
   --transport-height: calc(var(--scrub-height) + var(--control-height) + 12px);
@@ -237,7 +258,7 @@
   object-fit: contain;
   cursor: pointer;
 }
-.qa-transport { background: #000; color: white; }
+.qa-transport { background: #000; color: var(--player-ink); }
 .qa-transport > div { padding: 6px; gap: 4px; }
 .qa-transport button {
   display: grid;
@@ -299,9 +320,9 @@
 }
 .qa-decisions .cr-btn { grid-column: 1 / -1; }
 .qa-decisions button { padding-inline: 6px; }
-.qa-reject { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--surface)); }
+.qa-reject { color: var(--danger); border-color: var(--danger); }
 @media (hover: hover) and (pointer: fine) {
-  .qa-filters button:hover, .qa-rail :is(a, summary):hover { color: white; }
+  .qa-filters button:hover, .qa-rail :is(a, summary):hover { color: var(--text); }
   .qa-list button:not([aria-current="true"]):hover { background: var(--surface-2); }
   .qa-reject:hover:not(:disabled) { background: var(--danger-soft); }
 }
@@ -351,7 +372,6 @@
   padding-bottom: 16px;
   font-size: 14px;
 }
-.roster-toolbar .cr-btn { background: white; }
 .roster-pace {
   justify-self: start;
   color: var(--text-2);
@@ -366,10 +386,10 @@
   border-radius: 999px;
   background: var(--surface);
 }
-.roster-pace svg { color: #7B8CFF; }
+.roster-pace svg { color: var(--focus); }
 .roster-pace[aria-pressed="true"] span {
   color: var(--text);
-  background: color-mix(in srgb, #7B8CFF 18%, var(--bg));
+  background: color-mix(in srgb, var(--focus) 18%, var(--bg));
 }
 .roster-post {
   gap: 5px;
@@ -463,9 +483,8 @@
 .roster-action { color: var(--text-2); }
 .roster-tax button:disabled { color: var(--text-muted); cursor: wait; }
 @media (hover: hover) and (pointer: fine) {
-  .roster-tax button:hover:not(:disabled) { color: white; }
-  .roster-tax button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
-  .roster-action:hover { background: var(--surface-2); color: white; }
+  .roster-tax button:hover:not(:disabled) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .roster-action:hover { background: var(--surface-2); color: var(--text); }
   .roster-list tbody tr:hover { background: var(--surface); }
 }
 @media (min-width: 1024px) {

@@ -88,7 +88,7 @@ export default function ReviewDetails({ animateStage, clip, connected, creators,
                 </span>
               </summary>
               {check.seconds !== null && check.timestamp && clip.playback && (
-                <button type="button" className="text-[#7B8CFF] tabular-nums"
+                <button type="button" className="text-[var(--focus)] tabular-nums"
                   onClick={() => { if (player.current && check.seconds !== null) player.current.currentTime = check.seconds; }}>
                   Jump to {check.timestamp}
                 </button>

@@ -85,7 +85,7 @@ export default function PayoutRuleFields({ campaignId, baseRate, change, onChang
   }, [campaignId]);
 
   const draft = change === undefined ? initial : change;
-  const action = "inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-[var(--text-2)] hover:text-white";
+  const action = "inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-[var(--text-2)] hover:text-[var(--text)]";
   return (
     <fieldset className="min-w-0 border-t border-[var(--border)] pt-2 sm:col-span-2">
       <legend className="pr-3 text-sm font-semibold text-[var(--text)]">Performance payout rules</legend>
@@ -129,7 +129,7 @@ export default function PayoutRuleFields({ campaignId, baseRate, change, onChang
                   <Field label="Views" min={1} max={Number.MAX_SAFE_INTEGER} value={tier.views} onChange={views => edit({ views })} />
                   <Field label="Bonus" money value={tier.bonus} onChange={bonus => edit({ bonus })} />
                   <button type="button" aria-label={"Remove milestone " + (index + 1)}
-                    className="grid size-11 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-white"
+                    className="grid size-11 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                     onClick={() => onChange({ ...draft, tiers: draft.tiers.filter(row => row.id !== tier.id) })}>
                     <Trash2 size={16} aria-hidden />
                   </button>

@@ -14,8 +14,8 @@ export function Money({ cents }: { cents: number }) {
   return amount.endsWith(".00") ? <>{amount.slice(0, -3)}<span className="cents">.00</span></> : amount;
 }
 
-export default function WorkspaceHeader({ name, portalOnly, mobileOnly }: {
-  name: string; portalOnly?: boolean; mobileOnly?: boolean;
+export default function WorkspaceHeader({ name, portalOnly, mobileOnly, themeToggle }: {
+  name: string; portalOnly?: boolean; mobileOnly?: boolean; themeToggle?: React.ReactNode;
 }) {
   return (
     <header className={`bg-[var(--bg)] sticky top-0 z-30 border-b border-[var(--border)] pt-[env(safe-area-inset-top)] ${mobileOnly ? "lg:hidden" : ""}`}>
@@ -29,6 +29,7 @@ export default function WorkspaceHeader({ name, portalOnly, mobileOnly }: {
           {!portalOnly && <Link href="/app" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)]">Workspace</Link>}
           <Link href="/portal" className="inline-flex min-h-11 items-center pointer-fine:hover:text-[var(--text)]">Creator portal</Link>
         </nav>
+        {mobileOnly && themeToggle}
         <form action={signOut}>
           <button type="submit" className="cr-btn-secondary min-h-11 px-3 text-xs">
             Sign out

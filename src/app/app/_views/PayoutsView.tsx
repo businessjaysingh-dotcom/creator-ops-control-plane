@@ -114,7 +114,7 @@ export default async function PayoutsView() {
       {!audit.trackingIssue && <dl className="payout-totals cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="min-w-0 px-4 py-3">
           <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#34D399]" />Ready total
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--success)]" />Ready total
           </dt>
           <dd className="cr-money text-2xl"><Money cents={summary.verifiedReadyCents} /></dd>
           <dd className="mt-1 text-xs text-[var(--text-2)]">

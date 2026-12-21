@@ -43,7 +43,7 @@ export default function MarkBatchPaid({ batchId, amount }: { batchId: string; am
       </p>
       <fieldset disabled={busy || !!saved} className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-[var(--text)]">
-          <input type="checkbox" name="confirmed" required className="size-5 shrink-0 cursor-pointer text-base accent-[#7B8CFF]" />
+          <input type="checkbox" name="confirmed" required className="size-5 shrink-0 cursor-pointer text-base accent-[var(--focus)]" />
           I paid these creators in Wise or Dots.
         </label>
         <button type="submit" className="cr-btn cr-press shrink-0 text-sm">

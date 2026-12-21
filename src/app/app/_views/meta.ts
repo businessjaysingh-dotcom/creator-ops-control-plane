@@ -12,10 +12,10 @@ export const viewMeta = {
     group: "qa" as const,
   },
   watch: {
-    title: "Watchlist",
+    title: "Posts & Views",
     subtitle:
       "Monitor approved clips waiting to go live, held posts, and missing or privated links.",
-    group: "qa" as const,
+    group: "watch" as const,
   },
   payouts: {
     title: "Friday Payout Close",

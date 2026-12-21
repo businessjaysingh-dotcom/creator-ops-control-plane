@@ -27,7 +27,7 @@ export default function ConnectionCard({ summary, available }: {
   const [notice, setNotice] = useState("");
   const router = useRouter();
   const table = provider === "airtable";
-  const quiet = "cr-press text-[var(--text-2)] pointer-fine:hover:text-white disabled:opacity-50";
+  const quiet = "cr-press text-[var(--text-2)] pointer-fine:hover:text-[var(--text)] disabled:cursor-not-allowed disabled:text-[var(--text-muted)]";
 
   async function test() {
     setBusy(true);
@@ -49,16 +49,16 @@ export default function ConnectionCard({ summary, available }: {
   }
 
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col rounded-xl border border-white/5 bg-[#0f1011] p-5 text-sm">
+    <section aria-label={label} className="flex min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm">
       <div className="flex items-center gap-2">
         <IntegrationMark name={provider} />
-        <h2 className="text-[15px] font-[510] text-[#f7f8f8]">{label}</h2>
+        <h2 className="text-[15px] font-[510] text-[var(--text)]">{label}</h2>
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-[var(--text-2)]">
-          <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[#34D399]" : "bg-[var(--text-muted)] opacity-60")} />
+          <span aria-hidden className={"size-1.5 shrink-0 rounded-full " + (connected ? "bg-[var(--success)]" : "bg-[var(--text-muted)]")} />
           {connected ? "Connected" : current.enabled ? "Update required" : "Not connected"}
         </span>
       </div>
-      <p className="mt-3 grow text-sm leading-[23.8px] text-[#8a8f98]">{description}</p>
+      <p className="mt-3 grow text-sm leading-[23.8px] text-[var(--text-muted)]">{description}</p>
       {connected && maskedHint && <p className="mt-2 text-xs text-[var(--text-muted)]">
         {table ? "Token" : "Webhook"} <span className="ml-1 tracking-wide text-[var(--text-2)]">{maskedHint}</span>
       </p>}

@@ -39,7 +39,7 @@ export default function ClientActions({ campaign, path }: { campaign: Campaign; 
           Open report <ArrowUpRight size={15} aria-hidden />
         </a>
       </> : <p role="status" className="text-[var(--text-2)]">Report links are unavailable. Ask your administrator to enable sharing.</p>}
-      <button type="button" className="cr-press min-h-11 text-[var(--text-2)] pointer-fine:hover:text-white"
+      <button type="button" className="cr-press min-h-11 text-[var(--text-2)] pointer-fine:hover:text-[var(--text)]"
         onClick={event => setEditing(event.detail > 0)}>Edit brief &amp; rates</button>
       {feedback === "failed" && <p role="alert" className="w-full text-[var(--text-2)]">
         Couldn’t copy the link. Open the report and copy its address.

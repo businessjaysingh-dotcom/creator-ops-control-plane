@@ -13,7 +13,7 @@ vi.mock("../submissions-store", () => ({ fetchLiveWebhookDeliveries: async () =>
 vi.mock("../org-connections", () => ({ orgConnections: async () => ({ summaries: [], available: false }) }));
 vi.mock("@/app/app/actions", () => ({}));
 vi.mock("@/app/app/_views/EmptyStateCard", () => ({ SampleLoader: () => null }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "/app", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "/app", useSearchParams: () => new URLSearchParams("view=watch") }));
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
 
@@ -80,9 +80,12 @@ it("exposes scoped connection actions and shows only a masked hint when connecte
 
 it("keeps daily views in order, retains Connections and hides legacy QA tabs", () => {
   const html = render(React.createElement(WorkspaceNav, { counts: { roster: 5, clients: 2 } }));
-  expect(html).toMatch(/Daily QA.*Roster.*>5<.*Clients.*>2<.*Payouts.*Connections/);
+  expect(html).toMatch(/Daily QA.*Roster.*>5<.*Clients.*>2<.*Payouts.*Posts &amp; Views.*Connections/);
+  expect(html).toContain('data-view="watch" aria-current="page"');
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).not.toMatch(/Client Margin|Spark Expiry Radar|Watchlist/);
   expect(viewMeta.clients.title).toBe("Clients");
   expect(render(React.createElement(WorkspaceNav, { counts: {}, tabs: true }))).toBe("");
-  for (const key of ["spark", "watch"]) expect(viewMeta[viewKey(key)].group).toBe("qa");
+  expect(viewMeta[viewKey("watch")]).toMatchObject({ title: "Posts & Views", group: "watch" });
+  expect(viewMeta[viewKey("spark")].group).toBe("qa");
 });

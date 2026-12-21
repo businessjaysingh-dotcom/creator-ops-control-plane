@@ -189,7 +189,7 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
                           <span aria-hidden="true">{row.approved} / {row.weeklyTarget}</span>
                           <span className="sr-only">{row.approved} approved out of {row.weeklyTarget}</span>
                           {row.behindPace && <>
-                            <ArrowDownRight aria-hidden size={15} className="text-[#7B8CFF]" />
+                            <ArrowDownRight aria-hidden size={15} className="text-[var(--focus)]" />
                             <span className="sr-only">Behind pace</span>
                           </>}
                         </>

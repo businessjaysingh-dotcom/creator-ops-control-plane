@@ -31,7 +31,7 @@ export default async function PostsView({
   if (!data.length) {
     return (
       <EmptyStateCard
-        title={spark ? "No Spark Ads codes tracked yet" : "Watchlist is all clear"}
+        title={spark ? "No Spark Ads codes tracked yet" : "No posts to monitor"}
         description={
           spark
             ? "Active paid Spark Ads authorization codes and their expiration dates appear here once live posts are linked."
@@ -61,7 +61,7 @@ export default async function PostsView({
                   Date.parse(post.spark_expires_at) <= Date.now()
                     ? <span className="cr-pill-danger">Expired</span>
                     : Date.parse(post.spark_expires_at) <= Date.now() + 7 * 86400000
-                      ? <span className="text-[#7B8CFF]">Expires within 7 days</span>
+                      ? <span className="text-[var(--focus)]">Expires within 7 days</span>
                       : null
                 )}
                 Added {post.created_at.slice(0, 10)}

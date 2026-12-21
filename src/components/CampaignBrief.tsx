@@ -4,7 +4,7 @@ import { briefFields, type PublicBrief } from "@/lib/brief";
 export default function CampaignBrief({ name, brief }: PublicBrief) {
   return (
     <details className="group border-y border-[var(--border)] text-sm [overflow-wrap:anywhere]">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 py-2 text-[var(--text-2)] pointer-fine:hover:text-white [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 py-2 text-[var(--text-2)] pointer-fine:hover:text-[var(--brief-hover,var(--color-white))] [&::-webkit-details-marker]:hidden">
         <FileText size={16} className="shrink-0" aria-hidden />
         <span className="flex flex-1 flex-wrap items-baseline gap-x-3">
           <strong className="font-semibold text-[var(--text)]">Campaign brief</strong>

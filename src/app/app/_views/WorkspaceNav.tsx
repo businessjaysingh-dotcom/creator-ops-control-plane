@@ -1,6 +1,6 @@
 "use client";
 
-import { Users } from "lucide-react";
+import { ChartNoAxesCombined, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
@@ -18,6 +18,7 @@ const sidebar = [
   ["roster", "Roster", Users],
   ["clients", "Clients", ChartBarIcon],
   ["payouts", "Payouts", LedgerIcon],
+  ["watch", "Posts & Views", ChartNoAxesCombined],
   ["connections", "Connections", PlugIcon],
 ] as const;
 
@@ -87,7 +88,7 @@ export function ViewHeader({ path }: { path: string }) {
         <h1 className="text-[19px] font-bold tracking-tight">{meta.title}</h1>
         {view !== "qa" && <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>}
       </div>
-      <Link href={path} className="cr-btn shrink-0 text-sm lg:hidden">Intake link</Link>
+      <Link href={path} className="cr-btn-secondary shrink-0 text-sm lg:hidden">Intake link</Link>
     </header>
   );
 }

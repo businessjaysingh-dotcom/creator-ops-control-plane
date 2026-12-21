@@ -210,10 +210,80 @@ html:has(.cr > a[href="#main"]), body:has(.cr > a[href="#main"]), .cr:has(> a[hr
     transform: scale(0.97);
   }
 }
-/* Only the agency workspace uses the seamless rail and canvas. */
-html:has(.workspace-shell), body:has(.workspace-shell), .cr:has(.workspace-shell) {
-  --bg: #08090a;
-  --rail: #08090a;
+/* Only the signed-in workspace opts in. Include the overscroll canvas. */
+html:has(.cr[data-theme="dark"]), body:has(.cr[data-theme="dark"]),
+.cr[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F0F12;
+  --rail: #0F0F12;
+  --surface: #16181D;
+  --surface-2: #1E1F26;
+  --text: #F5F5F7;
+  --text-2: #B4BCC8;
+  --text-muted: #939DAB;
+  --focus: #7B8CFF;
+  --accent: #7B8CFF;
+  --success: #4CC38A;
+  --warning: #E5A93B;
+  --danger: #F07171;
+  --border: #2C2F38;
+  --border-control: #666D7D;
+  --border-control-hover: #939DAB;
+  --btn-bg: #FFFFFF;
+  --btn-text: #0F0F12;
+  --btn-hover: #E2E8F0;
+  --input-bg: var(--bg);
+  --secondary-bg: var(--surface);
+  --secondary-hover: var(--surface-2);
+  --specular: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --brand-filter: none;
+}
+html:has(.cr[data-theme="light"]), body:has(.cr[data-theme="light"]),
+.cr[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --rail: #FFFFFF;
+  --surface: #F8FAFC;
+  --surface-2: #F1F5F9;
+  --text: #0F172A;
+  --text-2: #334155;
+  --text-muted: #475569;
+  --focus: #1D4ED8;
+  --accent: #1D4ED8;
+  --success: #15803D;
+  --warning: #B45309;
+  --danger: #B91C1C;
+  --success-soft: #F0FDF4;
+  --warning-soft: #FFFBEB;
+  --danger-soft: #FEF2F2;
+  --border: #DDE3EC;
+  --border-control: #64748B;
+  --border-control-hover: #475569;
+  --btn-bg: #1D4ED8;
+  --btn-text: #FFFFFF;
+  --btn-hover: #1E40AF;
+  --input-bg: var(--bg);
+  --secondary-bg: var(--bg);
+  --secondary-hover: var(--surface-2);
+  --specular: inset 0 1px 0 rgb(255 255 255 / 70%);
+  --brand-filter: brightness(0);
+}
+.cr[data-theme] {
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --brief-hover: var(--text);
+  --player-ink: #FFFFFF;
+  --player-focus: #7B8CFF;
+  accent-color: var(--focus);
+}
+.cr[data-theme] img[src="/cadence.svg"] { filter: var(--brand-filter); }
+.cr[data-theme] .cr-input:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent);
+}
+.cr[data-theme] :is(.cr-btn, .cr-btn-secondary):disabled {
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-control);
+  opacity: 1;
 }
 .cr ::selection { background: color-mix(in srgb, var(--focus) 30%, transparent); }
 
@@ -231,7 +301,7 @@ html:has(.workspace-shell), body:has(.workspace-shell), .cr:has(.workspace-shell
   }
   .cr-money .cents { color: var(--text-muted); }
   .cr-input {
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--input-bg, rgba(255, 255, 255, 0.025));
     border: 1px solid var(--border-control);
     border-radius: var(--radius-control);
     color: var(--text);
@@ -253,7 +323,7 @@ html:has(.workspace-shell), body:has(.workspace-shell), .cr:has(.workspace-shell
   }
   .cr-btn { background: var(--btn-bg); color: var(--btn-text); }
   .cr-btn-secondary {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--secondary-bg, rgba(255, 255, 255, 0.04));
     color: var(--text);
     border: 1px solid var(--border-control);
     box-shadow: var(--specular);
@@ -261,17 +331,18 @@ html:has(.workspace-shell), body:has(.workspace-shell), .cr:has(.workspace-shell
   @media (hover: hover) and (pointer: fine) {
     .cr-btn:hover:not(:disabled) { background: var(--btn-hover); }
     .cr-btn-secondary:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--secondary-hover, rgba(255, 255, 255, 0.08));
       border-color: var(--border-control-hover);
     }
   }
   .cr-btn:disabled, .cr-btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
-  .cr-pill-ok, .cr-pill-held, .cr-pill-danger {
+  .cr-pill-ok, .cr-pill-held, .cr-pill-danger, .cr-pill-neutral {
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 13px;
     font-weight: 500;
   }
+  .cr-pill-neutral { color: var(--text-2); background: var(--surface-2); }
   .cr-pill-ok { color: var(--success); background: var(--success-soft); }
   .cr-pill-held { color: var(--warning); background: var(--warning-soft); }
   .cr-pill-danger { color: var(--danger); background: var(--danger-soft); }

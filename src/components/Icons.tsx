@@ -182,3 +182,29 @@ export function PlugIcon({ className = "h-4 w-4" }: { className?: string }) {
     </svg>
   );
 }
+
+export function TikTokIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4" {...props}>
+      <path d="M13 2h3.5A5.5 5.5 0 0 0 22 7.5V11a9 9 0 0 1-5.5-1.88v6.38a6.5 6.5 0 1 1-6.5-6.5q.55 0 1 .08v3.62a3 3 0 1 0 2 2.8Z" />
+    </svg>
+  );
+}
+
+export function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none" aria-hidden="true" className="size-4" {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.25" />
+      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function YouTubeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4" {...props}>
+      <path fillRule="evenodd" d="M12 4.5c-9.4 0-10.75 0-10.75 7.5S2.6 19.5 12 19.5s10.75 0 10.75-7.5S21.4 4.5 12 4.5ZM10 8.6v6.8l6-3.4Z" />
+    </svg>
+  );
+}

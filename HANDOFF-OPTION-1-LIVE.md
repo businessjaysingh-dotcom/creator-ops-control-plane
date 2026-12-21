@@ -999,3 +999,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - Unavailable posts keep their last good evidence unlocked and hold positive performance pay for audit. A missing performance link, missing evidence or an unavailable post with no positive amount to hold blocks the draft with 409. The posting function rejects zero-value lines. No new linking workflow or automatic transfers.
 - All 535 tests, npm run typecheck and npm run build passed. Local PGlite accepted the combined line and rejected a duplicate milestone after re-review. Playwright verified draft saving and the incomplete-tracking state at 1440 and 390 px with local fixtures, no overflow, console errors or CSP violations. Two local images are in screenshots-app/B4/payouts-{1440,390}.png.
 - Next step is review and isolated preview acceptance with 014 and linked clips in two workspaces. Recheck concurrent saves, held evidence and the unchanged posting RPC before release. No hosted database changes.
+
+## 2026-12-21 · B5-1 workspace themes and navigation
+
+- Added scoped dark and light palettes, a pre-paint preference script and keyboard-accessible theme buttons in the sidebar and mobile header. Posts & Views now has its own active navigation entry. Spark still groups under Daily QA.
+- Pinned the seven ticket dependencies and added platform icons and workspace primitives. Import from explicit paths such as `@/components/ui/Button` to avoid colliding with the existing `Ui.tsx` on case-insensitive systems.
+- All 539 tests, standalone typecheck and production build passed. Local Playwright at 1440x900 and 390x844 verified both themes, first-frame persistence, keyboard navigation and storage fallback with no overflow, console errors or CSP violations. Minimum sampled text and border ratios were 5.09 and 3.16 in dark, 4.79 and 4.34 in light. Local screenshots are in `screenshots-app/B5-1/`. The portal smoke test used a mock realtime socket.
+- No migration, hosted database access, auth, Server Action or payout logic changes. Shared status log sync is pending Google Docs access.
+- Next step is B5-1 PR review. After merge, start B5-2 from updated main for Roster, Creator Detail and Campaign Editor UI.
