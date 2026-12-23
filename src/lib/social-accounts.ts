@@ -36,12 +36,16 @@ export function showStall(account: Metrics) {
   return account.stall_flagged && isStalled(account.last_post_views);
 }
 
-export function summarizeHandles(rows: (Metrics & { creator_id: string | null })[]) {
-  const summaries: Record<string, { count: number; stalled: boolean }> = {};
+export function summarizeHandles(rows: (Metrics & { creator_id: string | null; platform?: Platform })[]) {
+  type Summary = { count: number; stalled: boolean; platforms?: Platform[] };
+  const summaries: Record<string, Summary> = {};
   for (const row of rows) {
     if (!row.creator_id) continue;
-    const summary = summaries[row.creator_id] ??= { count: 0, stalled: false };
+    const summary: Summary = summaries[row.creator_id] ??= { count: 0, stalled: false };
     summary.count++;
+    if (row.platform && !summary.platforms?.includes(row.platform)) {
+      (summary.platforms ??= []).push(row.platform);
+    }
     summary.stalled ||= showStall(row);
   }
   return summaries;

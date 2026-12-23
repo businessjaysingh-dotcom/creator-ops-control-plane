@@ -1,22 +1,44 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { briefFields, parseBrief } from "@/lib/brief";
+import { briefFields, briefSchema, parseBrief } from "@/lib/brief";
 import TaxFormSelect from "./TaxFormSelect";
 import { defaultTaxForm } from "@/lib/tax-forms";
 import PayoutRuleFields, { validateRuleDraft, type RuleChange } from "./PayoutRuleFields";
 import { saveCampaignPayoutRule } from "@/app/app/payout-rule-actions";
 import { saveRecord } from "@/app/app/roster-actions";
 
-import { dollars, type Creator, type Campaign } from "@/lib/roster";
+import { Tabs } from "./ui/Radix";
+import { centsToDollars, dollarsToCents } from "@/lib/money-input";
+import type { Creator, Campaign } from "@/lib/roster";
 
 type Props = (
   | { kind: "creator"; record?: Creator }
   | { kind: "campaign"; record?: Campaign }
 ) & { campaigns: Campaign[]; animate: boolean; onClose: (message?: string, saved?: Creator | Campaign) => void };
 
-function formatDollarsFromCents(value: string) {
-  return value === "" ? "" : "= " + dollars(Number(value));
+const amounts = [
+  ["monthly_retainer_cents", "Monthly retainer ($)"],
+  ["base_rate_cents", "Base rate per clip ($)"],
+  ["streak_bonus_cents", "21-day streak bonus ($)"],
+] as const;
+
+function useAmount(cents?: number) {
+  const [value, setValue] = useState(cents === undefined ? "" : centsToDollars(cents));
+  const parsed = dollarsToCents(value);
+  return { value, setValue, cents: parsed === null ? "" : String(parsed) };
+}
+
+function ruleField(form: HTMLFormElement, path: (string | number)[], draft: NonNullable<RuleChange>) {
+  const rules = form.querySelector<HTMLElement>("[data-rules]")!;
+  const [key, index, field] = path;
+  if (key === "milestones_json") {
+    const tier = typeof index === "number" ? index : draft.tiers.findIndex((row, i) =>
+      i > 0 && Number(row.views) <= Number(draft.tiers[i - 1].views));
+    return rules.querySelectorAll('[role="group"]')[tier]?.querySelectorAll("input")[field === "bonus_cents" ? 1 : 0];
+  }
+  const fields = ["base_per_clip_cents", "min_view_floor", "cpm_cents_per_1k", "cpm_cap_cents", "payout_window_days"];
+  return rules.querySelectorAll("input")[fields.indexOf(String(key))];
 }
 
 export default function RecordEditor(props: Props) {
@@ -51,42 +73,114 @@ export default function RecordEditor(props: Props) {
   const [recordId, setRecordId] = useState(props.record?.id);
   const isNew = !recordId;
 
-  const [retainerVal, setRetainerVal] = useState(
-    campaign ? String(campaign.monthly_retainer_cents) : "",
-  );
-  const [baseVal, setBaseVal] = useState(
-    campaign ? String(campaign.base_rate_cents) : "",
-  );
-  const [bonusVal, setBonusVal] = useState(
-    campaign ? String(campaign.streak_bonus_cents) : "",
+  const [tab, setTab] = useState("rates");
+  const amountFields = {
+    monthly_retainer_cents: useAmount(campaign?.monthly_retainer_cents),
+    base_rate_cents: useAmount(campaign?.base_rate_cents),
+    streak_bonus_cents: useAmount(campaign?.streak_bonus_cents),
+  };
+  // An incomplete rate must never reach validation or saveRecord.
+  const baseVal = amountFields.base_rate_cents.cents || "0";
+  const weeklyTarget = (
+    <div className={props.kind === "creator" ? "sm:col-span-2" : "min-w-0"}>
+      <label htmlFor="weekly-target" className="text-xs font-semibold text-[var(--text)]">
+        {props.kind === "creator" ? "Weekly clip target override (optional)" : "Weekly clip target"}
+      </label>
+      <input id="weekly-target" type="number" name="weekly_clip_target" inputMode="numeric"
+        min="0" max="50" step="1" required={props.kind === "campaign"} autoComplete="off"
+        defaultValue={props.kind === "creator" ? creator?.weekly_clip_target ?? "" : campaign?.weekly_clip_target ?? 0}
+        aria-describedby="target-hint" className="cr-input mt-1.5 block w-full tabular-nums" />
+      <p id="target-hint" className="mt-1.5 text-xs leading-relaxed">
+        {props.kind === "creator" && "Leave blank to use the campaign target. "}
+        Enter 1 to 50 clips per week, or 0 for no target.
+      </p>
+    </div>
   );
 
+  function showError(message: string, field?: HTMLElement | null) {
+    setNotice(message);
+    if (!field) return;
+    setTab(field.closest("[data-brief]") ? "brief" : "rates");
+    // Wait until Radix has exposed the target panel and the footer has its final height.
+    requestAnimationFrame(() => {
+      field.setAttribute("aria-invalid", "true");
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center" });
+    });
+  }
+
+  function validateCampaign(form: HTMLFormElement, data: FormData) {
+    const name = form.querySelector<HTMLInputElement>('[name="client_name"]')!;
+    if (!name.value.trim() || !name.validity.valid) {
+      showError("Enter a client name of up to 120 characters.", name);
+      return false;
+    }
+    const invalidAmount = amounts.find(([key]) => !amountFields[key].cents);
+    if (invalidAmount) {
+      const [key, label] = invalidAmount;
+      showError(label + " must be $0 to $21,474,836.47 with up to two decimal places.",
+        form.querySelector<HTMLInputElement>(`[data-amount="${key}"]`));
+      return false;
+    }
+    const target = form.querySelector<HTMLInputElement>("#weekly-target")!;
+    if (!/^\d+$/.test(target.value) || !target.validity.valid) {
+      showError("Enter a whole number from 0 to 50 for the weekly clip target.", target);
+      return false;
+    }
+    const invalid = form.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:invalid, textarea:invalid");
+    if (invalid) {
+      showError(invalid.validationMessage, invalid);
+      return false;
+    }
+    const result = briefSchema.safeParse(Object.fromEntries(data));
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      showError(issue.message, form.querySelector<HTMLTextAreaElement>(`textarea[name="${issue.path[0]}"]`));
+      return false;
+    }
+    return true;
+  }
+
+  const closeButton = <button type="button" className="cr-btn-secondary text-sm" disabled={busy}
+    onClick={event => close(undefined, undefined, event.detail > 0)}>Close</button>;
+
   return (
-    <dialog ref={dialog} data-animate={props.animate || undefined}
+    <dialog ref={dialog} data-editor={props.kind} data-animate={props.animate || undefined}
       onCancel={event => { event.preventDefault(); if (!busy) close(undefined, undefined, false); }}
       aria-label={`${isNew ? "Add" : "Edit"} ${item}`}
       className="cr-card cr-safe-bottom my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-[560px] overflow-y-auto overscroll-contain rounded-none p-5 text-[var(--text)] backdrop:bg-black/70">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{isNew ? "Add" : "Edit"} {item}</h2>
-          <button type="button" className="cr-btn-secondary text-sm" disabled={busy} onClick={event => close(undefined, undefined, event.detail > 0)}>Close</button>
+          {props.kind === "creator" && closeButton}
         </div>
-        <form onSubmit={async event => {
+        <form noValidate={props.kind === "campaign"} onInput={event => {
+          if (props.kind === "campaign") {
+            event.currentTarget.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
+            setNotice("");
+          }
+        }} onSubmit={async event => {
           event.preventDefault();
+          const form = event.currentTarget;
+          const data = new FormData(form);
+          if (props.kind === "campaign" && !validateCampaign(form, data)) return;
           const rule = ruleChange && validateRuleDraft(ruleChange, baseVal);
           if (rule && !rule.success) {
             const issue = rule.error.issues[0];
-            setNotice(issue.code === "custom" ? issue.message : issue.path[0] === "milestones_json"
+            showError(issue.code === "custom" ? issue.message : issue.path[0] === "milestones_json"
               ? "Each milestone needs a positive view count and a bonus of at least $0.01."
-              : "Check your payout amounts. Use nonnegative dollars with up to two decimal places.");
+              : "Check your payout amounts. Use nonnegative dollars with up to two decimal places.",
+              ruleField(form, issue.path, ruleChange!));
             return;
           }
           setBusy(true);
           setNotice("");
           let campaignSaved = false;
           try {
-            const result = await saveRecord({ ok: false, message: "" }, new FormData(event.currentTarget));
+            const result = await saveRecord({ ok: false, message: "" }, data);
             if (!result.ok || !result.saved) {
-              setNotice(result.message);
+              if (props.kind === "campaign" && result.message.includes("Weekly targets")) {
+                showError(result.message, form.querySelector<HTMLInputElement>("#weekly-target"));
+              } else setNotice(result.message);
               return;
             }
             if (props.kind === "campaign" && rule !== undefined) {
@@ -95,6 +189,7 @@ export default function RecordEditor(props: Props) {
               setRecordId(result.saved.id);
               const saved = await saveCampaignPayoutRule({ campaignId: result.saved.id, rule: rule?.data ?? null });
               if (!saved.ok) {
+                setTab("rates");
                 setNotice("Campaign saved. " + saved.message);
                 return;
               }
@@ -200,117 +295,67 @@ export default function RecordEditor(props: Props) {
                     {props.campaigns.map(row => <option key={row.id} value={row.id}>{row.client_name}</option>)}
                   </select>
                 </label>
+                {weeklyTarget}
               </>
             ) : (
-              <>
-                <label className="block sm:col-span-2">
-                  <span className="block text-[12px] font-semibold text-[var(--text)]">
-                    Client name *
-                  </span>
-                  <input
-                    required
-                    name="client_name"
-                    maxLength={120}
-                    placeholder="Field Notes"
-                    defaultValue={campaign?.client_name}
-                    className="cr-input mt-1.5 block w-full"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
-                    <span>Monthly retainer (cents) *</span>
-                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      {formatDollarsFromCents(retainerVal)}
-                    </span>
-                  </span>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    max="2147483647"
-                    step="1"
-                    name="monthly_retainer_cents"
-                    value={retainerVal}
-                    onChange={(e) => setRetainerVal(e.target.value)}
-                    className="cr-input mt-1.5 block w-full"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
-                    <span>Base rate per clip (cents) *</span>
-                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      {formatDollarsFromCents(baseVal)}
-                    </span>
-                  </span>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    max="2147483647"
-                    step="1"
-                    name="base_rate_cents"
-                    value={baseVal}
-                    onChange={(e) => setBaseVal(e.target.value)}
-                    className="cr-input mt-1.5 block w-full"
-                  />
-                </label>
-
-                <label className="block sm:col-span-2">
-                  <span className="flex flex-wrap items-center justify-between text-xs font-semibold text-[var(--text)]">
-                    <span>21-day streak bonus (cents) *</span>
-                    <span className="font-mono text-[11px] font-semibold text-[var(--text)]">
-                      {formatDollarsFromCents(bonusVal)}
-                    </span>
-                  </span>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    max="2147483647"
-                    step="1"
-                    name="streak_bonus_cents"
-                    value={bonusVal}
-                    onChange={(e) => setBonusVal(e.target.value)}
-                    className="cr-input mt-1.5 block w-full"
-                  />
-                </label>
-              </>
-            )}
-            <div className="sm:col-span-2">
-              <label htmlFor="weekly-target" className="text-xs font-semibold text-[var(--text)]">
-                {props.kind === "creator" ? "Weekly clip target override (optional)" : "Weekly clip target"}
-              </label>
-              <input id="weekly-target" type="number" name="weekly_clip_target" inputMode="numeric"
-                min="0" max="50" step="1" required={props.kind === "campaign"} autoComplete="off"
-                defaultValue={props.kind === "creator" ? creator?.weekly_clip_target ?? "" : campaign?.weekly_clip_target ?? 0}
-                aria-describedby="target-hint" className="cr-input mt-1.5 block w-full tabular-nums" />
-              <p id="target-hint" className="mt-1.5 text-xs leading-relaxed">
-                {props.kind === "creator" && "Leave blank to use the campaign target. "}
-                Enter 1 to 50 clips per week, or 0 for no target.
-              </p>
-            </div>
-            {props.kind === "campaign" && (
-              <fieldset className="grid min-w-0 gap-3 border-t border-[var(--border)] pt-3 sm:col-span-2 sm:grid-cols-2">
-                <legend className="pr-3 text-sm font-semibold text-[var(--text)]">Campaign brief (optional)</legend>
-                <p className="sm:col-span-2">Creators can read this on the intake form and in their portal. Leave out rates and private notes.</p>
-                {briefFields.map(([key, label, limit]) => (
-                  <label key={key} className="min-w-0">
-                    <span className="font-medium text-[var(--text)]">{label}</span>
-                    <textarea name={key} maxLength={limit} rows={3} autoComplete="off"
-                      defaultValue={brief[key]} className="cr-input mt-1.5 block w-full resize-y" />
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            {props.kind === "campaign" && (
-              <PayoutRuleFields campaignId={campaign?.id} baseRate={baseVal} change={ruleChange}
-                onChange={value => { setNotice(""); setRuleChange(value); }} />
+              <Tabs.Root value={tab} onValueChange={setTab} className="min-w-0 sm:col-span-2">
+                <Tabs.List aria-label="Campaign settings">
+                  <Tabs.Trigger value="rates" className="max-sm:px-2 max-sm:text-[13px]">Rates &amp; Payout Rules</Tabs.Trigger>
+                  <Tabs.Trigger value="brief" className="max-sm:px-2 max-sm:text-[13px]">Brief &amp; Details</Tabs.Trigger>
+                </Tabs.List>
+                <Tabs.Content value="rates" forceMount hidden={tab !== "rates"}>
+                  <div className="grid min-w-0 gap-4 pt-5 sm:grid-cols-2">
+                    <label className="block text-xs font-semibold text-[var(--text)] sm:col-span-2">
+                      Client name *
+                      <input required name="client_name" maxLength={120} placeholder="Field Notes"
+                        defaultValue={campaign?.client_name} className="cr-input mt-1.5 block w-full font-normal" />
+                    </label>
+                    {amounts.map(([key, label]) => {
+                      const amount = amountFields[key];
+                      return (
+                        <div key={key}>
+                          <label className="block text-xs font-semibold text-[var(--text)]">
+                            {label}
+                            <span className="relative mt-1.5 block">
+                              {!amount.value.trimStart().startsWith("$") && (
+                                <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-normal text-[var(--text-muted)]">$</span>
+                              )}
+                              <input required inputMode="decimal" autoComplete="off" data-amount={key}
+                                value={amount.value} onChange={event => amount.setValue(event.target.value)}
+                                className="cr-input block w-full pl-7 font-normal tabular-nums" />
+                            </span>
+                          </label>
+                          <input type="hidden" name={key} value={amount.cents} />
+                        </div>
+                      );
+                    })}
+                    {weeklyTarget}
+                    <div data-rules className="sm:col-span-2">
+                      <PayoutRuleFields campaignId={campaign?.id} baseRate={baseVal} change={ruleChange}
+                        onChange={value => { setNotice(""); setRuleChange(value); }} />
+                    </div>
+                  </div>
+                </Tabs.Content>
+                <Tabs.Content value="brief" data-brief forceMount hidden={tab !== "brief"} className="pt-5">
+                  <fieldset className="grid min-w-0 gap-4">
+                    <legend className="mb-2 text-sm font-semibold text-[var(--text)]">Campaign brief (optional)</legend>
+                    <p className="max-w-prose">Creators can read this on the intake form and in their portal. Leave out rates and private notes.</p>
+                    {briefFields.map(([key, label, limit]) => (
+                      <label key={key} className="min-w-0">
+                        <span className="font-medium text-[var(--text)]">{label}</span>
+                        <textarea name={key} maxLength={limit} rows={3} autoComplete="off"
+                          defaultValue={brief[key]} className="cr-input mt-1.5 block w-full resize-y" />
+                      </label>
+                    ))}
+                  </fieldset>
+                </Tabs.Content>
+              </Tabs.Root>
             )}
           </fieldset>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <footer className="mt-4 flex flex-wrap items-center gap-3">
+            {notice && <p role="alert" className="w-full text-sm text-[var(--danger)]">{notice}</p>}
+            {props.kind === "campaign" && closeButton}
             <button
               type="submit"
               disabled={busy}
@@ -318,9 +363,7 @@ export default function RecordEditor(props: Props) {
             >
               {busy ? "Saving…" : isNew ? `Save ${item}` : `Update ${item}`}
             </button>
-
-            {notice && <p role="alert" className="text-sm text-[var(--danger)]">{notice}</p>}
-          </div>
+          </footer>
         </form>
     </dialog>
   );

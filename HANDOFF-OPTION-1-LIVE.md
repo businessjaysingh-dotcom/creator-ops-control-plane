@@ -1007,3 +1007,11 @@ Login and intake deliberately use noindex and are disallowed in robots.txt. Ligh
 - All 539 tests, standalone typecheck and production build passed. Local Playwright at 1440x900 and 390x844 verified both themes, first-frame persistence, keyboard navigation and storage fallback with no overflow, console errors or CSP violations. Minimum sampled text and border ratios were 5.09 and 3.16 in dark, 4.79 and 4.34 in light. Local screenshots are in `screenshots-app/B5-1/`. The portal smoke test used a mock realtime socket.
 - No migration, hosted database access, auth, Server Action or payout logic changes. Shared status log sync is pending Google Docs access.
 - Next step is B5-1 PR review. After merge, start B5-2 from updated main for Roster, Creator Detail and Campaign Editor UI.
+
+## 2026-12-22 · B5-2 roster, creator detail and campaign editor
+
+- Roster shows four totals, platform badges, held amounts and keyboard sorting. Platform names come from the existing handle read. Creator Detail shows six KPIs, a 70/30 desktop layout and a stacked mobile layout.
+- The native campaign dialog keeps both Radix panels mounted, focuses invalid fields across tabs and keeps the save controls visible. Dollar inputs submit hidden integer cents. The existing rate validation, payout math and Server Actions are unchanged.
+- All 570 tests, standalone typecheck and production build passed. Local Playwright at 1440x900 and 390x844 in both themes verified sorting, filters, return links, error focus, sticky actions and save/reload. No horizontal overflow, console errors or CSP violations. Minimum sampled contrast was 4.79:1 for text and 3.16:1 for control borders. Sixteen local screenshots are in `screenshots-app/B5-2/`.
+- A local PostgREST fixture wrote the actual campaign save payloads into temporary PGlite tables. A $3,000 retainer, $75 base and $300 bonus stored 300000, 7500 and 30000 cents. Default performance base pay stored 7500 cents. No hosted database access or migrations.
+- Next step is review of B5-2. B5-3 covers Payout Close and the Chase Queue on its own branch. Shared log sync is pending Google Docs access.

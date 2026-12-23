@@ -85,63 +85,70 @@ export default async function CreatorDetail({ params, searchParams }: {
   const paid = ledger.reduce((sum, entry) => sum + (entry.status === "paid" ? entry.amount_cents : 0), 0);
   const names = new Map(campaigns.map(c => [c.id, c.client_name]));
 
+  const history = (
+    <section aria-labelledby="history" className="min-w-0">
+      <h2 id="history" className="mb-2 text-lg font-semibold">Payout history</h2>
+      {!ledger.length && <p className="detail-empty">No payouts yet. Entries appear when a batch is approved.</p>}
+      <ul>{ledger.map(entry => {
+        const batch = Array.isArray(entry.payout_batches) ? entry.payout_batches[0] : entry.payout_batches;
+        const held = statuses[entry.status] === "Held";
+        return (
+          <li key={entry.id} className="creator-entry">
+            <div>
+              <h3 className="font-medium">{batch?.period_label || "No batch"}</h3>
+              <p className="text-xs text-[var(--text-2)]">{types[entry.entry_type]}</p>
+              {held && <p className="mt-1 text-[var(--text-2)]">{entry.status === "missing_w9"
+                ? `${taxFormName(creator.tax_form_type)} verification needed` : entry.hold_reason || "Views need review"}</p>}
+            </div>
+            <span className="font-medium tabular-nums">{dollars(entry.amount_cents)}</span>
+            <span className={held ? "cr-pill-held" : "cr-pill-ok"}>{statuses[entry.status]}</span>
+          </li>
+        );
+      })}</ul>
+    </section>
+  );
+
   return (
     <div className="roster creator-detail text-sm">
       <Link className="detail-link mb-2" href={rosterHref(await searchParams)}><ArrowLeft size={16} aria-hidden />Back to Roster</Link>
-      <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid} />
-      <CreatorHandles creatorId={id} accounts={handles ?? null} />
-      <section aria-labelledby="clips" className="mt-6">
-        <div className="flex items-center justify-between">
-          <h2 id="clips" className="text-lg font-semibold">Clips</h2>
-          <Link className="detail-link" href="/app?view=qa">Open Daily QA <ArrowRight size={16} aria-hidden /></Link>
-        </div>
-        {!clips.length && <p className="detail-empty">No clips submitted yet.</p>}
-        <ul>{clips.map(clip => {
-          const live = livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
-          const duration = clipDuration(clip);
-          return (
-            <li key={clip.id} className="creator-clip">
-              <ClipThumbnail clip={{ poster: clip.poster_url ? "/api/videos/" + clip.id + "/poster" : null, durationLabel: "", external: null }} />
-              <div>
-                <h3 className="font-semibold">{clip.clip_title}</h3>
-                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--text-2)]">
-                  <span>{names.get(clip.campaign_id ?? "") || clip.client_name || "No campaign linked"}</span>
-                  <span><span className="sr-only">Uploaded </span><LocalTime iso={clip.submitted_at} /></span>
-                  {duration && <span className="tabular-nums"><span className="sr-only">Duration </span>{duration}</span>}
-                </p>
-                {clip.review_note && <p className="mt-1 whitespace-pre-wrap text-[var(--text-2)]">{clip.review_note}</p>}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-4">
-                <span className={clip.qa_status === "approved" ? "cr-pill-ok" : "detail-pill"}>{statusLabels[clip.qa_status]}</span>
-                {clip.qa_status === "approved" ? <PostStatus href={live} title={creator.handle} /> :
-                  live && <a className="detail-link" href={live} rel="noopener noreferrer" target="_blank">
-                  Saved link <ExternalLink size={14} aria-hidden />
-                </a>}
-              </div>
-            </li>
-          );
-        })}</ul>
-      </section>
-      <section aria-labelledby="history" className="mt-7">
-        <h2 id="history" className="mb-2 text-lg font-semibold">Payout history</h2>
-        {!ledger.length && <p className="detail-empty">No payouts yet. Entries appear when a batch is approved.</p>}
-        <ul>{ledger.map(entry => {
-          const batch = Array.isArray(entry.payout_batches) ? entry.payout_batches[0] : entry.payout_batches;
-          const held = statuses[entry.status] === "Held";
-          return (
-            <li key={entry.id} className="creator-entry">
-              <div>
-                <h3 className="font-medium">{batch?.period_label || "No batch"}</h3>
-                <p className="text-xs text-[var(--text-2)]">{types[entry.entry_type]}</p>
-                {held && <p className="mt-1 text-[var(--text-2)]">{entry.status === "missing_w9"
-                  ? `${taxFormName(creator.tax_form_type)} verification needed` : entry.hold_reason || "Views need review"}</p>}
-              </div>
-              <span className="font-medium tabular-nums">{dollars(entry.amount_cents)}</span>
-              <span className={held ? "cr-pill-held" : "cr-pill-ok"}>{statuses[entry.status]}</span>
-            </li>
-          );
-        })}</ul>
-      </section>
+      <CreatorDetailClient submitPath={intakePath(orgId)} creator={row} campaigns={campaigns} paid={paid}
+        handleCount={handles?.length} history={history}>
+        <CreatorHandles creatorId={id} accounts={handles ?? null} />
+        <section aria-labelledby="clips" className="mt-6">
+          <div className="flex items-center justify-between">
+            <h2 id="clips" className="text-lg font-semibold">Clips</h2>
+            <Link className="detail-link" href="/app?view=qa">Open Daily QA <ArrowRight size={16} aria-hidden /></Link>
+          </div>
+          {!clips.length && <p className="detail-empty">No clips submitted yet.</p>}
+          <ul>{clips.map(clip => {
+            const live = livePostUrl(clip.live_post_url ?? clip.analytics_proof_url);
+            const duration = clipDuration(clip);
+            return (
+              <li key={clip.id} className="creator-clip">
+                <ClipThumbnail clip={{ poster: clip.poster_url ? "/api/videos/" + clip.id + "/poster" : null, durationLabel: "", external: null }} />
+                <div>
+                  <h3 className="font-semibold">{clip.clip_title}</h3>
+                  <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--text-2)]">
+                    <span>{names.get(clip.campaign_id ?? "") || clip.client_name || "No campaign linked"}</span>
+                    <span><span className="sr-only">Uploaded </span><LocalTime iso={clip.submitted_at} /></span>
+                    {duration && <span className="tabular-nums"><span className="sr-only">Duration </span>{duration}</span>}
+                  </p>
+                  {clip.review_note && <p className="mt-1 whitespace-pre-wrap text-[var(--text-2)]">{clip.review_note}</p>}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4">
+                  <span className={clip.qa_status === "approved" ? "cr-pill-ok" :
+                    clip.qa_status === "rejected_duplicate" ? "cr-pill-danger" :
+                    clip.qa_status === "revision_requested" ? "cr-pill-held" : "cr-pill-neutral"}>{statusLabels[clip.qa_status]}</span>
+                  {clip.qa_status === "approved" ? <PostStatus href={live} title={creator.handle} /> :
+                    live && <a className="detail-link" href={live} rel="noopener noreferrer" target="_blank">
+                    Saved link <ExternalLink size={14} aria-hidden />
+                  </a>}
+                </div>
+              </li>
+            );
+          })}</ul>
+        </section>
+      </CreatorDetailClient>
     </div>
   );
 }

@@ -67,7 +67,7 @@ export default function CreatorImport({ handles, onClose }: {
           ))}
         </div>
         <p className="text-xs text-[var(--text-2)]">Matching handles replace names, portal and payout emails, payment rails, tax forms and verification status. Check these details before importing.</p>
-        <button className="cr-btn" disabled={busy || reading || !!invalid} onClick={async () => {
+        <button className="cr-btn-secondary" disabled={busy || reading || !!invalid} onClick={async () => {
           setBusy(true);
           try {
             const result = await importCreators(csv);
