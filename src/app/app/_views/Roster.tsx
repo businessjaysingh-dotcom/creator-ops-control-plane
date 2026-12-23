@@ -14,7 +14,7 @@ export default async function Roster(query: RosterQuery = {}) {
   const results = await Promise.all([
     rosterProfiles(context),
     readPages((a, b) => db.from("social_accounts")
-      .select("creator_id,last_post_views,stall_flagged", { count: "exact" })
+      .select("creator_id,platform,last_post_views,stall_flagged", { count: "exact" })
       .eq("org_id", orgId).not("creator_id", "is", null).order("id").range(a, b))
       .then(summarizeHandles).catch(() => null),
     readPages((a, b) => db.from("video_submissions")
@@ -29,7 +29,6 @@ export default async function Roster(query: RosterQuery = {}) {
   const [[creators, campaigns], handles, clips, ledger] = results;
   return (
     <div className="roster">
-      {handles === null && <p role="alert" className="mb-3 text-sm text-[var(--text-2)]">Handle counts couldn’t load. Refresh to try again.</p>}
       <RosterWorkspace handles={handles} submitPath={intakePath(orgId)} onboarding={onboardPath(orgId)} key={JSON.stringify(initial)} initial={initial} creators={rosterRows(creators, clips, ledger, campaigns, now)} campaigns={campaigns} />
     </div>
   );
