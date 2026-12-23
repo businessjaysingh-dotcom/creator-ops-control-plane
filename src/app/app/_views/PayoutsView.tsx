@@ -12,13 +12,15 @@ import { buildChaseQueue, type ChaseHistory } from "@/lib/chase-queue";
 import { snapshot } from "@/lib/payout-close";
 import { payeeForms } from "@/lib/payee-forms";
 import { weeklyAudit } from "@/lib/audit";
+import { KpiCard, KpiStrip } from "@/components/ui/Kpi";
+import PayoutCreatorTabs, { type PaidRow, type PayoutCreatorRow } from "./PayoutCreatorTabs";
 
-function FridayPreflight({ items, saved, hasEarnings }: {
+function PayoutPreflight({ items, saved, hasEarnings }: {
   items: PreflightItem[]; saved: boolean; hasEarnings: boolean;
 }) {
   return (
     <section className="payout-preflight cr-card px-4 py-2" aria-labelledby="preflight">
-      <h2 id="preflight" className="py-1 text-sm font-semibold">Friday preflight</h2>
+      <h2 id="preflight" className="py-1 text-sm font-semibold">Payout preflight</h2>
       {items.length === 0 ? (
         <div className="flex items-center gap-2 py-1 text-sm">
           <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-[var(--success)]" />
@@ -87,7 +89,7 @@ export default async function PayoutsView() {
     roster: audit.roster.map(c => ({ ...c, tax_form_type: forms?.type(c) })),
   }) : null;
   const preflight = <>
-    <FridayPreflight items={items} saved={saved} hasEarnings={summary.totalBatchCents > 0} />
+    <PayoutPreflight items={items} saved={saved} hasEarnings={summary.totalBatchCents > 0} />
     {queue ? <ChaseQueue items={queue} agency={org.name} asOf={Date.now()} /> :
       <p role="alert" className="cr-card p-4 text-sm">The chase queue couldn’t load. Refresh to try again.</p>}
   </>;
@@ -100,7 +102,7 @@ export default async function PayoutsView() {
       <div className="space-y-4">
         {preflight}
         <EmptyStateCard
-          title="No approved clips ready for Friday payout"
+          title="No approved clips ready for payout"
           description="Approve clips and link them to a creator and campaign in Daily QA to see weekly totals."
           primaryHref="/app?view=qa"
           primaryLabel="Open Daily QA"
@@ -109,35 +111,87 @@ export default async function PayoutsView() {
     );
   }
 
+  // Build display-only rows for the status tabs from already-loaded data.
+  const creatorRows: PayoutCreatorRow[] = summary.creators.map((c) => ({
+    creatorId: c.creatorId,
+    handle: c.handle,
+    status: c.status,
+    readyToPayCents: c.readyToPayCents,
+    heldCents: c.taxHeldCents + c.fraudHeldCents,
+    videos: c.videos.map((v) => ({
+      videoId: v.videoId,
+      clipTitle: v.clipTitle,
+      views: v.views,
+      baseCents: v.baseCents,
+      milestoneCents: v.milestoneCents,
+      isPerformance: performanceIds.has(v.videoId),
+      lockStatus: v.lockStatus,
+    })),
+  }));
+
+  const handleById = new Map(audit.roster.map(c => [c.id, c.handle]));
+  const periodByBatch = new Map(data.map(b => [b.id, b.period_label]));
+  const disbursedBatchIds = new Set(data.filter(b => b.status === "disbursed").map(b => b.id));
+  const paidByCreator = new Map<string, { handle: string; cents: number; periods: Set<string>; count: number }>();
+  for (const entry of ledger) {
+    if (entry.status !== "paid" && entry.status !== "disbursed" && !disbursedBatchIds.has(entry.batch_id)) continue;
+    if (entry.status !== "ready" && entry.status !== "paid" && entry.status !== "disbursed") continue;
+    const handle = handleById.get(entry.creator_id) ?? "Creator";
+    const cur = paidByCreator.get(entry.creator_id) ?? { handle, cents: 0, periods: new Set<string>(), count: 0 };
+    cur.cents += entry.amount_cents;
+    cur.count += 1;
+    const period = periodByBatch.get(entry.batch_id);
+    if (period) cur.periods.add(period);
+    paidByCreator.set(entry.creator_id, cur);
+  }
+
+  const paidRows: PaidRow[] = paidByCreator.size > 0
+    ? [...paidByCreator.entries()].map(([creatorId, info]) => ({
+        id: creatorId,
+        label: info.handle,
+        sublabel: info.periods.size > 0
+          ? `${info.count} ${info.count === 1 ? "line" : "lines"} across ${[...info.periods].join(", ")}`
+          : `${info.count} paid ${info.count === 1 ? "line" : "lines"}`,
+        cents: info.cents,
+      }))
+    : data.filter(b => b.status === "disbursed").map((b) => ({
+        id: b.id,
+        label: b.period_label,
+        sublabel: "Disbursed payout batch",
+        cents: b.ready_cents || b.total_cents,
+      }));
+
   return (
     <div className="space-y-4">
-      {!audit.trackingIssue && <dl className="payout-totals cr-card grid divide-y divide-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="min-w-0 px-4 py-3">
-          <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--success)]" />Ready total
-          </dt>
-          <dd className="cr-money text-2xl"><Money cents={summary.verifiedReadyCents} /></dd>
-          <dd className="mt-1 text-xs text-[var(--text-2)]">
-            {summary.approvedVideoCount} linked {summary.approvedVideoCount === 1 ? "approval" : "approvals"} this week
-          </dd>
-        </div>
-        <div className="min-w-0 px-4 py-3">
-          <dt className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-2)]">
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--warning)]" />Held for review
-          </dt>
-          <dd className="cr-money text-2xl"><Money cents={totalHeld} /></dd>
-          <dd className="mt-1 text-xs text-[var(--text-2)]">
-            {totalHeld === 0 && data.some(batch => batch.held_cents > 0)
+      {!audit.trackingIssue && <KpiStrip className="payout-totals">
+        <KpiCard
+          label={
+            <span className="flex items-center gap-2">
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--success)]" />Ready total
+            </span>
+          }
+          value={<Money cents={summary.verifiedReadyCents} />}
+          hint={`${summary.approvedVideoCount} linked ${summary.approvedVideoCount === 1 ? "approval" : "approvals"} this week`}
+        />
+        <KpiCard
+          label={
+            <span className="flex items-center gap-2">
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--warning)]" />Held for review
+            </span>
+          }
+          value={<Money cents={totalHeld} />}
+          hint={
+            totalHeld === 0 && data.some(batch => batch.held_cents > 0)
               ? <a href="#saved-batches" className="underline underline-offset-4 pointer-fine:hover:no-underline">Saved batches below still have holds.</a>
-              : "Creators with holds stay out of CSV exports."}
-          </dd>
-        </div>
-        <div className="min-w-0 px-4 py-3">
-          <dt className="text-[13px] font-medium text-[var(--text-2)]">Creators in batch</dt>
-          <dd className="cr-money text-2xl">{summary.creatorCount}</dd>
-          <dd className="mt-1 text-xs text-[var(--text-2)]">{summary.periodLabel}. Live estimates can change.</dd>
-        </div>
-      </dl>}
+              : "Creators with holds stay out of CSV exports."
+          }
+        />
+        <KpiCard
+          label="Creators in batch"
+          value={summary.creatorCount}
+          hint={`${summary.periodLabel}. Live estimates can change.`}
+        />
+      </KpiStrip>}
 
       {preflight}
 
@@ -152,56 +206,11 @@ export default async function PayoutsView() {
             )}
         </div>
 
-        <div className="divide-y divide-[var(--border)]">
-          {!summary.creators.length ? (
-            <div className="px-5 py-6 text-[13px] text-[var(--text-2)]">
-              No linked creator approvals yet for {summary.periodLabel}.
-            </div>
-          ) : (
-            summary.creators.map((c) => (
-              <div key={c.creatorId} className="px-5 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium">{c.handle}</span>
-                      {c.status === "READY" ? <span className="cr-pill-ok">Ready</span> : <span className="cr-pill-held">Held</span>}
-                    </div>
-                    {c.taxHeldCents + c.fraudHeldCents > 0 && (
-                      <p className="mt-1 text-xs tabular-nums text-[var(--text-2)]">{money(c.taxHeldCents + c.fraudHeldCents)} held</p>
-                    )}
-                  </div>
-                  {c.readyToPayCents === 0 && c.status !== "READY" ? (
-                    <span className="text-sm text-[var(--text-muted)]">Held</span>
-                  ) : (
-                    <div className="text-right tabular-nums">
-                      <div className="font-semibold">{money(c.readyToPayCents)}</div>
-                      <div className="text-xs text-[var(--text-2)]">ready</div>
-                    </div>
-                  )}
-                </div>
-
-                {c.videos.length > 0 && (
-                  <div className="mt-2 divide-y divide-[var(--border)] border-t border-[var(--border)]">
-                    {c.videos.map((v) => (
-                      <div
-                        key={v.videoId}
-                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-xs text-[var(--text-2)] last:pb-0"
-                      >
-                        <span>{v.clipTitle}</span>
-                        <span className="tabular-nums text-[var(--text-2)]">
-                          {v.views > 0 && `${v.views.toLocaleString("en-US")} views · `}
-                          {money(v.baseCents)} base
-                          {v.milestoneCents > 0 && ` · ${money(v.milestoneCents)} ${performanceIds.has(v.videoId) ? "performance" : "milestone"}`}
-                          {v.lockStatus === "missing_or_privated" && " · Post unavailable"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
+        <PayoutCreatorTabs
+          periodLabel={summary.periodLabel}
+          creators={creatorRows}
+          paidRows={paidRows}
+        />
       </div>}
 
       {/* Saved batches */}

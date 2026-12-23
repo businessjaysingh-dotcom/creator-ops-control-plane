@@ -18,7 +18,7 @@ export const viewMeta = {
     group: "watch" as const,
   },
   payouts: {
-    title: "Friday Payout Close",
+    title: "Payout Close",
     subtitle:
       "Verify weekly creator earnings, resolve missing assignments or holds, and save draft batches.",
     group: "payouts" as const,

@@ -68,8 +68,8 @@ it("renders one clear checklist before a clean draft and leaves both CSV formats
   const saved = outputs();
   expect(payoutPreflight(orgId, current, [], [])).toEqual([]);
   const html = render(await PayoutsView());
-  expect(html).toMatch(/Friday preflight.*Nothing to fix.*Ready to save this week&#x27;s draft batch.*Creator payouts.*Save draft batch/);
-  expect(html.match(/Friday preflight/g)).toHaveLength(1);
+  expect(html).toMatch(/Payout preflight.*Nothing to fix.*Ready to save this week&#x27;s draft batch.*Creator payouts.*Save draft batch/);
+  expect(html.match(/Payout preflight/g)).toHaveLength(1);
   expect(current).toEqual(before);
   expect(outputs()).toEqual(saved);
 });

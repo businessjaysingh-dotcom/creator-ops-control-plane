@@ -36,13 +36,17 @@ function ChaseRow({ item, agency, origin, now }: {
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
-      <div className="min-w-0 flex-1 basis-80 [overflow-wrap:anywhere]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="font-semibold">{item.handle}</h3>
-          <span className="text-[var(--text-2)]">{item.email || "No email"}</span>
-          {state === "Escalated" && <span className="cr-pill-held">Escalated</span>}
+      <div className="min-w-0 flex-1 basis-80">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h3 className="font-semibold text-[var(--text)]">{item.handle}</h3>
+          <span className="max-w-[260px] truncate text-[var(--text-2)]" title={item.email || undefined}>{item.email || "No email"}</span>
+          <span className={state === "Waiting"
+            ? "rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs text-[var(--text-2)]"
+            : "cr-pill-held"}>
+            {state}
+          </span>
         </div>
-        <p className="mt-1">{item.label} <span className="text-[var(--warning)]">· {dollars(item.cents)} held</span></p>
+        <p className="mt-1 text-[var(--text)]">{item.label} <span className="font-medium tabular-nums text-[var(--warning)]">· {dollars(item.cents)} held</span></p>
         <p className="mt-1 flex flex-wrap gap-x-3 text-xs leading-5 text-[var(--text-2)]">
           <span>{item.attempts} {item.attempts === 1 ? "attempt" : "attempts"}</span>
           <span>Last chased {item.last ? date.format(Date.parse(item.last)) : "never"}</span>
@@ -63,8 +67,9 @@ function ChaseRow({ item, agency, origin, now }: {
           onClick={() => { setChannel("email"); setFeedback(""); }}>
           <Mail size={15} aria-hidden />Open email
         </a>}
-        <button type="button" className="cr-btn-secondary" disabled={busy} onClick={mark}>
-          {busy ? "Saving…" : "Mark chased"}
+        <button type="button" className="cr-btn-secondary inline-grid place-items-center" disabled={busy} onClick={mark}>
+          <span className={busy ? "col-start-1 row-start-1 invisible" : "col-start-1 row-start-1"}>Mark chased</span>
+          <span className={busy ? "col-start-1 row-start-1" : "col-start-1 row-start-1 invisible"} aria-hidden={!busy}>Saving...</span>
         </button>
       </div>
       {feedback && <p role="status" className="basis-full text-[var(--text-2)]">{feedback}</p>}

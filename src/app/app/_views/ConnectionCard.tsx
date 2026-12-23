@@ -7,7 +7,7 @@ import type { ConnectionSummary } from "@/lib/org-connections";
 import { changeConnection } from "../connection-actions";
 
 const services = {
-  slack: ["Slack", "Share reviews and Friday payouts."],
+  slack: ["Slack", "Share reviews and payout closes."],
   discord: ["Discord", "Send approvals and fix requests."],
   airtable: ["Airtable", "Sync each reviewed clip to a record."],
 } as const;
