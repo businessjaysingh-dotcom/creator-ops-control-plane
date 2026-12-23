@@ -415,7 +415,7 @@
   display: grid;
   align-items: center;
   column-gap: 12px;
-  grid-template-columns: minmax(0, 1.55fr) 104px 74px 118px 108px 142px minmax(0, 1.45fr) 108px;
+  grid-template-columns: minmax(0, 1.55fr) 104px 74px 118px 108px 142px minmax(140px, 1.45fr) 108px;
   border-bottom: 1px solid var(--border);
   padding: 10px 12px;
 }
@@ -443,7 +443,8 @@
 .roster-edit { display: flex; flex-flow: column; align-items: flex-start; }
 .roster-edit button { padding-inline: 3px; }
 .roster-edit button:last-child { text-align: left; }
-.roster-portal { overflow-wrap: anywhere; }
+.roster-portal { overflow-wrap: normal; min-width: 0; }
+.roster-portal .roster-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roster-person { display: flex; align-items: center; gap: 10px; }
 .roster-person .font-semibold { font-size: 14px; }
 .roster-avatar {
@@ -504,7 +505,7 @@
   .roster-list tr {
     column-gap: 7px;
     padding-inline: 4px;
-    grid-template-columns: minmax(0, 1.1fr) 70px 55px 87px 85px 112px minmax(0, 1fr) 79px;
+    grid-template-columns: minmax(0, 1.1fr) 70px 55px 87px 85px 112px minmax(110px, 1fr) 79px;
   }
   .roster-person { gap: 5px; }
   .roster-person .roster-avatar { width: 26px; height: 26px; }
@@ -523,6 +524,7 @@
     align-items: start;
   }
   .roster-person, .roster-list .roster-tax, .roster-portal, .roster-edit { grid-column: 1 / -1; }
+  .roster-portal .roster-email { white-space: normal; overflow-wrap: break-word; }
   .roster-list .roster-tax { flex-flow: row wrap; align-items: center; gap: 6px; }
   .roster-list .roster-tax button { margin-left: auto; }
   .roster-edit { flex-direction: row; justify-content: space-between; border-top: 1px solid var(--border); }
@@ -542,6 +544,14 @@
   .roster-search { max-width: none; }
 }
 
+/* Pin editor drawers explicitly to the right viewport edge so they never sit off screen. */
+dialog[data-editor] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(560px, 100vw);
+  max-width: 100vw;
+}
 /* Leave the native dialog in charge of focus and closing. Only the fields scroll. */
 dialog[data-editor="campaign"][open] {
   display: flex;
@@ -649,8 +659,6 @@ dialog[data-editor="campaign"] footer {
 }
 @media (min-width: 1024px) {
   .workspace-shell main:has(.agency-inline) {
-    max-width: 1120px;
-    margin-inline: auto;
     padding: 0 24px 24px;
     display: grid;
     grid-template-columns: 1fr minmax(0, auto);
@@ -661,4 +669,7 @@ dialog[data-editor="campaign"] footer {
   .workspace-shell main:has(.agency-inline) > header { margin: 0; padding-inline: 0; border: 0; }
   .agency-inline { grid-area: 1 / 2; max-width: 420px; margin: 0 0 0 16px; }
   .workspace-shell main:has(.agency-inline) > .cr-safe-x > :not(.agency-inline) { grid-column: 1 / -1; min-width: 0; }
+}
+@media (min-width: 1280px) {
+  .workspace-shell main:has(.agency-inline) { padding-inline: 32px; }
 }

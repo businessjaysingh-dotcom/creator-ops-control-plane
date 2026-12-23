@@ -5,6 +5,7 @@
 2. Run `git log -n 5 --stat` to inspect recent commits and working-tree state.
 
 ## Scope & Guardrails
+- For any UI change, follow `docs/design/ANTI-SLOP-UI-RULES.md` (layout, overflow, states, motion, contrast, slop check and finish gate).
 - Stay strictly inside the active milestone described in `HANDOFF-OPTION-1-LIVE.md`.
 - Do NOT install Phase 2 tools from `STACK_DECISIONS.md` or add unrequested features.
 - Never read, print, copy, or commit `.env` files, API keys, service role keys, or webhook secrets.

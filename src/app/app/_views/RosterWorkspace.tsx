@@ -273,7 +273,7 @@ export default function RosterWorkspace({ handles, submitPath, onboarding, creat
                   </td>
                   <td className="roster-portal">
                     <span className="roster-label">Portal email</span>
-                    {row.portal ? <span title={row.email}>{row.email}</span>
+                    {row.portal ? <span className="roster-email block truncate" title={row.email}>{row.email}</span>
                       : <span className="text-[var(--text-muted)]">Email needed</span>}
                   </td>
                   <td className="roster-edit">

@@ -359,9 +359,14 @@ export default function RecordEditor(props: Props) {
             <button
               type="submit"
               disabled={busy}
-              className="cr-btn text-sm"
+              className="cr-btn inline-grid place-items-center text-sm"
             >
-              {busy ? "Saving…" : isNew ? `Save ${item}` : `Update ${item}`}
+              <span className={busy ? "col-start-1 row-start-1 invisible" : "col-start-1 row-start-1"}>
+                {isNew ? `Save ${item}` : `Update ${item}`}
+              </span>
+              <span className={busy ? "col-start-1 row-start-1" : "col-start-1 row-start-1 invisible"} aria-hidden={!busy}>
+                Saving...
+              </span>
             </button>
           </footer>
         </form>

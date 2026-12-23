@@ -73,7 +73,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         </aside>
         <main id="workspace" className="min-w-0 flex-1">
           <ViewHeader path={path} />
-          <div className="cr-safe-x mx-auto max-w-[1120px] py-3 sm:p-6">
+          <div className="cr-safe-x w-full px-4 py-3 sm:p-6 xl:px-8">
             <Suspense fallback={null}><Setup /></Suspense>
             {children}
           </div>

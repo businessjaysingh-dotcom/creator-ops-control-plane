@@ -83,7 +83,7 @@ export function ViewHeader({ path }: { path: string }) {
   if (usePathname().startsWith("/app/creators/")) return null;
   const meta = viewMeta[view];
   return (
-    <header data-view={view} className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6">
+    <header data-view={view} className="flex w-full items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:p-6 xl:px-8">
       <div>
         <h1 className="text-[19px] font-bold tracking-tight">{meta.title}</h1>
         {view !== "qa" && <p className="mt-0.5 hidden text-[13px] text-[var(--text-2)] sm:block">{meta.subtitle}</p>}

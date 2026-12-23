@@ -215,23 +215,23 @@ html:has(.cr[data-theme="dark"]), body:has(.cr[data-theme="dark"]),
 .cr[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0F0F12;
-  --rail: #0F0F12;
-  --surface: #16181D;
-  --surface-2: #1E1F26;
+  --rail: #14151A;
+  --surface: #181A21;
+  --surface-2: #21242D;
   --text: #F5F5F7;
   --text-2: #B4BCC8;
-  --text-muted: #939DAB;
+  --text-muted: #9CA6B5;
   --focus: #7B8CFF;
   --accent: #7B8CFF;
   --success: #4CC38A;
   --warning: #E5A93B;
   --danger: #F07171;
-  --border: #2C2F38;
-  --border-control: #666D7D;
-  --border-control-hover: #939DAB;
-  --btn-bg: #FFFFFF;
+  --border: #2D313D;
+  --border-control: #6D7587;
+  --border-control-hover: #9CA6B5;
+  --btn-bg: #7B8CFF;
   --btn-text: #0F0F12;
-  --btn-hover: #E2E8F0;
+  --btn-hover: #91A0FF;
   --input-bg: var(--bg);
   --secondary-bg: var(--surface);
   --secondary-hover: var(--surface-2);
@@ -241,10 +241,10 @@ html:has(.cr[data-theme="dark"]), body:has(.cr[data-theme="dark"]),
 html:has(.cr[data-theme="light"]), body:has(.cr[data-theme="light"]),
 .cr[data-theme="light"] {
   color-scheme: light;
-  --bg: #FFFFFF;
+  --bg: #F6F8FB;
   --rail: #FFFFFF;
-  --surface: #F8FAFC;
-  --surface-2: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F7;
   --text: #0F172A;
   --text-2: #334155;
   --text-muted: #475569;
@@ -256,14 +256,14 @@ html:has(.cr[data-theme="light"]), body:has(.cr[data-theme="light"]),
   --success-soft: #F0FDF4;
   --warning-soft: #FFFBEB;
   --danger-soft: #FEF2F2;
-  --border: #DDE3EC;
+  --border: #DCE2EC;
   --border-control: #64748B;
   --border-control-hover: #475569;
   --btn-bg: #1D4ED8;
   --btn-text: #FFFFFF;
   --btn-hover: #1E40AF;
-  --input-bg: var(--bg);
-  --secondary-bg: var(--bg);
+  --input-bg: #FFFFFF;
+  --secondary-bg: #FFFFFF;
   --secondary-hover: var(--surface-2);
   --specular: inset 0 1px 0 rgb(255 255 255 / 70%);
   --brand-filter: brightness(0);
